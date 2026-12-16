@@ -1147,8 +1147,4 @@ internal fun RemoteNamePromptDialog(
         },
     )
 }
-``` [0.1.10]
 
-<FollowUp>
-Wklej **Część 2 z 2** pod linią 479, zapisz **`FtpManagerPanel.kt`** i prześlij zawartość kolejnego pliku z folderu **`ui/screens`** (np. **`SmbManagerPanel.kt`** albo **`WifiAnalyzerPanel.kt`**).
-</FollowUp>
