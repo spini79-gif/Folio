@@ -100,13 +100,13 @@ fun DriveEntryOptionsSheet(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = buildString {
-                        append(if (entry.isFolder) "Google Drive Folder" else entry.fileType.label)
+                        append(if (entry.isFolder) "Folder Dysku Google" else entry.fileType.label)
                         if (!entry.isFolder && entry.sizeBytes > 0L) {
                             append(" · ")
                             append(formatFileSize(entry.sizeBytes))
                         }
                         if (entry.isGoogleWorkspaceDoc) {
-                            append(" · Exports on download")
+                            append(" · Eksport przy pobieraniu")
                         }
                     },
                     style = MaterialTheme.typography.bodySmall,
@@ -119,8 +119,8 @@ fun DriveEntryOptionsSheet(
             if (!entry.trashed) {
                 DriveSheetActionRow(
                     icon = Icons.Rounded.Visibility,
-                    title = if (entry.isFolder) "Open Folder" else "Open / Preview in Folio",
-                    subtitle = if (entry.isFolder) "Browse contents" else "Streams directly into Folio viewer",
+                    title = if (entry.isFolder) "Otwórz folder" else "Otwórz / Podgląd w Folio",
+                    subtitle = if (entry.isFolder) "Przeglądaj zawartość" else "Strumieniuje bezpośrednio do przeglądarki Folio",
                     accent = MaterialTheme.colorScheme.primary,
                     onClick = { onDismiss(); onOpenOrPreview() },
                     testTag = "gdrive_action_open",
@@ -128,8 +128,8 @@ fun DriveEntryOptionsSheet(
 
                 DriveSheetActionRow(
                     icon = Icons.Rounded.ContentCopy,
-                    title = "Copy",
-                    subtitle = "Paste into any local storage, USB, or Google Drive folder",
+                    title = "Kopiuj",
+                    subtitle = "Wklej do dowolnego folderu pamięci lokalnej, USB lub Dysku Google",
                     accent = MaterialTheme.colorScheme.primary,
                     onClick = { onDismiss(); onCopy() },
                     testTag = "gdrive_action_copy",
@@ -137,8 +137,8 @@ fun DriveEntryOptionsSheet(
 
                 DriveSheetActionRow(
                     icon = Icons.Rounded.ContentCut,
-                    title = "Cut / Move",
-                    subtitle = "Move to any local storage, USB, or Google Drive folder",
+                    title = "Wytnij / Przenieś",
+                    subtitle = "Przenieś do dowolnego folderu pamięci lokalnej, USB lub Dysku Google",
                     accent = MaterialTheme.colorScheme.secondary,
                     onClick = { onDismiss(); onCut() },
                     testTag = "gdrive_action_cut",
@@ -146,11 +146,11 @@ fun DriveEntryOptionsSheet(
 
                 DriveSheetActionRow(
                     icon = Icons.Rounded.CloudDownload,
-                    title = "Copy to $destinationFolderLabel",
+                    title = "Kopiuj do: $destinationFolderLabel",
                     subtitle = when {
-                        entry.isFolder -> "Downloads full folder & files into local storage"
-                        entry.isGoogleWorkspaceDoc -> "Exports as PDF / Office document to local storage"
-                        else -> "Saves copy directly to local storage"
+                        entry.isFolder -> "Pobiera cały folder i pliki do pamięci lokalnej"
+                        entry.isGoogleWorkspaceDoc -> "Eksportuje jako PDF / dokument Office do pamięci lokalnej"
+                        else -> "Zapisuje kopię bezpośrednio w pamięci lokalnej"
                     },
                     accent = MaterialTheme.colorScheme.secondary,
                     onClick = { onDismiss(); onDownload() },
@@ -159,8 +159,8 @@ fun DriveEntryOptionsSheet(
 
                 DriveSheetActionRow(
                     icon = Icons.AutoMirrored.Rounded.DriveFileMove,
-                    title = "Move to $destinationFolderLabel",
-                    subtitle = "Downloads to local storage, then moves Drive copy to Trash",
+                    title = "Przenieś do: $destinationFolderLabel",
+                    subtitle = "Pobiera do pamięci lokalnej, a potem przenosi kopię z Dysku do Kosza",
                     accent = MaterialTheme.colorScheme.tertiary,
                     onClick = { onDismiss(); onMoveToLocal() },
                     testTag = "gdrive_action_move_local",
@@ -168,8 +168,8 @@ fun DriveEntryOptionsSheet(
 
                 DriveSheetActionRow(
                     icon = Icons.Rounded.DriveFileRenameOutline,
-                    title = "Rename",
-                    subtitle = "Change name on Google Drive",
+                    title = "Zmień nazwę",
+                    subtitle = "Zmień nazwę na Dysku Google",
                     accent = MaterialTheme.colorScheme.onSurface,
                     onClick = { onDismiss(); onRename() },
                     testTag = "gdrive_action_rename",
@@ -177,8 +177,8 @@ fun DriveEntryOptionsSheet(
 
                 DriveSheetActionRow(
                     icon = if (entry.starred) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                    title = if (entry.starred) "Remove Star" else "Add to Starred",
-                    subtitle = if (entry.starred) "Remove from quick-access starred items" else "Pin to Starred section",
+                    title = if (entry.starred) "Usuń gwiazdkę" else "Dodaj do oznaczonych gwiazdką",
+                    subtitle = if (entry.starred) "Usuń z szybkiego dostępu oznaczonych gwiazdką" else "Przypnij do sekcji Oznaczone gwiazdką",
                     accent = MaterialTheme.colorScheme.tertiary,
                     onClick = { onDismiss(); onToggleStar() },
                     testTag = "gdrive_action_star",
@@ -186,8 +186,8 @@ fun DriveEntryOptionsSheet(
 
                 DriveSheetActionRow(
                     icon = Icons.Rounded.Delete,
-                    title = "Move to Drive Trash",
-                    subtitle = "Recoverable from Trash section",
+                    title = "Przenieś do Kosza Dysku",
+                    subtitle = "Można przywrócić z sekcji Kosz",
                     accent = MaterialTheme.colorScheme.error,
                     onClick = { onDismiss(); onTrash() },
                     testTag = "gdrive_action_trash",
@@ -195,8 +195,8 @@ fun DriveEntryOptionsSheet(
             } else {
                 DriveSheetActionRow(
                     icon = Icons.Rounded.RestoreFromTrash,
-                    title = "Restore from Trash",
-                    subtitle = "Returns item to Google Drive",
+                    title = "Przywróć z Kosza",
+                    subtitle = "Przywraca element na Dysk Google",
                     accent = MaterialTheme.colorScheme.primary,
                     onClick = { onDismiss(); onRestore() },
                     testTag = "gdrive_action_restore",
@@ -204,8 +204,8 @@ fun DriveEntryOptionsSheet(
 
                 DriveSheetActionRow(
                     icon = Icons.Rounded.DeleteForever,
-                    title = "Delete Permanently",
-                    subtitle = "Erases item from Google Drive forever",
+                    title = "Usuń trwale",
+                    subtitle = "Usuwa element z Dysku Google na zawsze",
                     accent = MaterialTheme.colorScheme.error,
                     onClick = { onDismiss(); onDeleteForever() },
                     testTag = "gdrive_action_delete_forever",
@@ -273,27 +273,27 @@ fun DriveCreateFolderDialog(
 
     FolioOperationDialog(
         onDismissRequest = onDismiss,
-        title = "New Cloud Folder",
-        categoryLabel = "Google Drive",
-        subtitle = "Create inside $parentFolderName",
+        title = "Nowy folder w chmurze",
+        categoryLabel = "Dysk Google",
+        subtitle = "Utwórz w: $parentFolderName",
         icon = Icons.Rounded.CreateNewFolder,
         accent = MaterialTheme.colorScheme.primary,
         footer = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Anuluj") }
             Spacer(Modifier.width(8.dp))
             Button(
                 onClick = { onCreate(folderName.trim()) },
                 enabled = canSubmit,
                 modifier = Modifier.testTag("gdrive_create_folder_confirm"),
             ) {
-                Text("Create")
+                Text("Utwórz")
             }
         },
     ) {
         OutlinedTextField(
             value = folderName,
             onValueChange = { folderName = it },
-            label = { Text("Folder name") },
+            label = { Text("Nazwa folderu") },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
@@ -314,27 +314,27 @@ fun DriveRenameDialog(
 
     FolioOperationDialog(
         onDismissRequest = onDismiss,
-        title = "Rename on Google Drive",
-        categoryLabel = "Google Drive",
+        title = "Zmień nazwę na Dysku Google",
+        categoryLabel = "Dysk Google",
         subtitle = entry.name,
         icon = Icons.Rounded.DriveFileRenameOutline,
         accent = MaterialTheme.colorScheme.primary,
         footer = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Anuluj") }
             Spacer(Modifier.width(8.dp))
             Button(
                 onClick = { onConfirm(trimmed) },
                 enabled = canSubmit,
                 modifier = Modifier.testTag("gdrive_rename_confirm"),
             ) {
-                Text("Rename")
+                Text("Zmień nazwę")
             }
         },
     ) {
         OutlinedTextField(
             value = newName,
             onValueChange = { newName = it },
-            label = { Text("New name") },
+            label = { Text("Nowa nazwa") },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()
@@ -351,13 +351,13 @@ fun DrivePermanentDeleteDialog(
 ) {
     FolioOperationDialog(
         onDismissRequest = onDismiss,
-        title = "Delete Forever?",
-        categoryLabel = "Google Drive Trash",
-        subtitle = "This permanently removes \"${entry.name}\" from Google Drive and cannot be undone.",
+        title = "Usunąć na zawsze?",
+        categoryLabel = "Kosz Dysku Google",
+        subtitle = "To trwale usunie „${entry.name}” z Dysku Google. Tej operacji nie można cofnąć.",
         icon = Icons.Rounded.DeleteForever,
         accent = MaterialTheme.colorScheme.error,
         footer = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Anuluj") }
             Spacer(Modifier.width(8.dp))
             Button(
                 onClick = onConfirm,
@@ -367,7 +367,7 @@ fun DrivePermanentDeleteDialog(
                 ),
                 modifier = Modifier.testTag("gdrive_delete_forever_confirm"),
             ) {
-                Text("Delete Forever")
+                Text("Usuń na zawsze")
             }
         },
     ) {}
@@ -395,14 +395,14 @@ fun SendToGoogleDriveDialog(
 
     FolioOperationDialog(
         onDismissRequest = { if (!isBusy) onDismiss() },
-        title = "Send to Google Drive",
-        categoryLabel = if (isDriveDiskConnected) "Mounted External Drive" else "Cloud Upload",
+        title = "Wyślij na Dysk Google",
+        categoryLabel = if (isDriveDiskConnected) "Zamontowany dysk zewnętrzny" else "Wysyłanie do chmury",
         subtitle = if (isDriveDiskConnected) {
-            "Copy or move directly to your mounted Google Drive ($mountedFolderName), or hand off to the Drive app"
+            "Skopiuj lub przenieś bezpośrednio na zamontowany Dysk Google ($mountedFolderName) albo przekaż do aplikacji Dysk"
         } else if (hasFolders) {
-            "Pack as ZIP to preserve subfolder layout, or upload files directly"
+            "Spakuj jako ZIP, aby zachować układ podfolderów, lub wyślij pliki bezpośrednio"
         } else {
-            "Pick your destination Drive folder right in the Google Drive app"
+            "Wybierz docelowy folder bezpośrednio w aplikacji Dysk Google"
         },
         icon = Icons.Rounded.AddToDrive,
         accent = MaterialTheme.colorScheme.primary,
@@ -410,7 +410,7 @@ fun SendToGoogleDriveDialog(
         footer = if (!isBusy) {
             {
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel")
+                    Text("Anuluj")
                 }
             }
         } else {
@@ -425,11 +425,11 @@ fun SendToGoogleDriveDialog(
         if (isDriveDiskConnected) {
             FolioOptionActionCard(
                 icon = Icons.Rounded.CloudUpload,
-                title = if (isBusy) (busyLabel ?: "Uploading to Drive…") else "Copy to Drive ($mountedFolderName)",
+                title = if (isBusy) (busyLabel ?: "Wysyłanie na Dysk…") else "Kopiuj na Dysk ($mountedFolderName)",
                 subtitle = if (hasFolders) {
-                    "Streams files and recreates subfolders straight inside your mounted Drive disk"
+                    "Strumieniuje pliki i odtwarza podfoldery bezpośrednio na zamontowanym Dysku"
                 } else {
-                    "Copies directly into Google Drive while keeping local files"
+                    "Kopiuje bezpośrednio na Dysk Google z zachowaniem plików lokalnych"
                 },
                 accent = MaterialTheme.colorScheme.primary,
                 emphasized = true,
@@ -451,8 +451,8 @@ fun SendToGoogleDriveDialog(
 
             FolioOptionActionCard(
                 icon = Icons.AutoMirrored.Rounded.DriveFileMove,
-                title = "Move to Drive ($mountedFolderName)",
-                subtitle = "Uploads to Google Drive, then removes local source after verified upload",
+                title = "Przenieś na Dysk ($mountedFolderName)",
+                subtitle = "Wysyła na Dysk Google, a następnie usuwa źródło lokalne po weryfikacji",
                 accent = MaterialTheme.colorScheme.secondary,
                 enabled = !isBusy,
                 onClick = onMoveDirectToDisk,
@@ -463,8 +463,8 @@ fun SendToGoogleDriveDialog(
         if (hasFolders) {
             FolioOptionActionCard(
                 icon = Icons.Rounded.FolderZip,
-                title = if (!isDriveDiskConnected && isBusy) (busyLabel ?: "Packing Folder…") else "Send Folder as ZIP via Drive App",
-                subtitle = "Keeps your exact subfolder hierarchy intact",
+                title = if (!isDriveDiskConnected && isBusy) (busyLabel ?: "Pakowanie folderu…") else "Wyślij folder jako ZIP przez aplikację Dysk",
+                subtitle = "Zachowuje dokładną strukturę podfolderów",
                 accent = MaterialTheme.colorScheme.secondary,
                 emphasized = !isDriveDiskConnected,
                 enabled = !isBusy,
@@ -474,8 +474,8 @@ fun SendToGoogleDriveDialog(
 
             FolioOptionActionCard(
                 icon = Icons.AutoMirrored.Rounded.Send,
-                title = "Send Individual Files via Drive App",
-                subtitle = "Uploads individual files without zipping",
+                title = "Wyślij pojedyncze pliki przez aplikację Dysk",
+                subtitle = "Wysyła pojedyncze pliki bez pakowania do ZIP",
                 accent = MaterialTheme.colorScheme.tertiary,
                 enabled = !isBusy,
                 onClick = onSendAsFiles,
@@ -484,8 +484,8 @@ fun SendToGoogleDriveDialog(
         } else {
             FolioOptionActionCard(
                 icon = Icons.AutoMirrored.Rounded.Send,
-                title = if (!isDriveDiskConnected && isBusy) (busyLabel ?: "Preparing upload…") else "Send via Google Drive App",
-                subtitle = "Opens Drive so you can choose a cloud folder",
+                title = if (!isDriveDiskConnected && isBusy) (busyLabel ?: "Przygotowywanie wysyłania…") else "Wyślij przez aplikację Dysk Google",
+                subtitle = "Otwiera Dysk, aby wybrać folder w chmurze",
                 accent = if (isDriveDiskConnected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
                 emphasized = !isDriveDiskConnected,
                 enabled = !isBusy,
