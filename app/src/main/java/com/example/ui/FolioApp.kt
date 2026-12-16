@@ -508,7 +508,7 @@ fun FolioApp(
                 putExtra(Intent.EXTRA_STREAM, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            context.startActivity(Intent.createChooser(intent, "Share ${item.name}"))
+            context.startActivity(Intent.createChooser(intent, "Udostępnij ${item.name}"))
         }
     }
 
@@ -516,10 +516,10 @@ fun FolioApp(
         runCatching {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "Folio App Log")
+                putExtra(Intent.EXTRA_SUBJECT, "Dziennik aplikacji Folio")
                 putExtra(Intent.EXTRA_TEXT, reportText)
             }
-            context.startActivity(Intent.createChooser(intent, "Share Folio App Log"))
+            context.startActivity(Intent.createChooser(intent, "Udostępnij dziennik Folio"))
         }
     }
 
@@ -560,7 +560,7 @@ fun FolioApp(
                             context.startActivity(fallback)
                         }.onFailure {
                             activeInstallingApkPath = null
-                            viewModel.notifyFeedback("Unable to open Android package installer confirmation")
+                            viewModel.notifyFeedback("Nie można otworzyć okna potwierdzenia instalatora pakietów")
                         }
                     }
                 }
@@ -594,18 +594,18 @@ fun FolioApp(
             }
             context.startActivity(fallbackIntent)
         }.onFailure {
-            viewModel.notifyFeedback("Unable to open Android package installer")
+            viewModel.notifyFeedback("Nie można otworzyć instalatora pakietów Androida")
         }
     }
 
     fun launchSystemApkInstaller(item: FileItem) {
         if (isStagingApk) {
-            viewModel.notifyFeedback("Preparing package installer…")
+            viewModel.notifyFeedback("Przygotowywanie instalatora pakietów…")
             return
         }
         viewModel.dismissActiveNotification()
         isStagingApk = true
-        viewModel.notifyFeedback("Preparing installer for ${item.name}…")
+        viewModel.notifyFeedback("Przygotowywanie instalatora dla ${item.name}…")
         apkInstallScope.launch {
             val result = try {
                 LocalApkInstaller.stageAndCommitApkItem(
@@ -928,7 +928,7 @@ fun FolioApp(
                                         }
                                     },
                                     label = { Text(stringResource(dest.labelRes)) },
-                                    modifier = Modifier.testTag("nav_rail_${dest.tab.name.lowercase()}"),
+                                    modifier = Modifier.testTag("nav_rail_\${dest.tab.name.lowercase()}"),
                                 )
                             }
                         }
@@ -949,12 +949,12 @@ fun FolioApp(
                                     ),
                                     navigationIcon = {
                                         IconButton(onClick = driveViewModel::clearSelection) {
-                                            Icon(Icons.Rounded.Close, contentDescription = "Clear Drive selection")
+                                            Icon(Icons.Rounded.Close, contentDescription = "Wyczyść zaznaczenie Dysku")
                                         }
                                     },
                                     title = {
                                         Text(
-                                            text = "${driveState.selectedEntryIds.size} selected",
+                                            text = "Zaznaczono: \${driveState.selectedEntryIds.size}",
                                             style = MaterialTheme.typography.titleMedium,
                                         )
                                     },
@@ -962,7 +962,7 @@ fun FolioApp(
                                         val selectedDriveEntries = driveState.selectedEntries
                                         val canPasteInDrive = driveState.clipboard != null || state.clipboard != null
                                         IconButton(onClick = driveViewModel::selectAllEntries) {
-                                            Icon(Icons.Rounded.SelectAll, contentDescription = "Select all Drive items")
+                                            Icon(Icons.Rounded.SelectAll, contentDescription = "Zaznacz wszystko na Dysku")
                                         }
                                         IconButton(
                                             onClick = {
@@ -981,9 +981,9 @@ fun FolioApp(
                                                     Icons.Rounded.Delete
                                                 },
                                                 contentDescription = if (driveState.activeSection == DriveSection.TRASH) {
-                                                    "Delete selected Drive items permanently"
+                                                    "Usuń trwale zaznaczone elementy z Dysku"
                                                 } else {
-                                                    "Move selected to Drive Trash"
+                                                    "Przenieś zaznaczone do Kosza Dysku"
                                                 },
                                                 tint = MaterialTheme.colorScheme.error,
                                             )
@@ -993,7 +993,7 @@ fun FolioApp(
                                                 onClick = { showDriveSelectionMenu = true },
                                                 modifier = Modifier.testTag("drive_multiselect_more_button"),
                                             ) {
-                                                Icon(Icons.Rounded.MoreVert, contentDescription = "More Drive actions")
+                                                Icon(Icons.Rounded.MoreVert, contentDescription = "Więcej akcji Dysku")
                                             }
                                             DropdownMenu(
                                                 expanded = showDriveSelectionMenu,
@@ -1001,7 +1001,7 @@ fun FolioApp(
                                             ) {
                                                 if (driveState.activeSection == DriveSection.TRASH) {
                                                     DropdownMenuItem(
-                                                        text = { Text("Restore") },
+                                                        text = { Text("Przywróć") },
                                                         leadingIcon = {
                                                             Icon(
                                                                 Icons.Rounded.RestoreFromTrash,
@@ -1019,7 +1019,7 @@ fun FolioApp(
                                                     DropdownMenuItem(
                                                         text = {
                                                             Text(
-                                                                "Delete permanently",
+                                                                "Usuń na zawsze",
                                                                 color = MaterialTheme.colorScheme.error,
                                                             )
                                                         },
@@ -1038,7 +1038,7 @@ fun FolioApp(
                                                     )
                                                 } else {
                                                     DropdownMenuItem(
-                                                        text = { Text("Cut") },
+                                                        text = { Text("Wytnij") },
                                                         leadingIcon = { Icon(Icons.Rounded.ContentCut, contentDescription = null) },
                                                         onClick = {
                                                             showDriveSelectionMenu = false
@@ -1048,7 +1048,7 @@ fun FolioApp(
                                                         modifier = Modifier.testTag("drive_multiselect_cut_button"),
                                                     )
                                                     DropdownMenuItem(
-                                                        text = { Text("Copy") },
+                                                        text = { Text("Kopiuj") },
                                                         leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
                                                         onClick = {
                                                             showDriveSelectionMenu = false
@@ -1058,7 +1058,7 @@ fun FolioApp(
                                                         modifier = Modifier.testTag("drive_multiselect_copy_button"),
                                                     )
                                                     DropdownMenuItem(
-                                                        text = { Text("Paste") },
+                                                        text = { Text("Wklej") },
                                                         leadingIcon = { Icon(Icons.Rounded.ContentPaste, contentDescription = null) },
                                                         enabled = canPasteInDrive && !driveState.isBusy,
                                                         onClick = {
@@ -1080,7 +1080,7 @@ fun FolioApp(
                                                     DropdownMenuItem(
                                                         text = {
                                                             Text(
-                                                                "Delete",
+                                                                "Usuń",
                                                                 color = MaterialTheme.colorScheme.error,
                                                             )
                                                         },
@@ -1099,7 +1099,7 @@ fun FolioApp(
                                                     )
                                                     HorizontalDivider()
                                                     DropdownMenuItem(
-                                                        text = { Text("Download to Files") },
+                                                        text = { Text("Pobierz do Plików") },
                                                         leadingIcon = { Icon(Icons.Rounded.CloudDownload, contentDescription = null) },
                                                         onClick = {
                                                             showDriveSelectionMenu = false
@@ -1128,12 +1128,12 @@ fun FolioApp(
                                     ),
                                     navigationIcon = {
                                         IconButton(onClick = viewModel::clearSelection) {
-                                            Icon(Icons.Rounded.Close, contentDescription = "Clear selection")
+                                            Icon(Icons.Rounded.Close, contentDescription = "Wyczyść zaznaczenie")
                                         }
                                     },
                                     title = {
                                         Text(
-                                            text = "${state.selectedPaths.size} selected",
+                                            text = "Zaznaczono: \${state.selectedPaths.size}",
                                             style = MaterialTheme.typography.titleMedium,
                                         )
                                     },
@@ -1141,7 +1141,7 @@ fun FolioApp(
                                         val selectedItems = state.items.filter { it.path in state.selectedPaths }
                                         val canPasteHere = state.clipboard != null || driveState.clipboard != null
                                         IconButton(onClick = viewModel::selectAllInCurrentView) {
-                                            Icon(Icons.Rounded.SelectAll, contentDescription = "Select all")
+                                            Icon(Icons.Rounded.SelectAll, contentDescription = "Zaznacz wszystko")
                                         }
                                         IconButton(
                                             onClick = {
@@ -1154,7 +1154,7 @@ fun FolioApp(
                                         ) {
                                             Icon(
                                                 Icons.Rounded.Delete,
-                                                contentDescription = "Delete selected",
+                                                contentDescription = "Usuń zaznaczone",
                                                 tint = MaterialTheme.colorScheme.error,
                                             )
                                         }
@@ -1163,14 +1163,14 @@ fun FolioApp(
                                                 onClick = { showSelectionMenu = true },
                                                 modifier = Modifier.testTag("multiselect_more_button"),
                                             ) {
-                                                Icon(Icons.Rounded.MoreVert, contentDescription = "More file actions")
+                                                Icon(Icons.Rounded.MoreVert, contentDescription = "Więcej akcji")
                                             }
                                             DropdownMenu(
                                                 expanded = showSelectionMenu,
                                                 onDismissRequest = { showSelectionMenu = false },
                                             ) {
                                                 DropdownMenuItem(
-                                                    text = { Text("Cut") },
+                                                    text = { Text("Wytnij") },
                                                     leadingIcon = { Icon(Icons.Rounded.ContentCut, contentDescription = null) },
                                                     onClick = {
                                                         showSelectionMenu = false
@@ -1180,7 +1180,7 @@ fun FolioApp(
                                                     modifier = Modifier.testTag("multiselect_cut_button"),
                                                 )
                                                 DropdownMenuItem(
-                                                    text = { Text("Copy") },
+                                                    text = { Text("Kopiuj") },
                                                     leadingIcon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
                                                     onClick = {
                                                         showSelectionMenu = false
@@ -1190,7 +1190,7 @@ fun FolioApp(
                                                     modifier = Modifier.testTag("multiselect_copy_button"),
                                                 )
                                                 DropdownMenuItem(
-                                                    text = { Text("Paste") },
+                                                    text = { Text("Wklej") },
                                                     leadingIcon = { Icon(Icons.Rounded.ContentPaste, contentDescription = null) },
                                                     enabled = canPasteHere,
                                                     onClick = {
@@ -1211,7 +1211,7 @@ fun FolioApp(
                                                 DropdownMenuItem(
                                                     text = {
                                                         Text(
-                                                            "Delete",
+                                                            "Usuń",
                                                             color = MaterialTheme.colorScheme.error,
                                                         )
                                                     },
@@ -1233,7 +1233,7 @@ fun FolioApp(
                                                 )
                                                 HorizontalDivider()
                                                 DropdownMenuItem(
-                                                    text = { Text("Move to folder…") },
+                                                    text = { Text("Przenieś do folderu…") },
                                                     leadingIcon = { Icon(Icons.AutoMirrored.Rounded.DriveFileMove, contentDescription = null) },
                                                     onClick = {
                                                         showSelectionMenu = false
@@ -1242,7 +1242,7 @@ fun FolioApp(
                                                     modifier = Modifier.testTag("multiselect_move_button"),
                                                 )
                                                 DropdownMenuItem(
-                                                    text = { Text("Compress…") },
+                                                    text = { Text("Spakuj…") },
                                                     leadingIcon = { Icon(Icons.Rounded.FolderZip, contentDescription = null) },
                                                     onClick = {
                                                         showSelectionMenu = false
@@ -1255,7 +1255,7 @@ fun FolioApp(
                                                         text = {
                                                             Text(
                                                                 if (selectedItems.size > 1) {
-                                                                    "Print (${selectedItems.size} photos)"
+                                                                    "Drukuj (\${selectedItems.size} zdjęć)"
                                                                 } else {
                                                                     stringResource(R.string.action_print)
                                                                 },
@@ -1272,7 +1272,7 @@ fun FolioApp(
                                                 }
                                                 if (selectedItems.isNotEmpty()) {
                                                     DropdownMenuItem(
-                                                        text = { Text("Send to Google Drive") },
+                                                        text = { Text("Wyślij na Dysk Google") },
                                                         leadingIcon = { Icon(Icons.Rounded.AddToDrive, contentDescription = null) },
                                                         onClick = {
                                                             showSelectionMenu = false
@@ -1293,7 +1293,7 @@ fun FolioApp(
                                     ),
                                     navigationIcon = {
                                         IconButton(onClick = { viewModel.setSearchActive(false) }) {
-                                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Close search")
+                                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Zamknij wyszukiwanie")
                                         }
                                     },
                                     title = {
@@ -1305,7 +1305,7 @@ fun FolioApp(
                                             trailingIcon = {
                                                 if (state.searchQuery.isNotEmpty()) {
                                                     IconButton(onClick = { viewModel.updateSearchQuery("") }) {
-                                                        Icon(Icons.Rounded.Close, contentDescription = "Clear query")
+                                                        Icon(Icons.Rounded.Close, contentDescription = "Wyczyść zapytanie")
                                                     }
                                                 }
                                             },
@@ -1336,28 +1336,28 @@ fun FolioApp(
                                                 onClick = { driveViewModel.navigateUp() },
                                                 modifier = Modifier.testTag("drive_navigate_up_button"),
                                             ) {
-                                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Parent Drive folder")
+                                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Folder nadrzędny Dysku")
                                             }
                                         } else if (state.currentTab == AppTab.FILES && !isViewingGoogleDrive && state.canNavigateUp) {
                                             IconButton(
                                                 onClick = { viewModel.navigateUp() },
                                                 modifier = Modifier.testTag("navigate_up_button"),
                                             ) {
-                                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Parent folder")
+                                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Folder nadrzędny")
                                             }
                                         } else if (state.currentTab == AppTab.SETTINGS && settingsSubmenu != SettingsSubmenu.NONE) {
                                             IconButton(
                                                 onClick = { settingsSubmenu = SettingsSubmenu.NONE },
                                                 modifier = Modifier.testTag("settings_submenu_back_button"),
                                             ) {
-                                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to Settings")
+                                                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Powrót do Ustawień")
                                             }
                                         }
                                     },
                                     title = {
                                         val titleText = when (state.currentTab) {
                                             AppTab.FILES -> if (isViewingGoogleDrive) {
-                                                if (driveState.isConnected) driveState.currentFolderName else "Google Drive"
+                                                if (driveState.isConnected) driveState.currentFolderName else "Dysk Google"
                                             } else {
                                                 state.breadcrumbs.lastOrNull()?.let {
                                                     if (it.isRoot) stringResource(R.string.app_name) else it.name
@@ -1367,9 +1367,9 @@ fun FolioApp(
                                             AppTab.RECYCLE_BIN -> stringResource(R.string.nav_recycle_bin)
                                             AppTab.STORAGE -> stringResource(R.string.nav_storage)
                                             AppTab.SETTINGS -> when (settingsSubmenu) {
-                                                SettingsSubmenu.THEME -> "Theme Studio"
-                                                SettingsSubmenu.FILES_TAB -> "Files Tab Customization"
-                                                SettingsSubmenu.ROOT -> "Root Explorer"
+                                                SettingsSubmenu.THEME -> "Studio motywów"
+                                                SettingsSubmenu.FILES_TAB -> "Dostosowanie zakładki Pliki"
+                                                SettingsSubmenu.ROOT -> "Eksplorator Root"
                                                 SettingsSubmenu.NONE -> stringResource(R.string.nav_settings)
                                             }
                                         }
@@ -1387,7 +1387,7 @@ fun FolioApp(
                                                     onClick = { viewModel.setSearchActive(true) },
                                                     modifier = Modifier.testTag("search_action_button"),
                                                 ) {
-                                                    Icon(Icons.Rounded.Search, contentDescription = "Search files")
+                                                    Icon(Icons.Rounded.Search, contentDescription = "Szukaj plików")
                                                 }
                                             }
                                             if (!useNavRail && state.dragAndDropEnabled) {
@@ -1397,7 +1397,7 @@ fun FolioApp(
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Rounded.ViewCarousel,
-                                                        contentDescription = "Toggle quick drop shelf",
+                                                        contentDescription = "Przełącz szybką półkę upuszczania",
                                                         tint = if (state.showQuickShelf) {
                                                             MaterialTheme.colorScheme.primary
                                                         } else {
@@ -1417,7 +1417,7 @@ fun FolioApp(
                                                         } else {
                                                             Icons.AutoMirrored.Rounded.ViewList
                                                         },
-                                                        contentDescription = "Toggle list or grid view",
+                                                        contentDescription = "Przełącz widok listy lub siatki",
                                                     )
                                                 }
                                             }
@@ -1427,7 +1427,7 @@ fun FolioApp(
                                                         onClick = { showSortMenu = true },
                                                         modifier = Modifier.testTag("sort_menu_button"),
                                                     ) {
-                                                        Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "Sort files")
+                                                        Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "Sortuj pliki")
                                                     }
                                                     DropdownMenu(
                                                         expanded = showSortMenu,
@@ -1457,7 +1457,7 @@ fun FolioApp(
                                                         onClick = { showUsbOptionsMenu = true },
                                                         modifier = Modifier.testTag("usb_drive_more_menu"),
                                                     ) {
-                                                        Icon(Icons.Rounded.MoreVert, contentDescription = "USB drive options")
+                                                        Icon(Icons.Rounded.MoreVert, contentDescription = "Opcje dysku USB")
                                                     }
                                                     DropdownMenu(
                                                         expanded = showUsbOptionsMenu,
@@ -1513,7 +1513,7 @@ fun FolioApp(
                                                                     text = if (state.unreadNotificationCount > 9) {
                                                                         "9+"
                                                                     } else {
-                                                                        "${state.unreadNotificationCount}"
+                                                                        "\${state.unreadNotificationCount}"
                                                                     },
                                                                 )
                                                             }
@@ -1521,14 +1521,14 @@ fun FolioApp(
                                                     ) {
                                                         Icon(
                                                             imageVector = Icons.Rounded.Notifications,
-                                                            contentDescription = "Notifications (${state.unreadNotificationCount} unread)",
+                                                            contentDescription = "Powiadomienia (nieprzeczytane: \${state.unreadNotificationCount})",
                                                             tint = MaterialTheme.colorScheme.primary,
                                                         )
                                                     }
                                                 } else {
                                                     Icon(
                                                         imageVector = Icons.Outlined.Notifications,
-                                                        contentDescription = "Notifications",
+                                                        contentDescription = "Powiadomienia",
                                                     )
                                                 }
                                             }
@@ -1560,7 +1560,7 @@ fun FolioApp(
                                     containerColor = MaterialTheme.colorScheme.primary,
                                     contentColor = MaterialTheme.colorScheme.onPrimary,
                                     icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                                    text = { Text("Add") },
+                                    text = { Text("Dodaj") },
                                     modifier = Modifier.testTag("fab_add_content"),
                                 )
                             }
@@ -1603,942 +1603,4 @@ fun FolioApp(
                                         val destName = state.breadcrumbs.lastOrNull()?.name ?: state.activeRootLabel
                                         ClipboardActionBar(
                                             clipboard = clip,
-                                            destinationFolderName = destName,
-                                            isInFilesBrowser = state.currentTab == AppTab.FILES,
-                                            isViewingGoogleDrive = isViewingGoogleDrive,
-                                            isGoogleDriveConnected = driveState.isConnected,
-                                            googleDriveFolderName = driveState.currentFolderName,
-                                            isBusy = driveState.isBusy,
-                                            onPasteHere = {
-                                                if (state.currentTab != AppTab.FILES) {
-                                                    viewModel.selectTab(AppTab.FILES)
-                                                } else if (isViewingGoogleDrive) {
-                                                    driveViewModel.uploadLocalFileItemsToDisk(
-                                                        items = clip.items,
-                                                        deleteLocalAfterUpload = clip.mode == ClipboardMode.CUT,
-                                                        onFinished = { viewModel.clearClipboard() },
-                                                    )
-                                                } else {
-                                                    viewModel.pasteClipboardHere()
-                                                }
-                                            },
-                                            onClear = viewModel::clearClipboard,
-                                            modifier = if (useNavRail) Modifier.navigationBarsPadding() else Modifier,
-                                        )
-                                    }
-                                    // Persistent Google Drive clipboard bar (Google Drive <-> Local/USB or Google Drive -> Google Drive)
-                                    driveState.clipboard?.let { driveClip ->
-                                        val localDestName = activeLocalDestLabel
-                                        DriveClipboardActionBar(
-                                            clipboard = driveClip,
-                                            localDestinationName = localDestName,
-                                            driveDestinationName = driveState.currentFolderName,
-                                            isInFilesBrowser = state.currentTab == AppTab.FILES,
-                                            isViewingGoogleDrive = isViewingGoogleDrive,
-                                            isDriveTrashSection = driveState.activeSection == DriveSection.TRASH,
-                                            isBusy = driveState.isBusy,
-                                            onPasteHere = {
-                                                if (state.currentTab != AppTab.FILES) {
-                                                    viewModel.selectTab(AppTab.FILES)
-                                                } else if (isViewingGoogleDrive) {
-                                                    driveViewModel.pasteDriveClipboardInDrive()
-                                                } else {
-                                                    driveViewModel.pasteDriveClipboardToLocal(
-                                                        destinationDirPath = activeLocalDestPath,
-                                                        destinationSafTreeUri = activeLocalSafTreeUri,
-                                                        destinationLabelOverride = activeLocalDestLabel,
-                                                    )
-                                                }
-                                            },
-                                            onClear = driveViewModel::clearDriveClipboard,
-                                            modifier = if (useNavRail) Modifier.navigationBarsPadding() else Modifier,
-                                        )
-                                    }
-                                    if (!useNavRail) {
-                                        NavigationBar(
-                                            containerColor = MaterialTheme.colorScheme.surface,
-                                            tonalElevation = 2.dp,
-                                        ) {
-                                            destinations.forEach { dest ->
-                                                val selected = state.currentTab == dest.tab
-                                                NavigationBarItem(
-                                                    selected = selected,
-                                                    onClick = { viewModel.selectTab(dest.tab) },
-                                                    colors = navBarItemColors,
-                                                    icon = {
-                                                        if (dest.tab == AppTab.RECYCLE_BIN && state.trashEntries.isNotEmpty()) {
-                                                            BadgedBox(
-                                                                badge = {
-                                                                    Badge { Text("${state.trashEntries.size}") }
-                                                                },
-                                                            ) {
-                                                                Icon(
-                                                                    imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                                                    contentDescription = stringResource(dest.labelRes),
-                                                                )
-                                                            }
-                                                        } else if (dest.tab == AppTab.NETWORK && networkState.wifiTransfer.isRunning) {
-                                                            BadgedBox(badge = { Badge() }) {
-                                                                Icon(
-                                                                    imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                                                    contentDescription = stringResource(dest.labelRes),
-                                                                )
-                                                            }
-                                                        } else {
-                                                            Icon(
-                                                                imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                                                contentDescription = stringResource(dest.labelRes),
-                                                            )
-                                                        }
-                                                    },
-                                                    label = {
-                                                        Text(
-                                                            text = stringResource(dest.labelRes),
-                                                            maxLines = 1,
-                                                            overflow = TextOverflow.Ellipsis,
-                                                        )
-                                                    },
-                                                    modifier = Modifier.testTag("nav_bar_${dest.tab.name.lowercase()}"),
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        },
-                    ) { innerPadding ->
-                        val tabBodyModifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
-
-                        when (state.currentTab) {
-                            AppTab.FILES -> FilesBrowserTab(
-                                state = state,
-                                activeRootPath = viewModel.activeRootPath(),
-                                onRequestAllFilesAccess = ::requestAllFilesAccess,
-                                onSelectDrive = { drive ->
-                                    isViewingGoogleDrive = false
-                                    driveViewModel.clearSelection()
-                                    viewModel.selectDrive(drive)
-                                },
-                                onNavigateFolder = viewModel::navigateToDirectory,
-                                onOpenItem = viewModel::openItem,
-                                onToggleSelect = viewModel::toggleSelection,
-                                onOpenOptions = { optionsSheetItem = it },
-                                onDropComplete = ::handleDrop,
-                                onDismissDragTip = viewModel::dismissDragTip,
-                                onRequestCreateFolder = { showCreateFolderDialog = true },
-                                onQuickShelfHeightChange = viewModel::setQuickShelfHeightDp,
-                                onToggleQuickShelfSizeLocked = viewModel::toggleQuickShelfSizeLocked,
-                                onSelectQuickFilter = viewModel::setFilesQuickFilter,
-                                onRemountRoot = viewModel::remountCurrentRootPartition,
-                                isViewingGoogleDrive = isViewingGoogleDrive,
-                                isGoogleDriveMounted = driveState.isConnected,
-                                googleDriveFreeBytes = driveState.quota.freeBytes,
-                                googleDriveFolderName = driveState.currentFolderName,
-                                onOpenGoogleDriveDisk = {
-                                    viewModel.clearSelection()
-                                    viewModel.setSearchActive(false)
-                                    isViewingGoogleDrive = true
-                                },
-                                googleDriveContent = {
-                                    GoogleDrivePanel(
-                                        state = driveState,
-                                        currentBrowsedPath = currentLocalBrowsedPath,
-                                        destinationFolderLabel = activeLocalDestLabel,
-                                        dragAndDropEnabled = state.dragAndDropEnabled,
-                                        onDropDriveEntries = ::handleDriveDrop,
-                                        onRefreshStatus = driveViewModel::refreshDriveAppStatus,
-                                        onConnectDisk = driveViewModel::connectDriveDisk,
-                                        onConsumePendingConsent = driveViewModel::consumePendingConsent,
-                                        onConsentResult = driveViewModel::onConsentActivityResult,
-                                        onDisconnectDisk = driveViewModel::disconnectDriveDisk,
-                                        onRefreshFolder = { driveViewModel.refreshCurrentFolder(refreshQuota = true) },
-                                        onSelectSection = driveViewModel::selectSection,
-                                        onOpenFolder = driveViewModel::openFolder,
-                                        onNavigateBreadcrumb = driveViewModel::navigateBreadcrumb,
-                                        onNavigateUp = { driveViewModel.navigateUp() },
-                                        onSearchQueryChange = driveViewModel::setSearchQuery,
-                                        onSelectSortOption = driveViewModel::setSortOption,
-                                        onCreateFolder = driveViewModel::createFolder,
-                                        onUploadPickedUrisToDisk = driveViewModel::uploadPickedUrisToDisk,
-                                        onToggleEntrySelect = driveViewModel::toggleEntrySelection,
-                                        onCopyEntry = { entry ->
-                                            viewModel.clearClipboard()
-                                            driveViewModel.stageDriveClipboard(listOf(entry), ClipboardMode.COPY)
-                                        },
-                                        onCutEntry = { entry ->
-                                            viewModel.clearClipboard()
-                                            driveViewModel.stageDriveClipboard(listOf(entry), ClipboardMode.CUT)
-                                        },
-                                        onDownloadEntry = { entry ->
-                                            driveViewModel.downloadEntryToLocal(
-                                                entry = entry,
-                                                destinationDirPath = activeLocalDestPath,
-                                                moveFromDrive = false,
-                                                destinationSafTreeUri = activeLocalSafTreeUri,
-                                                destinationLabelOverride = activeLocalDestLabel,
-                                            )
-                                        },
-                                        onMoveEntryToLocal = { entry ->
-                                            driveViewModel.downloadEntryToLocal(
-                                                entry = entry,
-                                                destinationDirPath = activeLocalDestPath,
-                                                moveFromDrive = true,
-                                                destinationSafTreeUri = activeLocalSafTreeUri,
-                                                destinationLabelOverride = activeLocalDestLabel,
-                                            )
-                                        },
-                                        onOpenEntryInViewer = driveViewModel::openEntryInFolioViewer,
-                                        onRenameEntry = driveViewModel::renameEntry,
-                                        onToggleStar = driveViewModel::toggleStar,
-                                        onTrashEntry = driveViewModel::trashEntry,
-                                        onRestoreEntry = driveViewModel::restoreEntry,
-                                        onDeleteEntryPermanently = driveViewModel::deleteEntryPermanently,
-                                        onOpenDriveApp = driveViewModel::openDriveApp,
-                                        onSendPickedUris = driveViewModel::sendPickedUrisToDrive,
-                                        onSendCurrentFolderAsZip = { folder ->
-                                            driveViewModel.sendLocalTargetsAsZip(listOf(folder), viewModel.repository::getShareUri)
-                                        },
-                                        onSendCurrentFolderFiles = { folder ->
-                                            driveViewModel.sendLocalTargetsAsFiles(listOf(folder), viewModel.repository::getShareUri)
-                                        },
-                                        onImportFromDrive = { uris ->
-                                            driveViewModel.importFromGoogleDrive(uris, currentLocalBrowsedPath)
-                                        },
-                                        onOpenFileFromDrive = driveViewModel::openPickedDriveFileInViewer,
-                                        onClearRecent = driveViewModel::clearRecentTransfers,
-                                    )
-                                },
-                                modifier = tabBodyModifier,
-                            )
-                            AppTab.NETWORK -> NetworkingTab(
-                                state = networkState,
-                                networkViewModel = networkViewModel,
-                                currentBrowsedPath = currentLocalBrowsedPath,
-                                onNotify = viewModel::notifyFeedback,
-                                modifier = tabBodyModifier,
-                            )
-                            AppTab.RECYCLE_BIN -> RecycleBinTab(
-                                trashEntries = state.trashEntries,
-                                recycleBinEnabled = state.recycleBinEnabled,
-                                onToggleRecycleBin = viewModel::setRecycleBinEnabled,
-                                onRestoreTrash = viewModel::restoreTrashEntry,
-                                onDeleteForever = viewModel::deleteTrashEntryPermanently,
-                                onEmptyTrash = viewModel::emptyTrash,
-                                onRestoreTrashBatch = viewModel::restoreTrashEntries,
-                                onDeleteForeverBatch = viewModel::deleteTrashEntriesPermanently,
-                                modifier = tabBodyModifier,
-                            )
-                            AppTab.STORAGE -> StorageAndTrashTab(
-                                totalBytes = state.storageTotalBytes,
-                                breakdown = state.storageBreakdown,
-                                hasAllFilesAccess = state.hasAllFilesAccess,
-                                drives = state.drives,
-                                onRequestAllFilesAccess = ::requestAllFilesAccess,
-                                onRefreshDrives = { viewModel.refreshDrives(notify = true) },
-                                onOpenDrive = { drive ->
-                                    isViewingGoogleDrive = false
-                                    viewModel.selectDrive(drive)
-                                },
-                                onFormatDrive = { viewModel.openPartitionManager() },
-                                onOpenPartitionManager = viewModel::openPartitionManager,
-                                storageCleanerEnabled = state.storageCleanerEnabled,
-                                onOpenStorageCleaner = viewModel::openStorageCleaner,
-                                latestSpeedTestResults = speedTestState.latestByDriveId,
-                                onOpenSpeedTest = { targetDrive ->
-                                    if (targetDrive != null) {
-                                        speedTestViewModel.selectDrive(targetDrive.id)
-                                    }
-                                    viewModel.openStorageSpeedTest()
-                                },
-                                isGoogleDriveMounted = driveState.isConnected,
-                                isGoogleDriveConnecting = driveState.isConnecting,
-                                googleDriveEmail = driveState.account.emailAddress,
-                                googleDriveUsedBytes = driveState.quota.usageBytes,
-                                googleDriveTotalBytes = driveState.quota.limitBytes,
-                                googleDriveFreeBytes = driveState.quota.freeBytes,
-                                onOpenGoogleDrive = {
-                                    isViewingGoogleDrive = true
-                                    viewModel.selectTab(AppTab.FILES)
-                                },
-                                onMountGoogleDrive = {
-                                    isViewingGoogleDrive = true
-                                    viewModel.selectTab(AppTab.FILES)
-                                    driveViewModel.connectDriveDisk()
-                                },
-                                onUnmountGoogleDrive = driveViewModel::disconnectDriveDisk,
-                                modifier = tabBodyModifier,
-                            )
-                            AppTab.SETTINGS -> SettingsTab(
-                                themeConfig = state.themeConfig,
-                                filesTabConfig = state.filesTabConfig,
-                                viewMode = state.viewMode,
-                                sortOption = state.sortOption,
-                                settingsLastSavedAt = state.settingsLastSavedAt,
-                                hasSavedSettingsSnapshot = state.hasSavedSettingsSnapshot,
-                                activeSubmenu = settingsSubmenu,
-                                onSelectSubmenu = { settingsSubmenu = it },
-                                dragAndDropEnabled = state.dragAndDropEnabled,
-                                showQuickShelf = state.showQuickShelf,
-                                recycleBinEnabled = state.recycleBinEnabled,
-                                backgroundFileOpsEnabled = state.backgroundFileOpsEnabled,
-                                appLoggingEnabled = state.appLoggingEnabled,
-                                appLogCount = state.appLogEntries.size,
-                                pinnedFoldersEnabled = state.pinnedFoldersEnabled,
-                                storageCleanerEnabled = state.storageCleanerEnabled,
-                                fileInspectorEnabled = state.fileInspectorEnabled,
-                                showHiddenFiles = state.showHiddenFiles,
-                                showFolderSizes = state.showFolderSizes,
-                                showFileTimestamps = state.showFileTimestamps,
-                                rootModeEnabled = state.rootModeEnabled,
-                                rootStatus = state.rootStatus,
-                                isCheckingRoot = state.isCheckingRoot,
-                                onUpdateTheme = viewModel::updateThemeConfig,
-                                onResetTheme = viewModel::resetThemeConfig,
-                                onUpdateFilesTab = viewModel::updateFilesTabConfig,
-                                onResetFilesTab = viewModel::resetFilesTabConfig,
-                                onSaveAllSettings = viewModel::saveAllSettings,
-                                onRestoreSavedSettings = viewModel::restoreSavedSettingsSnapshot,
-                                onExportSettings = {
-                                    val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
-                                    runCatching { exportSettingsLauncher.launch("folio-settings-$stamp.json") }
-                                        .onFailure { viewModel.notifyFeedback("Unable to open file picker") }
-                                },
-                                onImportSettings = {
-                                    runCatching { importSettingsLauncher.launch(arrayOf("application/json", "*/*")) }
-                                        .onFailure { viewModel.notifyFeedback("Unable to open file picker") }
-                                },
-                                onSetViewMode = viewModel::setViewMode,
-                                onSetSortOption = viewModel::setSortOption,
-                                onToggleDragAndDrop = viewModel::setDragAndDropEnabled,
-                                onToggleQuickShelf = viewModel::toggleQuickShelf,
-                                onToggleRecycleBin = viewModel::setRecycleBinEnabled,
-                                onToggleBackgroundFileOps = { enabled ->
-                                    if (enabled) requestNotificationPermissionIfNeeded()
-                                    viewModel.setBackgroundFileOpsEnabled(enabled)
-                                },
-                                onToggleAppLogging = viewModel::setAppLoggingEnabled,
-                                onOpenAppLogs = viewModel::openAppLogs,
-                                onTogglePinnedFolders = viewModel::setPinnedFoldersEnabled,
-                                onToggleStorageCleaner = viewModel::setStorageCleanerEnabled,
-                                onToggleFileInspector = viewModel::setFileInspectorEnabled,
-                                onToggleShowHiddenFiles = viewModel::setShowHiddenFiles,
-                                onToggleShowFolderSizes = viewModel::setShowFolderSizes,
-                                onToggleShowFileTimestamps = viewModel::setShowFileTimestamps,
-                                onToggleRootMode = viewModel::setRootModeEnabled,
-                                onTestRootAccess = { viewModel.recheckRootAccess(silent = false) },
-                                onOpenRootDrive = {
-                                    isViewingGoogleDrive = false
-                                    viewModel.openRootDrive()
-                                },
-                                onNotify = viewModel::notifyFeedback,
-                                modifier = tabBodyModifier,
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Global Floating Drag Preview & Quick-Action Drop Dock Overlay
-            if (state.dragAndDropEnabled) {
-                DragDropOverlay(
-                    controller = dragController,
-                    canMoveUp = state.currentTab == AppTab.FILES && if (isViewingGoogleDrive) {
-                        driveState.isConnected && driveState.canNavigateUp
-                    } else {
-                        state.canNavigateUp
-                    },
-                )
-            }
-
-            // Full-Screen Built-In Multi-Format File Viewer
-            AnimatedVisibility(
-                visible = state.viewingFile != null,
-                enter = slideInVertically(initialOffsetY = { it / 6 }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { it / 6 }) + fadeOut(),
-            ) {
-                state.viewingFile?.let { file ->
-                    FileViewerScreen(
-                        file = file,
-                        siblingImages = state.viewerSiblingImages,
-                        siblingAudioFiles = state.viewerSiblingAudio,
-                        repository = viewModel.repository,
-                        onBack = viewModel::closeViewer,
-                        onSwitchImage = viewModel::switchViewerFile,
-                        onInstallApk = ::installApk,
-                        onExtractHere = { viewModel.extractArchive(it, extractToSubfolder = false) },
-                        onExtractToFolder = { viewModel.extractArchive(it, extractToSubfolder = true) },
-                        onPrint = { viewModel.printFile(context, it) },
-                        onShare = ::shareFile,
-                        onExport = ::exportFile,
-                        onDelete = { pendingDeleteRequest = PendingDeleteRequest(listOf(it)) },
-                        onFileModified = viewModel::onViewerFileModified,
-                    )
-                }
-            }
-            // Full-Screen USB Partition & Format Manager (MBR/GPT · FAT32 & exFAT · Quick Format)
-            AnimatedVisibility(
-                visible = state.showPartitionManager,
-                enter = slideInVertically(initialOffsetY = { it / 6 }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { it / 6 }) + fadeOut(),
-            ) {
-                UsbPartitionManagerScreen(
-                    hardwareDevices = state.usbHardwareDevices,
-                    inspection = state.usbInspection,
-                    isInspecting = state.isInspectingUsb,
-                    formatProgress = state.usbFormatProgress,
-                    completedSummary = state.usbFormatCompletedSummary,
-                    errorMessage = state.usbPartitionError,
-                    onClose = viewModel::closePartitionManager,
-                    onRefreshHardware = { viewModel.refreshUsbHardware(autoInspectFirstPermitted = false) },
-                    onRequestUsbPermission = ::requestUsbHostPermission,
-                    onInspectDevice = viewModel::inspectUsbHardware,
-                    onStartPartitionAndFormat = viewModel::runUsbPartitionAndFormat,
-                    onCancelFormat = viewModel::cancelUsbFormat,
-                    onDismissCompleted = viewModel::dismissUsbFormatSummary,
-                    onDismissError = viewModel::dismissUsbPartitionError,
-                )
-            }
-            // Full-Screen Storage Cleaner (Duplicates, Large Files & Empty Folders)
-            AnimatedVisibility(
-                visible = state.showStorageCleaner && state.storageCleanerEnabled,
-                enter = slideInVertically(initialOffsetY = { it / 6 }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { it / 6 }) + fadeOut(),
-            ) {
-                StorageCleanerScreen(
-                    drives = state.drives,
-                    isScanning = state.isScanningCleaner,
-                    progress = state.cleanerProgress,
-                    report = state.cleanerReport,
-                    recycleBinEnabled = state.recycleBinEnabled,
-                    onStartScan = viewModel::startCleanerScan,
-                    onCancelScan = viewModel::cancelCleanerScan,
-                    onOpenItem = { item ->
-                        if (item.isDirectory) {
-                            viewModel.closeStorageCleaner()
-                        }
-                        viewModel.openItem(item)
-                    },
-                    onRequestDelete = { items ->
-                        pendingDeleteRequest = PendingDeleteRequest(items)
-                    },
-                    onClose = viewModel::closeStorageCleaner,
-                )
-            }
-            // Full-Screen Storage Speed Test (Internal & All Connected USB/SD Drives)
-            AnimatedVisibility(
-                visible = state.showStorageSpeedTest,
-                enter = slideInVertically(initialOffsetY = { it / 6 }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { it / 6 }) + fadeOut(),
-            ) {
-                StorageSpeedTestScreen(
-                    drives = state.drives,
-                    state = speedTestState,
-                    onSelectDrive = speedTestViewModel::selectDrive,
-                    onSelectPreset = speedTestViewModel::selectPreset,
-                    onUpdateSizeInput = speedTestViewModel::updateSizeInput,
-                    onSelectSizeUnit = speedTestViewModel::selectSizeUnit,
-                    onToggleRandom4k = speedTestViewModel::setIncludeRandom4k,
-                    onToggleFlushCache = speedTestViewModel::setFlushWriteCache,
-                    onStartSingleTest = { drive ->
-                        speedTestViewModel.startSingleTest(drive, onNotify = viewModel::notifyFeedback)
-                    },
-                    onStartAllDrivesTest = { driveList ->
-                        speedTestViewModel.startAllDrivesTest(driveList, onNotify = viewModel::notifyFeedback)
-                    },
-                    onCancelTest = {
-                        speedTestViewModel.cancelTest(onNotify = viewModel::notifyFeedback)
-                    },
-                    onRefreshDrives = { viewModel.refreshDrives(notify = true) },
-                    onUnlockDrive = viewModel::requestSafUnlockForDrive,
-                    onClearHistory = speedTestViewModel::clearHistory,
-                    onDismissError = speedTestViewModel::dismissError,
-                    onCopySummary = speedTestViewModel::buildSummaryText,
-                    onNotify = viewModel::notifyFeedback,
-                    onClose = viewModel::closeStorageSpeedTest,
-                )
-            }
-            // Full-Screen Whole-App Logs Viewer & Toggle
-            AnimatedVisibility(
-                visible = state.showAppLogs,
-                enter = slideInVertically(initialOffsetY = { it / 6 }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { it / 6 }) + fadeOut(),
-            ) {
-                AppLogsScreen(
-                    loggingEnabled = state.appLoggingEnabled,
-                    entries = state.appLogEntries,
-                    onToggleLogging = viewModel::setAppLoggingEnabled,
-                    onClearLogs = viewModel::clearAppLogs,
-                    onBuildLogReport = viewModel::buildFullAppLogReport,
-                    onShareLogReport = ::shareAppLogReport,
-                    onNotify = viewModel::notifyFeedback,
-                    onClose = viewModel::closeAppLogs,
-                )
-            }
-
-            // Global Floating Notification Banner (renders crisply above all tabs & full-screen tools)
-            val anyFullScreenOpen = state.viewingFile != null ||
-                state.showPartitionManager ||
-                (state.showStorageCleaner && state.storageCleanerEnabled) ||
-                state.showStorageSpeedTest ||
-                state.showAppLogs
-            val hasAnyClipboard = state.clipboard != null || driveState.clipboard != null
-            val targetToastBottomPadding = when {
-                anyFullScreenOpen -> 16.dp
-                !isNavRailLayout && !dragController.isDragging -> {
-                    if (hasAnyClipboard) 156.dp else 92.dp
-                }
-                hasAnyClipboard && !dragController.isDragging -> 76.dp
-                else -> 18.dp
-            }
-            val animatedToastBottomPadding by animateDpAsState(
-                targetValue = targetToastBottomPadding,
-                label = "toast_bottom_padding",
-            )
-            FolioFloatingNotificationOverlay(
-                notification = if (showNotificationCenter) null else state.activeNotification,
-                onDismiss = viewModel::dismissActiveNotification,
-                onUndo = viewModel::performNotificationUndo,
-                onOpenCenter = {
-                    viewModel.dismissActiveNotification()
-                    showNotificationCenter = true
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(bottom = animatedToastBottomPadding),
-            )
-        }
-    }
-
-    // Bottom Sheets & Dialogs
-    if (showNotificationCenter) {
-        FolioNotificationCenterSheet(
-            notifications = state.notifications,
-            onDismissSheet = {
-                showNotificationCenter = false
-                if (state.unreadNotificationCount > 0) {
-                    viewModel.markAllNotificationsRead()
-                }
-            },
-            onMarkAllRead = viewModel::markAllNotificationsRead,
-            onDismissNotification = viewModel::dismissNotification,
-            onClearAll = viewModel::clearAllNotifications,
-            onUndo = viewModel::performNotificationUndo,
-        )
-    }
-
-    if (showCreateSheet) {
-        CreateActionSheet(
-            title = if (createTargetIsGoogleDrive) "Add to Google Drive" else "Add to Folder",
-            subtitle = if (createTargetIsGoogleDrive) {
-                "Create new items or upload files to ${driveState.currentFolderName}"
-            } else {
-                "Create new items or bring files into this directory"
-            },
-            onDismiss = { showCreateSheet = false },
-            onCreateFolder = { showCreateFolderDialog = true },
-            onCreateDocument = { showCreateFileDialog = true },
-            onImportPhotos = {
-                photoPickerLauncher.launch(
-                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                )
-            },
-            onImportFiles = {
-                documentImportLauncher.launch(arrayOf("*/*"))
-            },
-        )
-    }
-
-    if (showCreateFolderDialog) {
-        CreateFolderDialog(
-            onDismiss = { showCreateFolderDialog = false },
-            onConfirm = { name ->
-                if (createTargetIsGoogleDrive) {
-                    driveViewModel.createFolder(name)
-                } else {
-                    viewModel.createFolder(name)
-                }
-            },
-        )
-    }
-
-    if (showCreateFileDialog) {
-        CreateTextFileDialog(
-            onDismiss = { showCreateFileDialog = false },
-            onConfirm = { fileName, content ->
-                if (createTargetIsGoogleDrive) {
-                    driveViewModel.createTextFile(fileName, content)
-                } else {
-                    viewModel.createTextFile(fileName, content)
-                }
-            },
-        )
-    }
-
-    optionsSheetItem?.let { item ->
-        val canPasteInSheet = state.clipboard != null || driveState.clipboard != null
-        FileOptionsSheet(
-            item = item,
-            canPaste = canPasteInSheet,
-            pinnedFoldersEnabled = state.pinnedFoldersEnabled && !item.isRootItem,
-            isPinned = item.path in state.pinnedFolderPaths,
-            fileInspectorEnabled = state.fileInspectorEnabled,
-            showRootPermissions = item.isRootItem || (state.rootModeEnabled && state.rootStatus.isGranted && !item.isSafUri),
-            onDismiss = { optionsSheetItem = null },
-            onOpen = { viewModel.openItem(item) },
-            onTogglePin = { viewModel.togglePinFolder(item) },
-            onInspectDetails = { inspectingItem = item },
-            onEditPermissions = { permissionsDialogItem = item },
-            onMoveTo = { transferRequest = PendingTransferRequest(listOf(item), FileTransferOperation.MOVE) },
-            onCopyTo = {
-                driveViewModel.clearDriveClipboard()
-                viewModel.stageClipboard(listOf(item), ClipboardMode.COPY)
-            },
-            onCutTo = {
-                driveViewModel.clearDriveClipboard()
-                viewModel.stageClipboard(listOf(item), ClipboardMode.CUT)
-            },
-            onPaste = {
-                val targetPath = if (item.isDirectory) item.path else activeLocalDestPath
-                val targetLabel = if (item.isDirectory) item.name else activeLocalDestLabel
-                val targetSafTree = if (targetPath.startsWith("content://")) {
-                    state.activeDrive?.safTreeUri
-                } else {
-                    null
-                }
-                if (state.clipboard != null) {
-                    viewModel.pasteClipboardToFolder(targetPath, targetLabel)
-                } else if (driveState.clipboard != null) {
-                    driveViewModel.pasteDriveClipboardToLocal(
-                        destinationDirPath = targetPath,
-                        destinationSafTreeUri = targetSafTree,
-                        destinationLabelOverride = targetLabel,
-                    )
-                }
-            },
-            onRename = { renameDialogItem = item },
-            onInstallApk = { installApk(item) },
-            onExtractHere = { viewModel.extractArchive(item, extractToSubfolder = false) },
-            onExtractToFolder = { viewModel.extractArchive(item, extractToSubfolder = true) },
-            onCompress = { compressDialogItems = listOf(item) },
-            onPrint = { viewModel.printFile(context, item) },
-            onShare = { shareFile(item) },
-            onSendToGoogleDrive = { pendingDriveSendItems = listOf(item) },
-            onExport = { exportFile(item) },
-            onDelete = { pendingDeleteRequest = PendingDeleteRequest(listOf(item), forcePermanent = item.isRootItem) },
-        )
-    }
-
-    permissionsDialogItem?.let { item ->
-        RootPermissionsDialog(
-            item = item,
-            loadPermissions = viewModel::loadRootPermissions,
-            onDismiss = { permissionsDialogItem = null },
-            onApply = { octalMode, owner, group, recursive ->
-                viewModel.applyRootPermissions(item, octalMode, owner, group, recursive)
-            },
-        )
-    }
-
-    pendingDriveSendItems?.let { itemsToSend ->
-        SendToGoogleDriveDialog(
-            itemsToSend = itemsToSend,
-            isDriveDiskConnected = driveState.isConnected,
-            mountedFolderName = driveState.currentFolderName,
-            isBusy = driveState.isBusy,
-            busyLabel = driveState.busyLabel,
-            onDismiss = { pendingDriveSendItems = null },
-            onUploadDirectToDisk = {
-                driveViewModel.uploadLocalFileItemsToDisk(
-                    items = itemsToSend,
-                    deleteLocalAfterUpload = false,
-                    onFinished = { pendingDriveSendItems = null },
-                )
-            },
-            onMoveDirectToDisk = {
-                driveViewModel.uploadLocalFileItemsToDisk(
-                    items = itemsToSend,
-                    deleteLocalAfterUpload = true,
-                    onFinished = { pendingDriveSendItems = null },
-                )
-            },
-            onSendAsZip = {
-                driveViewModel.sendFileItemsAsZip(
-                    items = itemsToSend,
-                    getShareUri = viewModel.repository::getShareUri,
-                    onFinished = { pendingDriveSendItems = null },
-                )
-            },
-            onSendAsFiles = {
-                driveViewModel.sendFileItemsAsFiles(
-                    items = itemsToSend,
-                    getShareUri = viewModel.repository::getShareUri,
-                    onFinished = { pendingDriveSendItems = null },
-                )
-            },
-        )
-    }
-
-    inspectingItem?.let { item ->
-        if (state.fileInspectorEnabled) {
-            FileDetailsInspectorSheet(
-                item = item,
-                onDismiss = { inspectingItem = null },
-                onCopiedFeedback = viewModel::notifyFeedback,
-            )
-        }
-    }
-
-    pendingDeleteRequest?.let { req ->
-        val hasRootItems = req.items.any { it.isRootItem }
-        DeleteConfirmationDialog(
-            items = req.items,
-            recycleBinEnabled = state.recycleBinEnabled && !hasRootItems,
-            initialForcePermanent = req.forcePermanent || hasRootItems,
-            onConfirm = { permanent -> viewModel.deleteItems(req.items, forcePermanent = permanent || hasRootItems) },
-            onDismiss = { pendingDeleteRequest = null },
-        )
-    }
-
-    compressDialogItems?.let { items ->
-        CompressArchiveDialog(
-            itemsToPack = items,
-            onDismiss = { compressDialogItems = null },
-            onConfirm = { baseName, format, level ->
-                viewModel.packItemsToArchive(items, baseName, format, level)
-            },
-        )
-    }
-
-    renameDialogItem?.let { item ->
-        RenameItemDialog(
-            item = item,
-            onDismiss = { renameDialogItem = null },
-            onConfirm = { newName -> viewModel.renameItem(item, newName) },
-        )
-    }
-
-    pendingFolderDrop?.let { drop ->
-        DropActionDialog(
-            items = drop.items,
-            targetFolderName = drop.folderName,
-            onMoveHere = { viewModel.moveItemsToFolder(drop.items, drop.folderPath, drop.folderName) },
-            onCopyHere = { viewModel.copyItemsToFolder(drop.items, drop.folderPath, drop.folderName) },
-            onCutHere = { viewModel.cutItemsToFolder(drop.items, drop.folderPath, drop.folderName) },
-            onDismiss = { pendingFolderDrop = null },
-        )
-    }
-
-    pendingDriveUploadDrop?.let { drop ->
-        DropActionDialog(
-            items = drop.items,
-            targetFolderName = "Google Drive (${drop.driveFolderName})",
-            onMoveHere = {
-                driveViewModel.uploadLocalFileItemsToDisk(
-                    items = drop.items,
-                    deleteLocalAfterUpload = true,
-                )
-            },
-            onCopyHere = {
-                driveViewModel.uploadLocalFileItemsToDisk(
-                    items = drop.items,
-                    deleteLocalAfterUpload = false,
-                )
-            },
-            onCutHere = {
-                driveViewModel.clearDriveClipboard()
-                viewModel.stageClipboard(drop.items, ClipboardMode.CUT)
-                isViewingGoogleDrive = true
-            },
-            onDismiss = { pendingDriveUploadDrop = null },
-        )
-    }
-
-    pendingDriveFolderDrop?.let { drop ->
-        DropActionDialog(
-            items = drop.entries.map { it.toSummaryFileItem() },
-            targetFolderName = drop.targetFolderName,
-            onMoveHere = {
-                driveViewModel.moveOrCopyDriveEntriesToFolder(
-                    entries = drop.entries,
-                    targetFolderId = drop.targetFolderId,
-                    targetFolderName = drop.targetFolderName,
-                    isMove = true,
-                )
-            },
-            onCopyHere = {
-                driveViewModel.moveOrCopyDriveEntriesToFolder(
-                    entries = drop.entries,
-                    targetFolderId = drop.targetFolderId,
-                    targetFolderName = drop.targetFolderName,
-                    isMove = false,
-                )
-            },
-            onCutHere = {
-                viewModel.clearClipboard()
-                driveViewModel.stageDriveClipboard(drop.entries, ClipboardMode.CUT)
-            },
-            onDismiss = { pendingDriveFolderDrop = null },
-        )
-    }
-
-    pendingDriveDownloadDrop?.let { drop ->
-        DropActionDialog(
-            items = drop.entries.map { it.toSummaryFileItem() },
-            targetFolderName = drop.destLabel,
-            onMoveHere = {
-                driveViewModel.downloadEntriesToLocal(
-                    entries = drop.entries,
-                    destinationDirPath = drop.destPath,
-                    moveFromDrive = true,
-                    destinationSafTreeUri = drop.destSafTreeUri,
-                    destinationLabelOverride = drop.destLabel,
-                )
-            },
-            onCopyHere = {
-                driveViewModel.downloadEntriesToLocal(
-                    entries = drop.entries,
-                    destinationDirPath = drop.destPath,
-                    moveFromDrive = false,
-                    destinationSafTreeUri = drop.destSafTreeUri,
-                    destinationLabelOverride = drop.destLabel,
-                )
-            },
-            onCutHere = {
-                viewModel.clearClipboard()
-                driveViewModel.stageDriveClipboard(drop.entries, ClipboardMode.CUT)
-                state.drives.firstOrNull { it.id == drop.driveId }?.let { targetDrive ->
-                    isViewingGoogleDrive = false
-                    viewModel.selectDrive(targetDrive)
-                }
-            },
-            onDismiss = { pendingDriveDownloadDrop = null },
-        )
-    }
-
-    transferRequest?.let { req ->
-        TransferToFolderDialog(
-            itemsToTransfer = req.items,
-            operation = req.operation,
-            activeRootPath = viewModel.activeRootPath(),
-            rootLabel = state.activeRootLabel,
-            drives = state.drives,
-            allFolders = state.allFolders,
-            onDismiss = { transferRequest = null },
-            onStageToClipboard = {
-                val clipMode = if (req.operation == FileTransferOperation.CUT) ClipboardMode.CUT else ClipboardMode.COPY
-                viewModel.stageClipboard(req.items, clipMode)
-            },
-            onSelectDestination = { path, name ->
-                when (req.operation) {
-                    FileTransferOperation.MOVE -> viewModel.moveItemsToFolder(req.items, path, name)
-                    FileTransferOperation.COPY -> viewModel.copyItemsToFolder(req.items, path, name)
-                    FileTransferOperation.CUT -> viewModel.cutItemsToFolder(req.items, path, name)
-                }
-            },
-        )
-    }
-
-    state.pendingSafGrantDrive?.let { usbDrive ->
-        FolioOperationDialog(
-            onDismissRequest = viewModel::dismissSafGrantPrompt,
-            title = "Unlock \"${usbDrive.label}\" in Folio",
-            categoryLabel = "USB Access",
-            subtitle = "Grant one-time Storage Access Framework permission",
-            icon = Icons.Rounded.Usb,
-            accent = MaterialTheme.colorScheme.tertiary,
-            footer = {
-                TextButton(onClick = viewModel::dismissSafGrantPrompt) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-                Button(
-                    onClick = {
-                        launchingSafDrive = usbDrive
-                        viewModel.dismissSafGrantPrompt()
-                        val intent = viewModel.repository.usbStorageManager.buildOpenVolumeTreeIntent(usbDrive.volumeUuid)
-                        runCatching { safUsbTreeLauncher.launch(intent) }
-                    },
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.testTag("confirm_unlock_usb_saf"),
-                ) {
-                    Text("Continue")
-                }
-            },
-        ) {
-            FolioDialogSectionCard {
-                Text(
-                    text = "Android restricts direct access to this USB drive's exFAT mount point.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "Tap Continue, then tap \"Use this folder\" → \"Allow\" at the bottom of the permission screen to unlock full read, write, cut, copy, and paste access.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-
-    formatDriveDialogTarget?.let { drive ->
-        FormatUsbDriveDialog(
-            drive = drive,
-            onQuickFormat = { viewModel.quickFormatUsbDrive(drive) },
-            onOpenSystemFormat = ::openSystemStorageSettings,
-            onDismiss = { formatDriveDialogTarget = null },
-        )
-    }
-
-    // Live Transfer Progress (size + speed + background option) & Duplicate Filename Conflict Resolution
-    state.activeConflict?.let { conflict ->
-        FileConflictDialog(
-            conflict = conflict,
-            onResolve = viewModel::resolveConflict,
-            onCancelTransfer = viewModel::cancelTransfer,
-        )
-    } ?: driveState.activeConflict?.let { conflict ->
-        FileConflictDialog(
-            conflict = conflict,
-            onResolve = driveViewModel::resolveConflict,
-            onCancelTransfer = driveViewModel::cancelActiveTransfer,
-        )
-    } ?: networkState.activeConflict?.let { conflict ->
-        FileConflictDialog(
-            conflict = conflict,
-            onResolve = networkViewModel::resolveConflict,
-            onCancelTransfer = networkViewModel::cancelConflictTransfer,
-        )
-    } ?: state.transferProgress?.takeUnless { state.isTransferBackgrounded }?.let { progress ->
-        TransferProgressDialog(
-            progress = progress,
-            onCancel = viewModel::cancelTransfer,
-            canRunInBackground = state.backgroundFileOpsEnabled,
-            onRunInBackground = {
-                requestNotificationPermissionIfNeeded()
-                viewModel.moveTransferToBackground()
-            },
-        )
-    } ?: driveState.activeTransfer?.takeUnless { driveState.isTransferBackgrounded }?.let { driveProgress ->
-        TransferProgressDialog(
-            progress = driveProgress,
-            onCancel = driveViewModel::cancelActiveTransfer,
-            canRunInBackground = state.backgroundFileOpsEnabled,
-            onRunInBackground = {
-                requestNotificationPermissionIfNeeded()
-                driveViewModel.moveTransferToBackground()
-            },
-        )
-    } ?: networkState.activeTransfer?.takeUnless { networkState.isTransferBackgrounded }?.let { netProgress ->
-        TransferProgressDialog(
-            progress = netProgress,
-            onCancel = networkViewModel::cancelConflictTransfer,
-            canRunInBackground = state.backgroundFileOpsEnabled,
-            onRunInBackground = {
-                requestNotificationPermissionIfNeeded()
-                networkViewModel.moveTransferToBackground()
-            },
-        )
-    }
-}
+                                            destinationFolderName = destName
