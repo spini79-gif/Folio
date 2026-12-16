@@ -89,20 +89,20 @@ fun RootSettingsSubmenu(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.WarningAmber,
-                                contentDescription = "Root safety warning",
+                                contentDescription = "Ostrzeżenie bezpieczeństwa Root",
                                 tint = MaterialTheme.colorScheme.error,
                                 modifier = Modifier.size(22.dp),
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Use With Caution (Superuser / uid=0)",
+                                text = "Używaj ostrożnie (Superużytkownik / uid=0)",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                             )
                             Text(
-                                text = "Advanced system access for rooted devices only",
+                                text = "Zaawansowany dostęp systemowy wyłącznie dla urządzeń z rootem",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
                             )
@@ -110,12 +110,12 @@ fun RootSettingsSubmenu(
                     }
 
                     Text(
-                        text = "Root Explorer grants unrestricted superuser access to /, /system, /vendor, and /data. Modifying, moving, or deleting system files—or setting incorrect permissions (chmod/chown)—can cause app crashes, bootloops, or permanent data loss.",
+                        text = "Eksplorator Root daje nieograniczony dostęp superużytkownika do /, /system, /vendor oraz /data. Modyfikowanie, przenoszenie lub usuwanie plików systemowych — albo ustawienie błędnych uprawnień (chmod/chown) — może spowodować awarie aplikacji, pętlę uruchamiania (bootloop) lub trwałą utratę danych.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer,
                     )
                     Text(
-                        text = "Deletions inside Root (/) are permanent and bypass the Recycle Bin. Always double-check paths and back up important files before making changes.",
+                        text = "Usuwanie plików w katalogu Root (/) jest trwałe i pomija Kosz. Zawsze sprawdzaj ścieżki i wykonuj kopię zapasową ważnych plików przed wprowadzeniem zmian.",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onErrorContainer,
@@ -128,32 +128,32 @@ fun RootSettingsSubmenu(
         item(key = "root_access_controls") {
             SettingsSectionCard(
                 icon = Icons.Rounded.AdminPanelSettings,
-                title = "Superuser Access",
-                subtitle = "Mount Root (/) in the Files drive bar via su",
+                title = "Dostęp superużytkownika",
+                subtitle = "Zamontuj partycję Root (/) na pasku dysków w zakładce Pliki przez su",
             ) {
                 val (statusLabel, statusBg, statusFg) = when {
                     isCheckingRoot -> Triple(
-                        "Checking su…",
+                        "Sprawdzanie su…",
                         MaterialTheme.colorScheme.secondaryContainer,
                         MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                     rootStatus.availability == RootAvailability.GRANTED -> Triple(
-                        "Granted · ${rootStatus.managerName ?: "Superuser"} (uid=0)",
+                        "Przyznano · ${rootStatus.managerName ?: "Superużytkownik"} (uid=0)",
                         MaterialTheme.colorScheme.primaryContainer,
                         MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     rootStatus.availability == RootAvailability.DENIED -> Triple(
-                        "Denied by Superuser",
+                        "Odmowa dostępu superużytkownika",
                         MaterialTheme.colorScheme.errorContainer,
                         MaterialTheme.colorScheme.onErrorContainer,
                     )
                     rootStatus.availability == RootAvailability.NOT_ROOTED -> Triple(
-                        "Not Rooted (no su found)",
+                        "Brak roota (nie znaleziono su)",
                         MaterialTheme.colorScheme.surfaceContainerHighest,
                         MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     else -> Triple(
-                        "Not Checked",
+                        "Nie sprawdzono",
                         MaterialTheme.colorScheme.surfaceContainerHighest,
                         MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -190,7 +190,7 @@ fun RootSettingsSubmenu(
                         }
                         val detail = rootStatus.suVersion?.let { "su: $it" }
                             ?: rootStatus.errorMessage
-                            ?: "Supports Magisk, KernelSU, APatch, and SuperSU"
+                            ?: "Obsługuje Magisk, KernelSU, APatch oraz SuperSU"
                         Text(
                             text = detail,
                             style = MaterialTheme.typography.bodySmall,
@@ -200,11 +200,11 @@ fun RootSettingsSubmenu(
                 }
 
                 SettingsSwitchRow(
-                    title = "Enable Root Explorer",
+                    title = "Włącz Eksplorator Root",
                     subtitle = if (rootModeEnabled && rootStatus.isGranted) {
-                        "Root (/) drive is active in Files with full su access and chmod/chown tools"
+                        "Dysk Root (/) jest aktywny w zakładce Pliki z pełnym dostępem su i narzędziami chmod/chown"
                     } else {
-                        "Request superuser (su) permission to mount Root (/) in the Files drive bar"
+                        "Poproś o uprawnienia superużytkownika (su), aby zamontować Root (/) na pasku dysków"
                     },
                     checked = rootModeEnabled,
                     enabled = !isCheckingRoot,
@@ -225,7 +225,7 @@ fun RootSettingsSubmenu(
                     ) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Test Root", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Testuj Root", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     if (rootModeEnabled && rootStatus.isGranted) {
                         FilledTonalButton(
@@ -236,7 +236,7 @@ fun RootSettingsSubmenu(
                         ) {
                             Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Browse /", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Przeglądaj /", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -247,33 +247,33 @@ fun RootSettingsSubmenu(
         item(key = "root_usage_instructions") {
             SettingsSectionCard(
                 icon = Icons.Rounded.Info,
-                title = "Instructions for Use",
-                subtitle = "Step-by-step guide for safe root file management",
+                title = "Instrukcja obsługi",
+                subtitle = "Poradnik krok po kroku bezpiecznej pracy z plikami systemowymi",
             ) {
                 RootInstructionStep(
                     number = "1",
-                    title = "Approve Superuser Prompt",
-                    body = "Enable Root Explorer above and allow Folio in Magisk, KernelSU, APatch, or SuperSU. Use Test Root if you previously denied permission.",
+                    title = "Zatwierdź monit superużytkownika",
+                    body = "Włącz Eksplorator Root powyżej i przyznaj uprawnienia aplikacji Folio w Magisk, KernelSU, APatch lub SuperSU. Jeśli wcześniej odrzuciłeś prośbę, użyj przycisku Testuj Root.",
                 )
                 RootInstructionStep(
                     number = "2",
-                    title = "Switch to Root (/) in Files",
-                    body = "Tap the Root (/) chip in the Files tab drive bar. Folio remembers your last opened folder per drive so you can copy between Internal Storage and Root without losing your place.",
+                    title = "Przełącz na Root (/) w zakładce Pliki",
+                    body = "Dotknij przycisku Root (/) na pasku dysków w zakładce Pliki. Folio zapamiętuje ostatnio otwarty folder dla każdego dysku, więc możesz wygodnie kopiować dane między pamięcią wewnętrzną a Root.",
                 )
                 RootInstructionStep(
                     number = "3",
-                    title = "Remount Partitions (R/O ↔ R/W)",
-                    body = "Use the mount banner at the top of a root directory to toggle Read-Only / Read-Write when editing writable partitions. Dynamic or EROFS system partitions on newer Android builds may remain read-only by kernel design.",
+                    title = "Przemontuj partycje (R/O ↔ R/W)",
+                    body = "Użyj banera montowania u góry katalogu głównego, aby przełączać tryb Tylko do odczytu / Odczyt-Zapis na partycjach obsługujących zapis. Partycje dynamiczne i EROFS w nowszych wersjach Androida mogą pozostać tylko do odczytu z poziomu jądra.",
                 )
                 RootInstructionStep(
                     number = "4",
-                    title = "Edit Permissions & Ownership",
-                    body = "Open any file or folder's 3-dot menu and choose Permissions (chmod / chown) to inspect or update octal modes (e.g. 0644, 0755) and owner:group.",
+                    title = "Edytuj uprawnienia i właściciela",
+                    body = "Otwórz menu trzech kropek przy dowolnym pliku lub folderze i wybierz Uprawnienia (chmod / chown), aby podejrzeć lub zmienić zapis ósemkowy (np. 0644, 0755) oraz parę właściciel:grupa.",
                 )
                 RootInstructionStep(
                     number = "5",
-                    title = "Turn Off When Finished",
-                    body = "Toggle Root Explorer off here when you are done with system edits to hide Root (/) from the drive bar and avoid accidental system changes.",
+                    title = "Wyłącz po zakończeniu pracy",
+                    body = "Po zakończeniu zmian systemowych wyłącz tutaj Eksplorator Root, aby ukryć dysk Root (/) z paska dysków i uniknąć przypadkowych modyfikacji systemu.",
                 )
             }
         }
