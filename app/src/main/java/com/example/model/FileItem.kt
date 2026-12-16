@@ -9,27 +9,27 @@ import kotlin.math.pow
 
 enum class FileType(val label: String) {
     FOLDER("Folder"),
-    IMAGE("Image"),
+    IMAGE("Obraz"),
     PDF("PDF"),
     WORD("Word"),
     EXCEL("Excel"),
-    POWERPOINT("Slides"),
+    POWERPOINT("Prezentacja"),
     MARKDOWN("Markdown"),
-    CODE("Code"),
-    TEXT("Text"),
-    CSV("Table"),
-    VIDEO("Video"),
+    CODE("Kod"),
+    TEXT("Tekst"),
+    CSV("Tabela"),
+    VIDEO("Wideo"),
     AUDIO("Audio"),
     APK("APK"),
-    ARCHIVE("Archive"),
-    OTHER("File"),
+    ARCHIVE("Archiwum"),
+    OTHER("Plik"),
 }
 
 enum class SortOption(val label: String) {
-    NAME_ASC("Name (A–Z)"),
-    DATE_DESC("Newest First"),
-    SIZE_DESC("Largest First"),
-    TYPE("File Type"),
+    NAME_ASC("Nazwa (A–Z)"),
+    DATE_DESC("Od najnowszych"),
+    SIZE_DESC("Od największych"),
+    TYPE("Typ pliku"),
 }
 
 enum class ViewMode {
@@ -58,9 +58,9 @@ data class FileClipboard(
 }
 
 enum class FileTransferOperation(val label: String) {
-    MOVE("Move to"),
-    COPY("Copy to"),
-    CUT("Cut to"),
+    MOVE("Przenieś do"),
+    COPY("Kopiuj do"),
+    CUT("Wytnij do"),
 }
 
 enum class ConflictResolution {
@@ -115,9 +115,9 @@ enum class ArchiveFormat(val extension: String, val label: String) {
 }
 
 enum class ArchiveCompressionLevel(val label: String) {
-    STORE("Store (Fastest)"),
-    NORMAL("Normal"),
-    BEST("Maximum"),
+    STORE("Bez kompresji (najszybciej)"),
+    NORMAL("Normalna"),
+    BEST("Maksymalna"),
 }
 
 data class ArchiveEntryInfo(
@@ -139,7 +139,7 @@ data class StorageDrive(
     val isMounted: Boolean,
     val totalBytes: Long = 0L,
     val freeBytes: Long = 0L,
-    val stateLabel: String = "Mounted",
+    val stateLabel: String = "Zamontowany",
     val safTreeUri: String? = null,
     val volumeUuid: String? = null,
     val isRoot: Boolean = false,
@@ -309,18 +309,18 @@ fun canPrintSelection(items: List<FileItem>): Boolean {
 fun printableFormatSubtitle(item: FileItem): String {
     val ext = item.extension
     return when {
-        ext in setOf("html", "htm", "xhtml") -> "Print formatted HTML page"
-        ext == "svg" -> "Print vector graphic"
-        item.type == FileType.PDF -> "Print PDF via Android Print"
-        item.type == FileType.IMAGE -> "Print image fitted to page"
-        item.type == FileType.WORD -> "Print Word / rich document"
-        item.type == FileType.EXCEL -> "Print spreadsheet workbook"
-        item.type == FileType.POWERPOINT -> "Print presentation slides"
-        item.type == FileType.MARKDOWN -> "Print Markdown document"
-        item.type == FileType.CSV -> "Print CSV / table data"
-        item.type == FileType.CODE -> "Print source code"
-        item.type == FileType.TEXT -> "Print plain text document"
-        else -> "Send to Android Print Service"
+        ext in setOf("html", "htm", "xhtml") -> "Drukuj sformatowaną stronę HTML"
+        ext == "svg" -> "Drukuj grafikę wektorową"
+        item.type == FileType.PDF -> "Drukuj PDF przez usługę druku Android"
+        item.type == FileType.IMAGE -> "Drukuj obraz dopasowany do strony"
+        item.type == FileType.WORD -> "Drukuj dokument Word / tekstowy"
+        item.type == FileType.EXCEL -> "Drukuj arkusz kalkulacyjny"
+        item.type == FileType.POWERPOINT -> "Drukuj slajdy prezentacji"
+        item.type == FileType.MARKDOWN -> "Drukuj dokument Markdown"
+        item.type == FileType.CSV -> "Drukuj dane CSV / tabelę"
+        item.type == FileType.CODE -> "Drukuj kod źródłowy"
+        item.type == FileType.TEXT -> "Drukuj zwykły dokument tekstowy"
+        else -> "Wyślij do usługi drukowania Android"
     }
 }
 
@@ -346,14 +346,14 @@ fun formatTimestamp(epochMs: Long): String {
     val now = System.currentTimeMillis()
     val diffMs = now - epochMs
     return when {
-        diffMs < 60_000L -> "Just now"
-        diffMs < 3_600_000L -> "${diffMs / 60_000L}m ago"
-        diffMs < 86_400_000L -> "${diffMs / 3_600_000L}h ago"
-        else -> SimpleDateFormat("MMM d, yyyy", Locale.US).format(Date(epochMs))
+        diffMs < 60_000L -> "Przed chwilą"
+        diffMs < 3_600_000L -> "${diffMs / 60_000L} min temu"
+        diffMs < 86_400_000L -> "${diffMs / 3_600_000L} godz. temu"
+        else -> SimpleDateFormat("d MMM yyyy", Locale("pl", "PL")).format(Date(epochMs))
     }
 }
 
 fun formatFullTimestamp(epochMs: Long): String {
     if (epochMs <= 0L) return "—"
-    return SimpleDateFormat("MMM d, yyyy · h:mm a", Locale.US).format(Date(epochMs))
+    return SimpleDateFormat("d MMM yyyy · HH:mm", Locale("pl", "PL")).format(Date(epochMs))
 }
