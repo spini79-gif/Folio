@@ -17,10 +17,10 @@ enum class SpeedTestSizePreset(
     val inputValue: String,
     val unit: SpeedTestSizeUnit,
 ) {
-    QUICK("64 MB", 64, "Quick", "64", SpeedTestSizeUnit.MB),
-    STANDARD("128 MB", 128, "Balanced", "128", SpeedTestSizeUnit.MB),
-    DEEP("256 MB", 256, "Sustained", "256", SpeedTestSizeUnit.MB),
-    HEAVY("1 GB", 1024, "Heavy", "1", SpeedTestSizeUnit.GB),
+    QUICK("64 MB", 64, "Szybki", "64", SpeedTestSizeUnit.MB),
+    STANDARD("128 MB", 128, "Zrównoważony", "128", SpeedTestSizeUnit.MB),
+    DEEP("256 MB", 256, "Ciągły", "256", SpeedTestSizeUnit.MB),
+    HEAVY("1 GB", 1024, "Duży", "1", SpeedTestSizeUnit.GB),
     ;
 
     val sizeBytes: Long get() = sizeMb.toLong() * 1024L * 1024L
@@ -38,19 +38,19 @@ object SpeedTestSizeLimits {
     fun validate(rawInput: String, unit: SpeedTestSizeUnit): ValidationResult {
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty()) {
-            return ValidationResult(null, "Enter a test file size (16 MB – 16 GB)")
+            return ValidationResult(null, "Podaj rozmiar pliku testowego (16 MB – 16 GB)")
         }
         val parsed = trimmed.toDoubleOrNull()
-            ?: return ValidationResult(null, "Enter a valid number")
+            ?: return ValidationResult(null, "Wpisz poprawną liczbę")
         if (!parsed.isFinite() || parsed <= 0.0) {
-            return ValidationResult(null, "Size must be greater than 0")
+            return ValidationResult(null, "Rozmiar musi być większy od 0")
         }
         val bytesDouble = parsed * unit.bytesPerUnit.toDouble()
         if (bytesDouble < MIN_BYTES.toDouble()) {
-            return ValidationResult(null, "Minimum test size is 16 MB")
+            return ValidationResult(null, "Minimalny rozmiar testu to 16 MB")
         }
         if (bytesDouble > MAX_BYTES.toDouble()) {
-            return ValidationResult(null, "Maximum test size is 16 GB")
+            return ValidationResult(null, "Maksymalny rozmiar testu to 16 GB")
         }
         // Align to 1 MB boundary so sequential 1 MB blocks fill cleanly
         val mbAligned = (bytesDouble / (1024.0 * 1024.0)).toLong().coerceAtLeast(16L)
@@ -59,12 +59,12 @@ object SpeedTestSizeLimits {
 }
 
 enum class SpeedTestPhase(val label: String, val shortLabel: String) {
-    PREPARING("Preparing test file…", "PREP"),
-    SEQ_WRITE("Sequential Write", "SEQ WRITE"),
-    SEQ_READ("Sequential Read", "SEQ READ"),
-    RANDOM_WRITE("Random 4K Write", "4K WRITE"),
-    RANDOM_READ("Random 4K Read", "4K READ"),
-    CLEANING_UP("Cleaning up temp file…", "CLEANUP"),
+    PREPARING("Przygotowywanie pliku testowego…", "PRZYG."),
+    SEQ_WRITE("Zapis sekwencyjny", "ZAPIS SEKW."),
+    SEQ_READ("Odczyt sekwencyjny", "ODCZYT SEKW."),
+    RANDOM_WRITE("Losowy zapis 4K", "ZAPIS 4K"),
+    RANDOM_READ("Losowy odczyt 4K", "ODCZYT 4K"),
+    CLEANING_UP("Usuwanie pliku tymczasowego…", "CZYSZCZ."),
 }
 
 data class SpeedTestSample(
@@ -143,33 +143,33 @@ fun classifySpeedTier(
     }
     return when {
         combined >= 900.0 -> SpeedTierRating(
-            title = if (isInternal) "Flagship UFS 4.0 Class" else "Ultra-Fast NVMe / USB4",
-            subtitle = "Instant app loads & effortless 4K/8K transfers",
+            title = if (isInternal) "Flagowa klasa UFS 4.0" else "Ultraszybki NVMe / USB4",
+            subtitle = "Błyskawiczne uruchamianie aplikacji i transfery 4K/8K",
             scorePercent = 98,
         )
         combined >= 450.0 -> SpeedTierRating(
-            title = if (isInternal) "High-Speed UFS 3.x" else "External SSD / USB 3.2",
-            subtitle = "Great for large videos, backups & fast editing",
+            title = if (isInternal) "Szybka pamięć UFS 3.x" else "Zewnętrzny SSD / USB 3.2",
+            subtitle = "Świetna do dużych filmów, kopii zapasowych i montażu",
             scorePercent = 86,
         )
         combined >= 180.0 -> SpeedTierRating(
-            title = if (isInternal) "Fast UFS / eMMC+" else "Fast USB 3.0 / UHS-II",
-            subtitle = "Smooth HD media & quick everyday transfers",
+            title = if (isInternal) "Szybkie UFS / eMMC+" else "Szybkie USB 3.0 / UHS-II",
+            subtitle = "Płynne multimedia HD i szybkie codzienne transfery",
             scorePercent = 70,
         )
         combined >= 60.0 -> SpeedTierRating(
-            title = if (isInternal) "Standard Storage" else "USB 3.0 / U3 SD Class",
-            subtitle = "Reliable for documents, photos & music",
+            title = if (isInternal) "Standardowa pamięć" else "USB 3.0 / klasa SD U3",
+            subtitle = "Niezawodna do dokumentów, zdjęć i muzyki",
             scorePercent = 52,
         )
         combined >= 20.0 -> SpeedTierRating(
-            title = "USB 2.0 / Class 10",
-            subtitle = "Suitable for everyday files; large transfers take longer",
+            title = "USB 2.0 / klasa 10",
+            subtitle = "Wystarczająca na co dzień; duże transfery potrwają dłużej",
             scorePercent = 34,
         )
         else -> SpeedTierRating(
-            title = "Basic / Slow Media",
-            subtitle = "Low throughput detected — consider a faster drive for large backups",
+            title = "Podstawowy / wolny nośnik",
+            subtitle = "Wykryto niską przepustowość — do dużych kopii rozważ szybszy dysk",
             scorePercent = 18,
         )
     }
