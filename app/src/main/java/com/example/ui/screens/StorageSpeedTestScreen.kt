@@ -479,11 +479,7 @@ fun StorageSpeedTestScreen(
                     }
                 }
             }
-``` [0.1.10]
 
-<FollowUp>
-Wklej **Część 1 z 2** do **`StorageSpeedTestScreen.kt`** i odpisz **„2”**, a wyślę drugą połowę pliku.
-</FollowUp>
             item(key = "benchmark_settings_card") {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
