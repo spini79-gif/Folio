@@ -7,13 +7,13 @@ enum class NetworkToolTab(val label: String) {
     WIFI_TRANSFER("Wi-Fi"),
     FTP("FTP"),
     SMB("SMB"),
-    WIFI_ANALYZER("Analyzer"),
+    WIFI_ANALYZER("Analizator"),
 }
 
 enum class FtpProtocolMode(val label: String, val defaultPort: Int) {
-    FTP("FTP (Standard)", 21),
-    FTPS_EXPLICIT("FTPS (Explicit TLS)", 21),
-    FTPS_IMPLICIT("FTPS (Implicit TLS)", 990),
+    FTP("FTP (Standardowy)", 21),
+    FTPS_EXPLICIT("FTPS (Jawny TLS)", 21),
+    FTPS_IMPLICIT("FTPS (Niejawny TLS)", 990),
 }
 
 data class FtpServerProfile(
@@ -97,14 +97,14 @@ enum class WifiBand(val label: String) {
 }
 
 enum class WifiApSortMode(val label: String) {
-    SIGNAL("Signal"),
-    CHANNEL("Channel"),
+    SIGNAL("Sygnał"),
+    CHANNEL("Kanał"),
     NAME("SSID"),
 }
 
 data class WifiConnectionSnapshot(
     val isWifiConnected: Boolean = false,
-    val ssid: String = "Not Connected",
+    val ssid: String = "Nie połączono",
     val bssid: String = "—",
     val rssiDbm: Int = -100,
     val qualityPercent: Int = 0,
@@ -114,7 +114,7 @@ data class WifiConnectionSnapshot(
     val frequencyMhz: Int = 0,
     val channel: Int = 0,
     val band: WifiBand = WifiBand.BAND_2_4,
-    val wifiStandard: String = "Unknown",
+    val wifiStandard: String = "Nieznany",
     val ipv4Address: String = "—",
     val ipv6Address: String = "—",
     val gatewayIp: String = "—",
