@@ -301,8 +301,8 @@ private fun SettingsMainMenu(
                 add(styleLabel)
                 add(themeConfig.themeMode.label)
                 if (themeConfig.amoledPureBlack) add("AMOLED")
-                if (themeConfig.useCustomIconColor) add("Custom icons")
-                if (themeConfig.useCustomTextColor) add("Custom text")
+                if (themeConfig.useCustomIconColor) add("Własne ikony")
+                if (themeConfig.useCustomTextColor) add("Własny tekst")
             }.joinToString(" · ")
 
             val orbPrimary = if (themeConfig.useDynamicColor) {
@@ -366,7 +366,7 @@ private fun SettingsMainMenu(
                         verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Text(
-                            text = "Theme Studio",
+                            text = "Studio motywów",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -388,7 +388,7 @@ private fun SettingsMainMenu(
 
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = "Open Theme Studio",
+                        contentDescription = "Otwórz Studio motywów",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -397,13 +397,13 @@ private fun SettingsMainMenu(
 
         // 2. Files Tab Customization Submenu Entry
         item(key = "files_tab_submenu_entry") {
-            val viewLabel = if (viewMode == ViewMode.LIST) "List" else "Grid (${filesTabConfig.gridColumns.label})"
+            val viewLabel = if (viewMode == ViewMode.LIST) "Lista" else "Siatka (${filesTabConfig.gridColumns.label})"
             val extras = buildList {
                 add(viewLabel)
                 add(filesTabConfig.listDensity.label)
-                add("${filesTabConfig.iconSize.label} icons")
-                if (filesTabConfig.showCategoryFilterBar) add("Filter bar")
-                if (filesTabConfig.showFolderSummaryBar) add("Summary strip")
+                add("Ikony: ${filesTabConfig.iconSize.label}")
+                if (filesTabConfig.showCategoryFilterBar) add("Pasek filtrów")
+                if (filesTabConfig.showFolderSummaryBar) add("Podsumowanie")
             }.joinToString(" · ")
 
             Surface(
@@ -445,7 +445,7 @@ private fun SettingsMainMenu(
                         verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Text(
-                            text = "Files Tab Customization",
+                            text = "Dostosowanie zakładki Pliki",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -460,24 +460,23 @@ private fun SettingsMainMenu(
 
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = "Open Files Tab Customization",
+                        contentDescription = "Otwórz dostosowanie zakładki Pliki",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
         }
-
         // 3. Root Explorer (Dedicated Submenu with Safety Warning & Instructions)
         item(key = "root_access_submenu_entry") {
             val rootSummary = when {
-                isCheckingRoot -> "Checking superuser (su) access…"
+                isCheckingRoot -> "Sprawdzanie dostępu superużytkownika (su)…"
                 rootModeEnabled && rootStatus.isGranted ->
-                    "Enabled · ${rootStatus.managerName ?: "Superuser"} (uid=0) · Safety guide & controls"
+                    "Włączony · ${rootStatus.managerName ?: "Superużytkownik"} (uid=0) · Ostrzeżenia i ustawienia"
                 rootStatus.availability == RootAvailability.DENIED ->
-                    "Access denied · Tap to view warning, instructions & retry"
+                    "Odmowa dostępu · Dotknij, aby zobaczyć instrukcję i ponowić"
                 rootStatus.availability == RootAvailability.NOT_ROOTED ->
-                    "Not rooted · Tap for superuser requirements & guide"
-                else -> "Disabled · Tap for safety warning, instructions & su controls"
+                    "Brak roota · Dotknij, aby sprawdzić wymagania superużytkownika"
+                else -> "Wyłączony · Dotknij, aby zobaczyć ostrzeżenia, instrukcję i opcje su"
             }
 
             Surface(
@@ -529,7 +528,7 @@ private fun SettingsMainMenu(
                         verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Text(
-                            text = "Root Explorer (Superuser)",
+                            text = "Eksplorator Root (Superużytkownik)",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -544,7 +543,7 @@ private fun SettingsMainMenu(
 
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = "Open Root Explorer settings",
+                        contentDescription = "Otwórz ustawienia Eksploratora Root",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -565,23 +564,23 @@ private fun SettingsMainMenu(
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             }
             val badgeText = when {
-                status.isFolioDefault -> "Default active"
-                status.hasOtherDefault -> "Current: ${status.currentDefaultLabel ?: "Another app"}"
-                else -> "Not set as default"
+                status.isFolioDefault -> "Domyślna aplikacja aktywna"
+                status.hasOtherDefault -> "Obecnie: ${status.currentDefaultLabel ?: "Inna aplikacja"}"
+                else -> "Nie ustawiono jako domyślnej"
             }
             val helperText = when {
                 status.isFolioDefault ->
-                    "External folder links, downloads, and USB Explore notifications open directly in Folio."
+                    "Zewnętrzne linki do folderów, pobrane pliki i powiadomienia USB otwierają się bezpośrednio w Folio."
                 status.hasOtherDefault ->
-                    "Tap below to open ${status.currentDefaultLabel ?: "the current file manager"}'s App Info, clear its defaults, then return and select Folio → Always."
+                    "Dotknij poniżej, aby otworzyć informacje o aplikacji ${status.currentDefaultLabel ?: "obecnego menedżera"}, wyczyścić domyślne ustawienia, a potem wrócić i wybrać Folio → Zawsze."
                 else ->
-                    "Make Folio handle external folder links and USB Explore prompts automatically. Choose Folio and tap Always when Android prompts."
+                    "Ustaw Folio do automatycznego otwierania folderów i dysków USB. Gdy Android zapyta, wybierz Folio i dotknij Zawsze."
             }
 
             SettingsSectionCard(
                 icon = Icons.Rounded.FolderSpecial,
-                title = "Default File Manager",
-                subtitle = "Set Folio as your preferred app for folders & USB storage",
+                title = "Domyślny menedżer plików",
+                subtitle = "Ustaw Folio jako preferowaną aplikację dla folderów i USB",
             ) {
                 Surface(
                     shape = MaterialTheme.shapes.medium,
@@ -637,7 +636,7 @@ private fun SettingsMainMenu(
                             onClick = {
                                 DefaultFileManagerHelper.openFolioDefaultsSettings(context)
                                     .onSuccess(onNotify)
-                                    .onFailure { onNotify(it.message ?: "Unable to open Folio defaults") }
+                                    .onFailure { onNotify(it.message ?: "Nie można otworzyć domyślnych ustawień Folio") }
                             },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                             modifier = Modifier
@@ -646,13 +645,13 @@ private fun SettingsMainMenu(
                         ) {
                             Icon(Icons.Rounded.AppSettingsAlt, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Folio Defaults", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Domyślne Folio", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         OutlinedButton(
                             onClick = {
                                 DefaultFileManagerHelper.openSystemDefaultAppsSettings(context)
                                     .onSuccess(onNotify)
-                                    .onFailure { onNotify(it.message ?: "Unable to open Default Apps") }
+                                    .onFailure { onNotify(it.message ?: "Nie można otworzyć ustawień domyślnych aplikacji") }
                             },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                             modifier = Modifier
@@ -661,7 +660,7 @@ private fun SettingsMainMenu(
                         ) {
                             Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(17.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Default Apps", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Aplikacje domyślne", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 } else {
@@ -669,7 +668,7 @@ private fun SettingsMainMenu(
                         onClick = {
                             DefaultFileManagerHelper.triggerSetAsDefault(context, status)
                                 .onSuccess(onNotify)
-                                .onFailure { onNotify(it.message ?: "Unable to open default file manager prompt") }
+                                .onFailure { onNotify(it.message ?: "Nie można otworzyć wyboru domyślnego menedżera") }
                         },
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                         modifier = Modifier
@@ -684,9 +683,9 @@ private fun SettingsMainMenu(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = if (status.hasOtherDefault) {
-                                "Clear ${status.currentDefaultLabel ?: "Current"} Default"
+                                "Wyczyść domyślne (${status.currentDefaultLabel ?: "obecne"})"
                             } else {
-                                "Set Folio as Default"
+                                "Ustaw Folio jako domyślną"
                             },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -701,7 +700,7 @@ private fun SettingsMainMenu(
                             onClick = {
                                 DefaultFileManagerHelper.openSystemDefaultAppsSettings(context)
                                     .onSuccess(onNotify)
-                                    .onFailure { onNotify(it.message ?: "Unable to open Default Apps") }
+                                    .onFailure { onNotify(it.message ?: "Nie można otworzyć ustawień domyślnych aplikacji") }
                             },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                             modifier = Modifier
@@ -710,13 +709,13 @@ private fun SettingsMainMenu(
                         ) {
                             Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Default Apps", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Aplikacje domyślne", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         OutlinedButton(
                             onClick = {
                                 DefaultFileManagerHelper.openFolioDefaultsSettings(context)
                                     .onSuccess(onNotify)
-                                    .onFailure { onNotify(it.message ?: "Unable to open Folio defaults") }
+                                    .onFailure { onNotify(it.message ?: "Nie można otworzyć domyślnych ustawień Folio") }
                             },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                             modifier = Modifier
@@ -725,7 +724,7 @@ private fun SettingsMainMenu(
                         ) {
                             Icon(Icons.Rounded.AppSettingsAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Folio Defaults", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Domyślne Folio", maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -736,15 +735,15 @@ private fun SettingsMainMenu(
         item(key = "save_all_settings_card") {
             val savedSubtitle = remember(settingsLastSavedAt) {
                 if (settingsLastSavedAt > 0L) {
-                    val fmt = SimpleDateFormat("MMM d, yyyy · h:mm a", Locale.getDefault())
-                    "Last saved ${fmt.format(Date(settingsLastSavedAt))}"
+                    val fmt = SimpleDateFormat("d MMM yyyy · HH:mm", Locale.getDefault())
+                    "Ostatni zapis: ${fmt.format(Date(settingsLastSavedAt))}"
                 } else {
-                    "Save a complete snapshot of your theme, layout & preferences"
+                    "Zapisz pełną migawkę motywu, układu i preferencji"
                 }
             }
             SettingsSectionCard(
                 icon = Icons.Rounded.Save,
-                title = "Save & Backup Settings",
+                title = "Zapis i kopia ustawień",
                 subtitle = savedSubtitle,
             ) {
                 Button(
@@ -759,7 +758,7 @@ private fun SettingsMainMenu(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Save All Settings")
+                    Text("Zapisz wszystkie ustawienia")
                 }
 
                 Row(
@@ -776,7 +775,7 @@ private fun SettingsMainMenu(
                     ) {
                         Icon(Icons.Rounded.Restore, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(5.dp))
-                        Text("Restore", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Przywróć", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     OutlinedButton(
                         onClick = onExportSettings,
@@ -787,7 +786,7 @@ private fun SettingsMainMenu(
                     ) {
                         Icon(Icons.Rounded.FileUpload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(5.dp))
-                        Text("Export", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Eksportuj", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     OutlinedButton(
                         onClick = onImportSettings,
@@ -798,7 +797,7 @@ private fun SettingsMainMenu(
                     ) {
                         Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(5.dp))
-                        Text("Import", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Importuj", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -808,15 +807,15 @@ private fun SettingsMainMenu(
         item(key = "gestures_navigation_card") {
             SettingsSectionCard(
                 icon = Icons.Rounded.TouchApp,
-                title = "Gestures & Selection",
-                subtitle = "Configure drag-and-drop gestures, selection checkboxes & quick shelves",
+                title = "Gesty i zaznaczanie",
+                subtitle = "Konfiguruj przeciąganie, pola wyboru i szybkie półki",
             ) {
                 SettingsSwitchRow(
-                    title = "Drag and Drop Files",
+                    title = "Przeciągnij i upuść pliki",
                     subtitle = if (dragAndDropEnabled) {
-                        "Long-press and drag files across folders, USB storage, and Google Drive"
+                        "Przytrzymaj i przeciągaj pliki między folderami, USB oraz Dyskiem Google"
                     } else {
-                        "Disabled by default. Turn on to drag files onto folders and quick docks."
+                        "Domyślnie wyłączone. Włącz, aby przeciągać pliki na foldery i paski szybkich akcji."
                     },
                     checked = dragAndDropEnabled,
                     onCheckedChange = onToggleDragAndDrop,
@@ -826,11 +825,11 @@ private fun SettingsMainMenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "File Selection Checkboxes",
+                    title = "Pola wyboru przy plikach",
                     subtitle = if (filesTabConfig.showSelectionCheckboxes) {
-                        "Show checkboxes on every file and folder row for one-tap multi-select"
+                        "Pokazuj pola wyboru przy każdym pliku i folderze do szybkiego zaznaczania"
                     } else {
-                        "Hidden by default. Tap any file icon to select, or turn on to show checkboxes."
+                        "Domyślnie ukryte. Dotknij ikony pliku, aby zaznaczyć, albo włącz pola wyboru."
                     },
                     checked = filesTabConfig.showSelectionCheckboxes,
                     onCheckedChange = onToggleSelectionCheckboxes,
@@ -840,11 +839,11 @@ private fun SettingsMainMenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Quick Drop Shelf",
+                    title = "Szybka półka upuszczania",
                     subtitle = if (dragAndDropEnabled) {
-                        "Show shortcut folder bar at the top of Files for fast drag targets"
+                        "Pokazuj pasek skrótów folderów u góry zakładki Pliki"
                     } else {
-                        "Turn on Drag and Drop above to use the Quick Drop Shelf"
+                        "Włącz powyżej funkcję Przeciągnij i upuść, aby korzystać z półki"
                     },
                     checked = showQuickShelf && dragAndDropEnabled,
                     enabled = dragAndDropEnabled,
@@ -858,15 +857,15 @@ private fun SettingsMainMenu(
         item(key = "storage_tools_card") {
             SettingsSectionCard(
                 icon = Icons.Rounded.Storage,
-                title = "Storage, Safety & Tools",
-                subtitle = "Manage background transfers, Recycle Bin, cleaner & file properties",
+                title = "Pamięć, bezpieczeństwo i narzędzia",
+                subtitle = "Transfery w tle, Kosz, czyszczenie oraz właściwości plików",
             ) {
                 SettingsSwitchRow(
-                    title = "Background File Operations",
+                    title = "Operacje na plikach w tle",
                     subtitle = if (backgroundFileOpsEnabled) {
-                        "Minimize copies, moves, uploads & downloads to run in the background with a live status notification"
+                        "Minimalizuj kopiowanie, przenoszenie i przesyłanie do powiadomienia na pasku stanu"
                     } else {
-                        "Transfers stay in the foreground dialog until completed or cancelled"
+                        "Transfery pozostają w oknie na pierwszym planie do zakończenia lub anulowania"
                     },
                     checked = backgroundFileOpsEnabled,
                     onCheckedChange = onToggleBackgroundFileOps,
@@ -876,11 +875,11 @@ private fun SettingsMainMenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Recycle Bin (30-Day Auto-Delete)",
+                    title = "Kosz (auto-usuwanie po 30 dniach)",
                     subtitle = if (recycleBinEnabled) {
-                        "Deleted files rest in Recycle Bin for 30 days before permanent removal"
+                        "Usunięte pliki trafiają do Kosza na 30 dni przed trwałym skasowaniem"
                     } else {
-                        "Deleted files are permanently erased immediately"
+                        "Usunięte pliki są od razu trwale kasowane"
                     },
                     checked = recycleBinEnabled,
                     onCheckedChange = onToggleRecycleBin,
@@ -890,11 +889,11 @@ private fun SettingsMainMenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Storage Cleaner",
+                    title = "Czyszczenie pamięci",
                     subtitle = if (storageCleanerEnabled) {
-                        "Scan for exact duplicate files, large files, and empty folders in Storage"
+                        "Wyszukuj duplikaty plików, duże pliki i puste foldery w zakładce Pamięć"
                     } else {
-                        "Disabled. Storage Cleaner is hidden from the Storage tab."
+                        "Wyłączone. Narzędzie czyszczenia jest ukryte w zakładce Pamięć."
                     },
                     checked = storageCleanerEnabled,
                     onCheckedChange = onToggleStorageCleaner,
@@ -904,11 +903,11 @@ private fun SettingsMainMenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Properties & Checksum Inspector",
+                    title = "Właściwości i sumy kontrolne",
                     subtitle = if (fileInspectorEnabled) {
-                        "Inspect timestamps, EXIF photo metadata, media specs, full path, and MD5/SHA-256 hashes"
+                        "Podgląd dat, metadanych EXIF, parametrów multimediów, ścieżki oraz skrótów MD5/SHA-256"
                     } else {
-                        "Disabled. Properties option is hidden from file menus."
+                        "Wyłączone. Opcja Właściwości jest ukryta w menu plików."
                     },
                     checked = fileInspectorEnabled,
                     onCheckedChange = onToggleFileInspector,
@@ -921,8 +920,8 @@ private fun SettingsMainMenu(
         item(key = "diagnostics_card") {
             SettingsSectionCard(
                 icon = Icons.Rounded.BugReport,
-                title = "Diagnostics",
-                subtitle = "Privacy-safe technical logs (personal data redacted)",
+                title = "Diagnostyka",
+                subtitle = "Logi techniczne chroniące prywatność (dane osobowe są ukrywane)",
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -934,14 +933,14 @@ private fun SettingsMainMenu(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
-                            text = "Diagnostic Activity Logging",
+                            text = "Dziennik aktywności diagnostycznej",
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
                             text = if (appLoggingEnabled) {
-                                "Recording (redacted) · $appLogCount event(s)"
+                                "Rejestrowanie (zanonimizowane) · zdarzeń: $appLogCount"
                             } else {
-                                "Off · $appLogCount saved event(s)"
+                                "Wyłączone · zapisanych zdarzeń: $appLogCount"
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -962,7 +961,7 @@ private fun SettingsMainMenu(
                 ) {
                     Icon(Icons.Rounded.ReceiptLong, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Open Diagnostic Logs")
+                    Text("Otwórz dziennik diagnostyczny")
                 }
             }
         }
