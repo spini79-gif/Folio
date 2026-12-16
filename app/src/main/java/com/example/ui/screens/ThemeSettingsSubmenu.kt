@@ -88,11 +88,11 @@ import com.example.ui.theme.folioIconTint
 import com.example.ui.theme.isFolioDarkTheme
 
 private enum class StudioColorTarget(val label: String) {
-    PRIMARY("Primary"),
-    SECONDARY("Secondary"),
-    TERTIARY("Tertiary"),
-    ICONS("Icons"),
-    TEXT("Text"),
+    PRIMARY("Główny"),
+    SECONDARY("Pomocniczy"),
+    TERTIARY("Trzeci akcent"),
+    ICONS("Ikony"),
+    TEXT("Tekst"),
 }
 
 private val ACCENT_QUICK_SWATCHES = listOf(
@@ -131,7 +131,6 @@ fun ThemeSettingsSubmenu(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // 1. Live Theme Studio Canvas Hero + Quick Mode Toggle
         item(key = "live_studio_hero") {
             ThemeStudioHeroCanvas(
                 themeConfig = themeConfig,
@@ -143,12 +142,11 @@ fun ThemeSettingsSubmenu(
             )
         }
 
-        // 2. Theme Style Generator (Material, Glass, Aurora, Cyber Neon, Soft Pastel, Nordic, Sunset, Obsidian)
         item(key = "theme_style_generator") {
             SettingsSectionCard(
                 icon = Icons.Rounded.AutoAwesome,
-                title = "Theme Generator",
-                subtitle = "Pick a visual style and generate cohesive themes on tap",
+                title = "Generator motywów",
+                subtitle = "Wybierz styl wizualny i generuj spójne motywy jednym dotknięciem",
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -191,7 +189,7 @@ fun ThemeSettingsSubmenu(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Generate")
+                        Text("Generuj")
                     }
                 }
 
@@ -219,14 +217,12 @@ fun ThemeSettingsSubmenu(
             }
         }
 
-        // 3. Interactive Color Studio — Accents, Icons & Text Color Picker
         item(key = "color_elements_studio") {
             SettingsSectionCard(
                 icon = Icons.Rounded.ColorLens,
-                title = "Color Picker — Theme, Icons & Text",
-                subtitle = "Customize accent colors, app icons, and interface text",
+                title = "Selektor kolorów — Motyw, Ikony i Tekst",
+                subtitle = "Dostosuj kolory akcentów, ikon aplikacji oraz tekstu interfejsu",
             ) {
-                // Curated quick palette swatches strip
                 val curatedPresets = remember { ThemePreset.entries.filter { it != ThemePreset.CUSTOM } }
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -258,7 +254,6 @@ fun ThemeSettingsSubmenu(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-                // Target Role Selector: Primary | Secondary | Tertiary | Icons | Text
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -320,7 +315,6 @@ fun ThemeSettingsSubmenu(
                     }
                 }
 
-                // Enable / Auto Toggle for Icons or Text Color
                 if (selectedTarget == StudioColorTarget.ICONS) {
                     Surface(
                         shape = MaterialTheme.shapes.medium,
@@ -337,14 +331,14 @@ fun ThemeSettingsSubmenu(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Custom Icon Color",
+                                    text = "Własny kolor ikon",
                                     style = MaterialTheme.typography.titleSmall,
                                 )
                                 Text(
                                     text = if (themeConfig.useCustomIconColor) {
-                                        "Recoloring file, folder, toolbar & navigation icons"
+                                        "Zmiana koloru ikon plików, folderów, pasków i nawigacji"
                                     } else {
-                                        "Using automatic theme & file-type icon colors"
+                                        "Automatyczne kolory ikon motywu i typów plików"
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -385,14 +379,14 @@ fun ThemeSettingsSubmenu(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Custom Text Color",
+                                    text = "Własny kolor tekstu",
                                     style = MaterialTheme.typography.titleSmall,
                                 )
                                 Text(
                                     text = if (themeConfig.useCustomTextColor) {
-                                        "Applying your chosen color to headings, files & labels"
+                                        "Stosowanie wybranego koloru dla nagłówków, plików i etykiet"
                                     } else {
-                                        "Using automatic high-contrast text color"
+                                        "Automatyczny kolor tekstu o wysokim kontraście"
                                     },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -424,8 +418,6 @@ fun ThemeSettingsSubmenu(
                         }
                     }
                 }
-
-                // Active 2D Studio Color Picker
                 val activeArgb = when (selectedTarget) {
                     StudioColorTarget.PRIMARY -> themeConfig.activePrimaryArgb
                     StudioColorTarget.SECONDARY -> themeConfig.activeSecondaryArgb
@@ -481,17 +473,16 @@ fun ThemeSettingsSubmenu(
             }
         }
 
-        // 4. Surfaces, Shapes, Dynamic Color & Typography
         item(key = "surface_shape_typography_card") {
             SettingsSectionCard(
                 icon = Icons.Rounded.RoundedCorner,
-                title = "Surfaces, Geometry & Display",
-                subtitle = "Fine-tune surface depth, corner radius & typography",
+                title = "Powierzchnie, geometria i ekran",
+                subtitle = "Dopasuj głębię powierzchni, zaokrąglenia rogów oraz typografię",
             ) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     SettingsSwitchRow(
-                        title = "Material You Wallpaper Colors",
-                        subtitle = "Adapt Folio's palette dynamically to your system wallpaper",
+                        title = "Kolory tapety Material You",
+                        subtitle = "Dynamicznie dopasuj paletę Folio do tapety systemowej",
                         checked = themeConfig.useDynamicColor,
                         onCheckedChange = { enabled ->
                             onUpdateTheme { it.copy(useDynamicColor = enabled) }
@@ -502,8 +493,8 @@ fun ThemeSettingsSubmenu(
                 }
 
                 SettingsSwitchRow(
-                    title = "Pure Black Dark Mode (AMOLED)",
-                    subtitle = "Use true #000000 backgrounds when dark mode is active",
+                    title = "Czysta czerń trybu ciemnego (AMOLED)",
+                    subtitle = "Używaj prawdziwie czarnego tła #000000 w trybie ciemnym",
                     checked = themeConfig.amoledPureBlack,
                     onCheckedChange = { enabled ->
                         onUpdateTheme { it.copy(amoledPureBlack = enabled) }
@@ -515,7 +506,7 @@ fun ThemeSettingsSubmenu(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Surface Tone",
+                        text = "Odcień powierzchni",
                         style = MaterialTheme.typography.labelLarge,
                     )
                     FlowRow(
@@ -539,7 +530,7 @@ fun ThemeSettingsSubmenu(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Corner Roundness",
+                        text = "Zaokrąglenie rogów",
                         style = MaterialTheme.typography.labelLarge,
                     )
                     Row(
@@ -575,7 +566,7 @@ fun ThemeSettingsSubmenu(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            text = "Interface Text Size",
+                            text = "Rozmiar tekstu interfejsu",
                             style = MaterialTheme.typography.labelLarge,
                         )
                     }
@@ -601,8 +592,8 @@ fun ThemeSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Compact File List Density",
-                    subtitle = "Fit more files and folders on screen at once",
+                    title = "Kompaktowa gęstość listy plików",
+                    subtitle = "Zmieść więcej plików i folderów na ekranie jednocześnie",
                     checked = themeConfig.compactListDensity,
                     onCheckedChange = { compact ->
                         onUpdateTheme { it.copy(compactListDensity = compact) }
@@ -612,7 +603,6 @@ fun ThemeSettingsSubmenu(
             }
         }
 
-        // 5. Save All Settings & Reset Actions
         item(key = "save_and_reset_theme_row") {
             Row(
                 modifier = Modifier
@@ -628,7 +618,7 @@ fun ThemeSettingsSubmenu(
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Save All Settings")
+                    Text("Zapisz wszystkie ustawienia")
                 }
                 OutlinedButton(
                     onClick = {
@@ -639,7 +629,7 @@ fun ThemeSettingsSubmenu(
                 ) {
                     Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Reset")
+                    Text("Resetuj")
                 }
             }
         }
@@ -686,7 +676,6 @@ private fun ThemeStudioHeroCanvas(
                     ),
                 ),
         ) {
-            // Subtle decorative ambient orbs behind preview window
             Canvas(modifier = Modifier.matchParentSize()) {
                 drawCircle(
                     brush = Brush.radialGradient(
@@ -714,7 +703,6 @@ private fun ThemeStudioHeroCanvas(
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                // Header row: Studio title + style pill
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -740,15 +728,15 @@ private fun ThemeStudioHeroCanvas(
                         }
                         Column {
                             Text(
-                                text = "Theme Studio",
+                                text = "Studio motywów",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
                                 text = buildString {
                                     append(if (themeConfig.useDynamicColor) "Material You" else themeConfig.themeStyle.label)
-                                    if (themeConfig.useCustomIconColor) append(" · Custom Icons")
-                                    if (themeConfig.useCustomTextColor) append(" · Custom Text")
+                                    if (themeConfig.useCustomIconColor) append(" · Własne ikony")
+                                    if (themeConfig.useCustomTextColor) append(" · Własny tekst")
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = scheme.onSurfaceVariant,
@@ -766,7 +754,6 @@ private fun ThemeStudioHeroCanvas(
                     )
                 }
 
-                // Mini Interactive Folio Preview Mockup Card
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = if (isGlass) {
@@ -788,7 +775,6 @@ private fun ThemeStudioHeroCanvas(
                         modifier = Modifier.padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        // Preview Folder Row
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -812,14 +798,14 @@ private fun ThemeStudioHeroCanvas(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Projects & Studio",
+                                    text = "Projekty i Studio",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    text = "18 items · 64.2 MB · ${themeConfig.cornerStyle.label}",
+                                    text = "18 elementów · 64,2 MB · ${themeConfig.cornerStyle.label}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = scheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -831,7 +817,7 @@ private fun ThemeStudioHeroCanvas(
                                 color = scheme.secondaryContainer,
                             ) {
                                 Text(
-                                    text = "Pinned",
+                                    text = "Przypięty",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = scheme.onSecondaryContainer,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -841,7 +827,6 @@ private fun ThemeStudioHeroCanvas(
 
                         HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.65f))
 
-                        // Preview Document Row + Action Pill
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -863,14 +848,14 @@ private fun ThemeStudioHeroCanvas(
                             }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Brand_Guide_2026.pdf",
+                                    text = "Przewodnik_Marki_2026.pdf",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    text = "PDF · 3.8 MB",
+                                    text = "PDF · 3,8 MB",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = scheme.onSurfaceVariant,
                                 )
@@ -880,7 +865,7 @@ private fun ThemeStudioHeroCanvas(
                                 color = scheme.primary,
                             ) {
                                 Text(
-                                    text = "+ New",
+                                    text = "+ Nowy",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = scheme.onPrimary,
@@ -891,7 +876,6 @@ private fun ThemeStudioHeroCanvas(
                     }
                 }
 
-                // Integrated Light / System / Dark Pill Switcher
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -973,7 +957,6 @@ private fun ThemeStyleCard(
             .testTag("theme_style_${style.name.lowercase()}"),
     ) {
         Column {
-            // Miniature visual artboard preview
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -981,7 +964,6 @@ private fun ThemeStyleCard(
                     .background(Brush.linearGradient(listOf(bgStart, bgEnd)))
                     .padding(10.dp),
             ) {
-                // Mini frosted or elevated card inside artboard
                 val cardBg = when {
                     style.isTranslucent -> Color.White.copy(alpha = 0.28f)
                     isDarkCard -> Color.White.copy(alpha = 0.10f)
@@ -1042,7 +1024,7 @@ private fun ThemeStyleCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
-                            contentDescription = "Selected",
+                            contentDescription = "Wybrano",
                             tint = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(14.dp),
                         )
