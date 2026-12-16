@@ -225,10 +225,10 @@ fun FtpManagerPanel(
 
     if (showCreateFolderDialog) {
         RemoteNamePromptDialog(
-            title = "New FTP Folder",
-            label = "Folder name",
+            title = "Nowy folder FTP",
+            label = "Nazwa folderu",
             initialValue = "",
-            confirmLabel = "Create",
+            confirmLabel = "Utwórz",
             onDismiss = { showCreateFolderDialog = false },
             onConfirm = { name ->
                 showCreateFolderDialog = false
@@ -239,10 +239,10 @@ fun FtpManagerPanel(
 
     renamingEntry?.let { entry ->
         RemoteNamePromptDialog(
-            title = "Rename Remote Item",
-            label = "New name",
+            title = "Zmień nazwę elementu zdalnego",
+            label = "Nowa nazwa",
             initialValue = entry.name,
-            confirmLabel = "Rename",
+            confirmLabel = "Zmień nazwę",
             onDismiss = { renamingEntry = null },
             onConfirm = { newName ->
                 renamingEntry = null
@@ -254,9 +254,9 @@ fun FtpManagerPanel(
     deletingEntry?.let { entry ->
         AlertDialog(
             onDismissRequest = { deletingEntry = null },
-            title = { Text("Delete Remote ${if (entry.isDirectory) "Folder" else "File"}?") },
+            title = { Text("Usunąć zdalny ${if (entry.isDirectory) "folder" else "plik"}?") },
             text = {
-                Text("Permanently delete \"${entry.name}\" from the FTP server? This cannot be undone.")
+                Text("Trwale usunąć „${entry.name}” z serwera FTP? Tej operacji nie można cofnąć.")
             },
             confirmButton = {
                 Button(
@@ -266,12 +266,12 @@ fun FtpManagerPanel(
                     },
                     modifier = Modifier.testTag("ftp_confirm_delete_button"),
                 ) {
-                    Text("Delete")
+                    Text("Usuń")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deletingEntry = null }) {
-                    Text("Cancel")
+                    Text("Anuluj")
                 }
             },
         )
@@ -314,19 +314,19 @@ private fun FtpServerListView(
                     ) {
                         Icon(
                             Icons.Rounded.Dns,
-                            contentDescription = "FTP Manager",
+                            contentDescription = "Menedżer FTP",
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "FTP / FTPS Manager",
+                            text = "Menedżer FTP / FTPS",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = "Connect to standard FTP or encrypted FTPS servers to browse, upload & download files.",
+                            text = "Połącz się ze standardowym serwerem FTP lub szyfrowanym FTPS, aby przeglądać, wysyłać i pobierać pliki.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -363,7 +363,7 @@ private fun FtpServerListView(
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Add FTP / FTPS Server")
+                Text("Dodaj serwer FTP / FTPS")
             }
         }
 
@@ -387,12 +387,12 @@ private fun FtpServerListView(
                             modifier = Modifier.size(36.dp),
                         )
                         Text(
-                            text = "No Saved FTP Servers",
+                            text = "Brak zapisanych serwerów FTP",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = "Tap \"Add FTP / FTPS Server\" to connect to a NAS, router USB drive, or remote host.",
+                            text = "Dotknij „Dodaj serwer FTP / FTPS”, aby połączyć się z serwerem NAS, dyskiem USB routera lub zdalnym hostem.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -449,7 +449,7 @@ private fun FtpServerListView(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = if (profile.anonymous) "Anonymous login" else "User: ${profile.username.ifBlank { "anonymous" }}",
+                                text = if (profile.anonymous) "Logowanie anonimowe" else "Użytkownik: ${profile.username.ifBlank { "anonymous" }}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -458,7 +458,7 @@ private fun FtpServerListView(
                             onClick = { onEdit(profile) },
                             modifier = Modifier.testTag("ftp_edit_${profile.id}"),
                         ) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "Edit FTP server")
+                            Icon(Icons.Rounded.Edit, contentDescription = "Edytuj serwer FTP")
                         }
                         IconButton(
                             onClick = { onDelete(profile.id) },
@@ -466,7 +466,7 @@ private fun FtpServerListView(
                         ) {
                             Icon(
                                 Icons.Rounded.Delete,
-                                contentDescription = "Delete FTP server",
+                                contentDescription = "Usuń serwer FTP",
                                 tint = MaterialTheme.colorScheme.error,
                             )
                         }
@@ -476,7 +476,6 @@ private fun FtpServerListView(
         }
     }
 }
-
 @Composable
 private fun FtpRemoteBrowserView(
     profile: FtpServerProfile,
@@ -518,8 +517,8 @@ private fun FtpRemoteBrowserView(
     pendingBatchDelete?.let { batch ->
         AlertDialog(
             onDismissRequest = { pendingBatchDelete = null },
-            title = { Text("Delete ${batch.size} remote item(s)?") },
-            text = { Text("Permanently delete ${batch.size} selected item(s) from \"${profile.name}\"?") },
+            title = { Text("Usunąć zdalne elementy (${batch.size})?") },
+            text = { Text("Trwale usunąć zaznaczone elementy (${batch.size}) z „${profile.name}”?") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -528,12 +527,12 @@ private fun FtpRemoteBrowserView(
                         onDeleteMultiple(batch)
                     },
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text("Usuń", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingBatchDelete = null }) {
-                    Text("Cancel")
+                    Text("Anuluj")
                 }
             },
         )
@@ -552,7 +551,6 @@ private fun FtpRemoteBrowserView(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Connected header card
         Surface(
             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
             modifier = Modifier.fillMaxWidth(),
@@ -587,20 +585,19 @@ private fun FtpRemoteBrowserView(
                         )
                     }
                     IconButton(onClick = onRefresh, enabled = !isBusy, modifier = Modifier.testTag("ftp_refresh_button")) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh folder")
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Odśwież folder")
                     }
                     IconButton(onClick = onUploadClick, enabled = !isBusy, modifier = Modifier.testTag("ftp_upload_button")) {
-                        Icon(Icons.Rounded.CloudUpload, contentDescription = "Upload files")
+                        Icon(Icons.Rounded.CloudUpload, contentDescription = "Prześlij pliki")
                     }
                     IconButton(onClick = onCreateFolderClick, enabled = !isBusy, modifier = Modifier.testTag("ftp_mkdir_button")) {
-                        Icon(Icons.Rounded.CreateNewFolder, contentDescription = "New remote folder")
+                        Icon(Icons.Rounded.CreateNewFolder, contentDescription = "Nowy folder zdalny")
                     }
                     IconButton(onClick = onDisconnect, modifier = Modifier.testTag("ftp_disconnect_button")) {
-                        Icon(Icons.Rounded.LinkOff, contentDescription = "Disconnect FTP")
+                        Icon(Icons.Rounded.LinkOff, contentDescription = "Rozłącz FTP")
                     }
                 }
 
-                // Breadcrumb bar
                 LazyRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -674,8 +671,8 @@ private fun FtpRemoteBrowserView(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Parent folder")
-                            Text(".. (Parent folder)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Folder nadrzędny")
+                            Text(".. (Folder nadrzędny)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -690,7 +687,7 @@ private fun FtpRemoteBrowserView(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = "This remote folder is empty",
+                            text = "Ten zdalny folder jest pusty",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -752,10 +749,10 @@ internal fun RemoteSelectionActionBar(
                 onClick = onClearSelection,
                 modifier = Modifier.testTag("${tagPrefix}_clear_selection"),
             ) {
-                Icon(Icons.Rounded.Close, contentDescription = "Clear selection")
+                Icon(Icons.Rounded.Close, contentDescription = "Wyczyść zaznaczenie")
             }
             Text(
-                text = "$selectedCount selected",
+                text = "Zaznaczono: $selectedCount",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
@@ -767,7 +764,7 @@ internal fun RemoteSelectionActionBar(
                 enabled = enabled,
                 modifier = Modifier.testTag("${tagPrefix}_select_all"),
             ) {
-                Icon(Icons.Rounded.SelectAll, contentDescription = "Select all remote items")
+                Icon(Icons.Rounded.SelectAll, contentDescription = "Zaznacz wszystkie elementy zdalne")
             }
             if (hasDownloadableFiles) {
                 IconButton(
@@ -777,7 +774,7 @@ internal fun RemoteSelectionActionBar(
                 ) {
                     Icon(
                         Icons.Rounded.Download,
-                        contentDescription = "Download selected files",
+                        contentDescription = "Pobierz zaznaczone pliki",
                         tint = MaterialTheme.colorScheme.primary,
                     )
                 }
@@ -789,7 +786,7 @@ internal fun RemoteSelectionActionBar(
             ) {
                 Icon(
                     Icons.Rounded.Delete,
-                    contentDescription = "Delete selected items",
+                    contentDescription = "Usuń zaznaczone elementy",
                     tint = MaterialTheme.colorScheme.error,
                 )
             }
@@ -861,7 +858,7 @@ internal fun RemoteFileEntryRow(
                     .clip(RoundedCornerShape(13.dp))
                     .clickable(
                         enabled = enabled,
-                        onClickLabel = if (isSelected) "Deselect ${entry.name}" else "Select ${entry.name}",
+                        onClickLabel = if (isSelected) "Odznacz ${entry.name}" else "Zaznacz ${entry.name}",
                     ) {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onToggleSelect()
@@ -879,7 +876,7 @@ internal fun RemoteFileEntryRow(
                 ) {
                     Icon(
                         imageVector = if (isSelected) Icons.Rounded.CheckCircle else fileTypeIcon(entry.type),
-                        contentDescription = if (isSelected) "Selected" else entry.type.label,
+                        contentDescription = if (isSelected) "Zaznaczono" else entry.type.label,
                         tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else accent,
                         modifier = Modifier.size(22.dp),
                     )
@@ -913,7 +910,7 @@ internal fun RemoteFileEntryRow(
             }
             Box {
                 IconButton(onClick = { showMenu = true }) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = "Item options")
+                    Icon(Icons.Rounded.MoreVert, contentDescription = "Opcje elementu")
                 }
                 DropdownMenu(
                     expanded = showMenu,
@@ -921,7 +918,7 @@ internal fun RemoteFileEntryRow(
                 ) {
                     if (!entry.isDirectory) {
                         DropdownMenuItem(
-                            text = { Text("Download to Phone") },
+                            text = { Text("Pobierz na telefon") },
                             leadingIcon = { Icon(Icons.Rounded.Download, contentDescription = null) },
                             onClick = {
                                 showMenu = false
@@ -930,7 +927,7 @@ internal fun RemoteFileEntryRow(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("Rename") },
+                        text = { Text("Zmień nazwę") },
                         leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
                         onClick = {
                             showMenu = false
@@ -938,7 +935,7 @@ internal fun RemoteFileEntryRow(
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                        text = { Text("Usuń", color = MaterialTheme.colorScheme.error) },
                         leadingIcon = {
                             Icon(Icons.Rounded.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                         },
@@ -987,7 +984,7 @@ private fun FtpProfileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Add FTP / FTPS Server" else "Edit FTP Server") },
+        title = { Text(if (initial == null) "Dodaj serwer FTP / FTPS" else "Edytuj serwer FTP") },
         text = {
             Column(
                 modifier = Modifier
@@ -998,8 +995,8 @@ private fun FtpProfileDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Display Name") },
-                    placeholder = { Text("Home NAS") },
+                    label = { Text("Nazwa wyświetlana") },
+                    placeholder = { Text("Domowy NAS") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1022,7 +1019,7 @@ private fun FtpProfileDialog(
                     )
                 }
 
-                Text("Protocol", style = MaterialTheme.typography.labelMedium)
+                Text("Protokół", style = MaterialTheme.typography.labelMedium)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(FtpProtocolMode.entries) { mode ->
                         FilterChip(
@@ -1040,7 +1037,7 @@ private fun FtpProfileDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Anonymous Login", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text("Logowanie anonimowe", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Switch(checked = anonymous, onCheckedChange = { anonymous = it })
                 }
 
@@ -1048,21 +1045,21 @@ private fun FtpProfileDialog(
                     OutlinedTextField(
                         value = username,
                         onValueChange = { username = it },
-                        label = { Text("Username") },
+                        label = { Text("Nazwa użytkownika") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password") },
+                        label = { Text("Hasło") },
                         singleLine = true,
                         visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { showPassword = !showPassword }) {
                                 Icon(
                                     if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = "Toggle password visibility",
+                                    contentDescription = "Pokaż lub ukryj hasło",
                                 )
                             }
                         },
@@ -1073,7 +1070,7 @@ private fun FtpProfileDialog(
                 OutlinedTextField(
                     value = initialPath,
                     onValueChange = { initialPath = it },
-                    label = { Text("Initial Folder Path") },
+                    label = { Text("Ścieżka początkowa folderu") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1082,7 +1079,7 @@ private fun FtpProfileDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Passive Mode (PASV)", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text("Tryb pasywny (PASV)", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Switch(checked = passiveMode, onCheckedChange = { passiveMode = it })
                 }
             }
@@ -1094,20 +1091,20 @@ private fun FtpProfileDialog(
                     enabled = canSubmit,
                     modifier = Modifier.testTag("ftp_dialog_save_button"),
                 ) {
-                    Text("Save")
+                    Text("Zapisz")
                 }
                 Button(
                     onClick = { onSave(buildProfile(), true) },
                     enabled = canSubmit,
                     modifier = Modifier.testTag("ftp_dialog_connect_button"),
                 ) {
-                    Text("Connect")
+                    Text("Połącz")
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Anuluj")
             }
         },
     )
@@ -1145,8 +1142,13 @@ internal fun RemoteNamePromptDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Anuluj")
             }
         },
     )
 }
+``` [0.1.10]
+
+<FollowUp>
+Wklej **Część 2 z 2** pod linią 479, zapisz **`FtpManagerPanel.kt`** i prześlij zawartość kolejnego pliku z folderu **`ui/screens`** (np. **`SmbManagerPanel.kt`** albo **`WifiAnalyzerPanel.kt`**).
+</FollowUp>
