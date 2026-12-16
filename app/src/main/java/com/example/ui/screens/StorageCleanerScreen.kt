@@ -79,9 +79,9 @@ import com.example.model.formatTimestamp
 import com.example.ui.components.FileThumbnailBadge
 
 private enum class CleanerSection(val label: String) {
-    DUPLICATES("Duplicates"),
-    LARGE_FILES("Large Files"),
-    EMPTY_FOLDERS("Empty Folders"),
+    DUPLICATES("Duplikaty"),
+    LARGE_FILES("Duże pliki"),
+    EMPTY_FOLDERS("Puste foldery"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -115,7 +115,6 @@ fun StorageCleanerScreen(
     var activeSection by remember { mutableStateOf(CleanerSection.DUPLICATES) }
     var selectedPaths by remember(report?.scannedAtMillis, activeSection) { mutableStateOf<Set<String>>(emptySet()) }
 
-    // Auto-start scan on first open if no report exists yet
     LaunchedEffect(selectedDrive?.id) {
         if (report == null && !isScanning && selectedDrive != null) {
             onStartScan(selectedDrive)
@@ -154,17 +153,17 @@ fun StorageCleanerScreen(
                         onClick = onClose,
                         modifier = Modifier.testTag("cleaner_back_button"),
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Close Storage Cleaner")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Zamknij czyszczenie pamięci")
                     }
                 },
                 title = {
                     Column {
-                        Text("Storage Cleaner", style = MaterialTheme.typography.titleMedium)
+                        Text("Czyszczenie pamięci", style = MaterialTheme.typography.titleMedium)
                         Text(
                             text = when {
-                                isScanning -> progress?.phase ?: "Scanning…"
-                                report != null -> "${report.scannedFilesCount} files scanned in ${report.rootLabel}"
-                                else -> "Find duplicates, large files & empty folders"
+                                isScanning -> progress?.phase ?: "Skanowanie…"
+                                report != null -> "Przeskanowano plików: ${report.scannedFilesCount} w ${report.rootLabel}"
+                                else -> "Znajdź duplikaty, duże pliki i puste foldery"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -179,14 +178,14 @@ fun StorageCleanerScreen(
                             onClick = onCancelScan,
                             modifier = Modifier.testTag("cleaner_cancel_scan_button"),
                         ) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Cancel scan")
+                            Icon(Icons.Rounded.Close, contentDescription = "Anuluj skanowanie")
                         }
                     } else if (selectedDrive != null) {
                         IconButton(
                             onClick = { onStartScan(selectedDrive) },
                             modifier = Modifier.testTag("cleaner_rescan_button"),
                         ) {
-                            Icon(Icons.Rounded.Refresh, contentDescription = "Rescan storage")
+                            Icon(Icons.Rounded.Refresh, contentDescription = "Skanuj ponownie")
                         }
                     }
                 },
@@ -210,22 +209,22 @@ fun StorageCleanerScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${selectedItems.size} selected",
+                                text = "Zaznaczono: ${selectedItems.size}",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
                                 text = if (selectedTotalBytes > 0L) {
-                                    "Reclaim ${formatFileSize(selectedTotalBytes)} · ${if (recycleBinEnabled) "Recycle Bin" else "Permanent"}"
+                                    "Odzyskasz ${formatFileSize(selectedTotalBytes)} · ${if (recycleBinEnabled) "Kosz" else "Trwale"}"
                                 } else {
-                                    if (recycleBinEnabled) "Move to Recycle Bin" else "Permanent delete"
+                                    if (recycleBinEnabled) "Przenieś do Kosza" else "Usuń trwale"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         OutlinedButton(onClick = { selectedPaths = emptySet() }) {
-                            Text("Clear")
+                            Text("Wyczyść")
                         }
                         Button(
                             onClick = {
@@ -238,7 +237,7 @@ fun StorageCleanerScreen(
                         ) {
                             Icon(Icons.Rounded.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Clean")
+                            Text("Wyczyść")
                         }
                     }
                 }
@@ -250,7 +249,6 @@ fun StorageCleanerScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            // Drive selector strip if multiple local/mounted drives exist
             if (scannableDrives.size > 1) {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
@@ -277,7 +275,6 @@ fun StorageCleanerScreen(
                 }
             }
 
-            // Full-width 3-column category tabs
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -360,7 +357,7 @@ fun StorageCleanerScreen(
                                 modifier = Modifier.size(36.dp),
                             )
                             Text(
-                                text = progress?.phase ?: "Scanning storage…",
+                                text = progress?.phase ?: "Skanowanie pamięci…",
                                 style = MaterialTheme.typography.titleMedium,
                                 textAlign = TextAlign.Center,
                             )
@@ -380,7 +377,7 @@ fun StorageCleanerScreen(
                                 )
                             }
                             OutlinedButton(onClick = onCancelScan) {
-                                Text("Cancel Scan")
+                                Text("Anuluj skanowanie")
                             }
                         }
                     }
@@ -403,16 +400,16 @@ fun StorageCleanerScreen(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(48.dp),
                         )
-                        Text("Ready to Scan Storage", style = MaterialTheme.typography.titleLarge)
+                        Text("Gotowy do skanowania", style = MaterialTheme.typography.titleLarge)
                         Text(
-                            text = "Detect duplicate files by content hash, find large files taking up space, and clear empty folders.",
+                            text = "Wykryj duplikaty plików po sumie kontrolnej, znajdź duże pliki zajmujące miejsce i usuń puste foldery.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                         )
                         if (selectedDrive != null) {
                             Button(onClick = { onStartScan(selectedDrive) }) {
-                                Text("Scan ${selectedDrive.label}")
+                                Text("Skanuj ${selectedDrive.label}")
                             }
                         }
                     }
@@ -423,8 +420,8 @@ fun StorageCleanerScreen(
                         if (report.duplicateGroups.isEmpty()) {
                             CleanerEmptyState(
                                 icon = Icons.Rounded.CheckCircle,
-                                title = "No Duplicate Files Found",
-                                subtitle = "All ${report.scannedFilesCount} scanned files in ${report.rootLabel} have unique content.",
+                                title = "Nie znaleziono duplikatów",
+                                subtitle = "Wszystkie przeskanowane pliki (${report.scannedFilesCount}) w ${report.rootLabel} mają unikalną zawartość.",
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                             )
                         } else {
@@ -452,12 +449,12 @@ fun StorageCleanerScreen(
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    text = "${report.duplicateGroups.size} duplicate group(s)",
+                                                    text = "Grupy duplikatów: ${report.duplicateGroups.size}",
                                                     style = MaterialTheme.typography.titleSmall,
                                                     fontWeight = FontWeight.SemiBold,
                                                 )
                                                 Text(
-                                                    text = "Up to ${formatFileSize(report.totalDuplicateReclaimableBytes)} reclaimable",
+                                                    text = "Do odzyskania: ${formatFileSize(report.totalDuplicateReclaimableBytes)}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                                                 )
@@ -471,12 +468,11 @@ fun StorageCleanerScreen(
                                                 },
                                                 modifier = Modifier.testTag("cleaner_select_extra_copies"),
                                             ) {
-                                                Text("Select Extra Copies")
+                                                Text("Zaznacz kopie")
                                             }
                                         }
                                     }
                                 }
-
                                 items(report.duplicateGroups, key = { it.hash }) { group ->
                                     Surface(
                                         shape = MaterialTheme.shapes.medium,
@@ -504,13 +500,13 @@ fun StorageCleanerScreen(
                                                         modifier = Modifier.size(16.dp),
                                                     )
                                                     Text(
-                                                        text = "${group.files.size} identical copies · ${formatFileSize(group.sizeBytes)} each",
+                                                        text = "Identyczne kopie: ${group.files.size} · po ${formatFileSize(group.sizeBytes)}",
                                                         style = MaterialTheme.typography.labelLarge,
                                                         fontWeight = FontWeight.SemiBold,
                                                     )
                                                 }
                                                 Text(
-                                                    text = "Save ${formatFileSize(group.reclaimableBytes)}",
+                                                    text = "Oszczędność ${formatFileSize(group.reclaimableBytes)}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.primary,
                                                 )
@@ -521,9 +517,9 @@ fun StorageCleanerScreen(
                                                 CleanerItemRow(
                                                     item = file,
                                                     subtitle = if (idx == 0) {
-                                                        "Original · ${file.relativePath}"
+                                                        "Oryginał · ${file.relativePath}"
                                                     } else {
-                                                        "Copy · ${file.relativePath}"
+                                                        "Kopia · ${file.relativePath}"
                                                     },
                                                     checked = checked,
                                                     onToggle = {
@@ -543,8 +539,8 @@ fun StorageCleanerScreen(
                         if (report.largeFiles.isEmpty()) {
                             CleanerEmptyState(
                                 icon = Icons.Rounded.SdStorage,
-                                title = "No Large Files Found",
-                                subtitle = "No files over 1 MB were found in ${report.rootLabel}.",
+                                title = "Brak dużych plików",
+                                subtitle = "Nie znaleziono plików większych niż 1 MB w ${report.rootLabel}.",
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                             )
                         } else {
@@ -558,7 +554,7 @@ fun StorageCleanerScreen(
                             ) {
                                 item(key = "large_summary") {
                                     Text(
-                                        text = "Top ${report.largeFiles.size} largest files · ${formatFileSize(report.totalLargeFilesBytes)} total",
+                                        text = "Największe pliki (${report.largeFiles.size}) · łącznie ${formatFileSize(report.totalLargeFilesBytes)}",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
@@ -596,8 +592,8 @@ fun StorageCleanerScreen(
                         if (report.emptyFolders.isEmpty()) {
                             CleanerEmptyState(
                                 icon = Icons.Rounded.CheckCircle,
-                                title = "No Empty Folders",
-                                subtitle = "Your folders in ${report.rootLabel} are clean and clutter-free.",
+                                title = "Brak pustych folderów",
+                                subtitle = "Foldery w ${report.rootLabel} są uporządkowane.",
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                             )
                         } else {
@@ -616,7 +612,7 @@ fun StorageCleanerScreen(
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                     ) {
                                         Text(
-                                            text = "${report.emptyFolders.size} empty folder(s)",
+                                            text = "Puste foldery: ${report.emptyFolders.size}",
                                             style = MaterialTheme.typography.labelLarge,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -626,7 +622,7 @@ fun StorageCleanerScreen(
                                             },
                                             modifier = Modifier.testTag("cleaner_select_all_empty"),
                                         ) {
-                                            Text("Select All")
+                                            Text("Zaznacz wszystko")
                                         }
                                     }
                                 }
@@ -644,7 +640,7 @@ fun StorageCleanerScreen(
                                         Box(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
                                             CleanerItemRow(
                                                 item = folder,
-                                                subtitle = "${folder.relativePath} · Modified ${formatTimestamp(folder.lastModified)}",
+                                                subtitle = "${folder.relativePath} · Zmodyfikowano ${formatTimestamp(folder.lastModified)}",
                                                 checked = checked,
                                                 onToggle = {
                                                     selectedPaths = if (checked) selectedPaths - folder.path else selectedPaths + folder.path
@@ -749,7 +745,7 @@ private fun CleanerItemRow(
                 .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .clickable(
-                    onClickLabel = if (checked) "Deselect ${item.name}" else "Select ${item.name}",
+                    onClickLabel = if (checked) "Odznacz ${item.name}" else "Zaznacz ${item.name}",
                 ) {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onToggle()
@@ -766,7 +762,7 @@ private fun CleanerItemRow(
             ) {
                 Icon(
                     imageVector = if (checked) Icons.Rounded.CheckCircle else Icons.Rounded.FolderOff,
-                    contentDescription = if (checked) "Selected" else item.name,
+                    contentDescription = if (checked) "Zaznaczono" else item.name,
                     tint = if (checked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(20.dp),
                 )
