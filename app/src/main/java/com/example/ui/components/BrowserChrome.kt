@@ -95,7 +95,7 @@ fun DriveSelectorBar(
     isGoogleDriveSelected: Boolean = false,
     isGoogleDriveMounted: Boolean = false,
     googleDriveFreeBytes: Long = 0L,
-    googleDriveFolderName: String = "My Drive",
+    googleDriveFolderName: String = "Mój dysk",
     dragAndDropEnabled: Boolean = false,
     onOpenGoogleDriveDisk: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -204,16 +204,16 @@ fun DriveSelectorBar(
                     )
                     Column {
                         Text(
-                            text = if (isHovered) "${drive.label} · Drop" else drive.label,
+                            text = if (isHovered) "${drive.label} · Upuść" else drive.label,
                             style = MaterialTheme.typography.labelLarge,
                             color = if (highlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         val subtext = when {
-                            isHovered -> "Release to transfer"
-                            drive.isRoot -> "Superuser"
-                            drive.totalBytes > 0L -> "${formatFileSize(drive.freeBytes)} free"
+                            isHovered -> "Puść, aby przenieść"
+                            drive.isRoot -> "Superużytkownik"
+                            drive.totalBytes > 0L -> "Wolne: ${formatFileSize(drive.freeBytes)}"
                             drive.needsSafGrant || !drive.isMounted -> drive.stateLabel
                             else -> null
                         }
@@ -297,13 +297,13 @@ fun DriveSelectorBar(
                     ) {
                         Icon(
                             imageVector = if (isGoogleDriveMounted) Icons.Rounded.CloudDone else Icons.Rounded.Cloud,
-                            contentDescription = "Google Drive online disk",
+                            contentDescription = "Dysk Google w chmurze",
                             tint = if (highlighted) MaterialTheme.colorScheme.onSecondary else cloudAccent,
                             modifier = Modifier.size(16.dp),
                         )
                         Column {
                             Text(
-                                text = if (isHovered) "Google Drive · Drop" else "Google Drive",
+                                text = if (isHovered) "Dysk Google · Upuść" else "Dysk Google",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = primaryTextColor,
                                 maxLines = 1,
@@ -311,11 +311,11 @@ fun DriveSelectorBar(
                             )
                             Text(
                                 text = when {
-                                    isHovered && isGoogleDriveMounted -> "Upload to $googleDriveFolderName"
-                                    isHovered -> "Drop to upload / send"
-                                    isGoogleDriveMounted && googleDriveFreeBytes > 0L -> "${formatFileSize(googleDriveFreeBytes)} free"
-                                    isGoogleDriveMounted -> "Mounted"
-                                    else -> "External Drive"
+                                    isHovered && isGoogleDriveMounted -> "Wyślij do: $googleDriveFolderName"
+                                    isHovered -> "Upuść, aby wysłać"
+                                    isGoogleDriveMounted && googleDriveFreeBytes > 0L -> "Wolne: ${formatFileSize(googleDriveFreeBytes)}"
+                                    isGoogleDriveMounted -> "Zamontowany"
+                                    else -> "Dysk zewnętrzny"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = secondaryTextColor,
@@ -335,7 +335,7 @@ fun ClipboardActionBar(
     isInFilesBrowser: Boolean,
     isViewingGoogleDrive: Boolean = false,
     isGoogleDriveConnected: Boolean = false,
-    googleDriveFolderName: String = "My Drive",
+    googleDriveFolderName: String = "Mój dysk",
     isBusy: Boolean = false,
     onPasteHere: () -> Unit,
     onClear: () -> Unit,
@@ -344,9 +344,9 @@ fun ClipboardActionBar(
     val isCut = clipboard.mode == ClipboardMode.CUT
     val count = clipboard.items.size
     val itemSummary = if (count == 1) {
-        "\"${clipboard.items.first().name}\""
+        "„${clipboard.items.first().name}”"
     } else {
-        "$count items"
+        "Elementy: $count"
     }
     val sizeSuffix = if (clipboard.totalBytes > 0L) " · ${formatFileSize(clipboard.totalBytes)}" else ""
     val canPasteNow = !isBusy && (!isViewingGoogleDrive || isGoogleDriveConnected)
@@ -384,7 +384,7 @@ fun ClipboardActionBar(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (isCut) "Cut: $itemSummary$sizeSuffix" else "Copy: $itemSummary$sizeSuffix",
+                    text = if (isCut) "Wytnij: $itemSummary$sizeSuffix" else "Kopiuj: $itemSummary$sizeSuffix",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -393,13 +393,13 @@ fun ClipboardActionBar(
                 )
                 Text(
                     text = when {
-                        !isInFilesBrowser -> "Tap Open Files to pick a local or Drive folder"
+                        !isInFilesBrowser -> "Dotknij Otwórz Pliki, aby wybrać folder lokalny lub Dysk"
                         isViewingGoogleDrive && isGoogleDriveConnected ->
-                            "Target: Google Drive · $googleDriveFolderName"
+                            "Cel: Dysk Google · $googleDriveFolderName"
                         isViewingGoogleDrive ->
-                            "Sign in to Google Drive above to transfer here"
+                            "Zaloguj się do Dysku Google powyżej, aby przenieść tutaj"
                         else ->
-                            "Target: $destinationFolderName · or switch to Google Drive"
+                            "Cel: $destinationFolderName · albo przełącz na Dysk Google"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -417,9 +417,9 @@ fun ClipboardActionBar(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = when {
-                        !isInFilesBrowser -> "Open Files"
-                        isViewingGoogleDrive && isCut -> "Move to Drive"
-                        isViewingGoogleDrive -> "Paste to Drive"
+                        !isInFilesBrowser -> "Otwórz Pliki"
+                        isViewingGoogleDrive && isCut -> "Przenieś na Dysk"
+                        isViewingGoogleDrive -> "Wklej na Dysk"
                         else -> stringResource(R.string.action_paste_here)
                     },
                     maxLines = 1,
@@ -429,7 +429,7 @@ fun ClipboardActionBar(
                 onClick = onClear,
                 modifier = Modifier.size(36.dp),
             ) {
-                Icon(Icons.Rounded.Close, contentDescription = "Cancel clipboard", modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Close, contentDescription = "Anuluj schowek", modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -451,9 +451,9 @@ fun DriveClipboardActionBar(
     val isCut = clipboard.mode == ClipboardMode.CUT
     val count = clipboard.items.size
     val itemSummary = if (count == 1) {
-        "\"${clipboard.items.first().name}\""
+        "„${clipboard.items.first().name}”"
     } else {
-        "$count Drive items"
+        "Elementy z Dysku: $count"
     }
     val sizeSuffix = if (clipboard.totalBytes > 0L) " · ${formatFileSize(clipboard.totalBytes)}" else ""
     val canPaste = !isBusy && !(isInFilesBrowser && isViewingGoogleDrive && isDriveTrashSection)
@@ -491,7 +491,7 @@ fun DriveClipboardActionBar(
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (isCut) "Move from Drive: $itemSummary$sizeSuffix" else "Copy from Drive: $itemSummary$sizeSuffix",
+                    text = if (isCut) "Przenieś z Dysku: $itemSummary$sizeSuffix" else "Kopiuj z Dysku: $itemSummary$sizeSuffix",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -500,10 +500,10 @@ fun DriveClipboardActionBar(
                 )
                 Text(
                     text = when {
-                        !isInFilesBrowser -> "Tap Open Files to pick a local or Drive folder"
-                        isViewingGoogleDrive && isDriveTrashSection -> "Switch out of Drive Trash to paste"
-                        isViewingGoogleDrive -> "Target: Google Drive · $driveDestinationName"
-                        else -> "Target: Local · $localDestinationName"
+                        !isInFilesBrowser -> "Dotknij Otwórz Pliki, aby wybrać folder lokalny lub Dysk"
+                        isViewingGoogleDrive && isDriveTrashSection -> "Opuść Kosz Dysku, aby wkleić"
+                        isViewingGoogleDrive -> "Cel: Dysk Google · $driveDestinationName"
+                        else -> "Cel: Lokalny · $localDestinationName"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -521,11 +521,9 @@ fun DriveClipboardActionBar(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = when {
-                        !isInFilesBrowser -> "Open Files"
-                        !isViewingGoogleDrive && isCut -> "Move Here"
-                        !isViewingGoogleDrive -> "Paste Here"
-                        isCut -> "Move Here"
-                        else -> "Paste Here"
+                        !isInFilesBrowser -> "Otwórz Pliki"
+                        isCut -> "Przenieś tutaj"
+                        else -> "Wklej tutaj"
                     },
                     maxLines = 1,
                 )
@@ -534,12 +532,11 @@ fun DriveClipboardActionBar(
                 onClick = onClear,
                 modifier = Modifier.size(36.dp),
             ) {
-                Icon(Icons.Rounded.Close, contentDescription = "Cancel Drive clipboard", modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Close, contentDescription = "Anuluj schowek Dysku", modifier = Modifier.size(18.dp))
             }
         }
     }
 }
-
 @Composable
 fun BreadcrumbDropBar(
     segments: List<BreadcrumbSegment>,
@@ -624,7 +621,7 @@ fun BreadcrumbDropBar(
                         )
                     }
                     Text(
-                        text = if (isHovered) "${segment.name} · Drop" else segment.name,
+                        text = if (isHovered) "${segment.name} · Upuść" else segment.name,
                         style = MaterialTheme.typography.labelLarge,
                         color = contentColor,
                         maxLines = 1,
@@ -831,7 +828,7 @@ fun QuickDropShelf(
             ) {
                 Text(
                     text = when {
-                        controller.isDragging -> "DROP INTO ANY FOLDER"
+                        controller.isDragging -> "UPUŚĆ DO DOWOLNEGO FOLDERU"
                         isResizing -> "${stringResource(R.string.quick_folders_label).uppercase()} · ${liveHeightDp.toInt()}dp"
                         else -> "${stringResource(R.string.quick_folders_label).uppercase()} (${entries.size})"
                     },
@@ -875,7 +872,7 @@ fun QuickDropShelf(
                         ) {
                             Icon(
                                 imageVector = if (isSizeLocked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
-                                contentDescription = if (isSizeLocked) "Unlock Quick Drop Shelf size" else "Lock Quick Drop Shelf size",
+                                contentDescription = if (isSizeLocked) "Odblokuj rozmiar szybkiej półki" else "Zablokuj rozmiar szybkiej półki",
                                 tint = if (isSizeLocked) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -884,7 +881,7 @@ fun QuickDropShelf(
                                 modifier = Modifier.size(13.dp),
                             )
                             Text(
-                                text = if (isSizeLocked) "Locked" else "Lock Size",
+                                text = if (isSizeLocked) "Zablokowano" else "Zablokuj rozmiar",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (isSizeLocked) FontWeight.SemiBold else FontWeight.Normal,
                                 color = if (isSizeLocked) {
@@ -913,15 +910,15 @@ fun QuickDropShelf(
                             ) {
                                 Icon(
                                     imageVector = if (liveHeightDp >= 168f) Icons.Rounded.UnfoldLess else Icons.Rounded.UnfoldMore,
-                                    contentDescription = "Resize Quick Drop Shelf",
+                                    contentDescription = "Zmień rozmiar szybkiej półki",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(14.dp),
                                 )
                                 Text(
                                     text = when {
-                                        liveHeightDp < 92f -> "Expand"
-                                        liveHeightDp < 168f -> "More"
-                                        else -> "Compact"
+                                        liveHeightDp < 92f -> "Rozwiń"
+                                        liveHeightDp < 168f -> "Więcej"
+                                        else -> "Zwiń"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1133,7 +1130,7 @@ fun FolderTreeSidebar(
     ) {
         Column(modifier = Modifier.fillMaxHeight()) {
             Text(
-                text = "FOLDERS & DROP TARGETS",
+                text = "FOLDERY I CELE UPUSZCZANIA",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.SemiBold,
@@ -1148,7 +1145,7 @@ fun FolderTreeSidebar(
                 if (pinnedFoldersEnabled && pinnedFolders.isNotEmpty()) {
                     item(key = "sidebar_pinned_header") {
                         Text(
-                            text = "PINNED",
+                            text = "PRZYPIĘTE",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
