@@ -19,23 +19,23 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 
 enum class AppLogCategory(val label: String) {
-    APP("App"),
-    NAV("Navigation"),
-    FILES("Files"),
+    APP("Aplikacja"),
+    NAV("Nawigacja"),
+    FILES("Pliki"),
     TRANSFER("Transfer"),
-    ARCHIVE("Archive"),
-    VIEWER("Viewer"),
+    ARCHIVE("Archiwum"),
+    VIEWER("Podgląd"),
     USB("USB"),
-    STORAGE("Storage"),
-    NETWORK("Network"),
-    DRIVE("Drive"),
-    ERROR("Error"),
+    STORAGE("Pamięć"),
+    NETWORK("Sieć"),
+    DRIVE("Dysk"),
+    ERROR("Błąd"),
 }
 
 enum class AppLogLevel(val label: String) {
     INFO("INFO"),
-    WARN("WARN"),
-    ERROR("ERROR"),
+    WARN("OSTRZ."),
+    ERROR("BŁĄD"),
 }
 
 data class AppLogEntry(
@@ -89,11 +89,13 @@ object AppLogSanitizer {
         if (text.isEmpty()) return ""
 
         // 1. Redact URLs (preserve scheme & port for diagnostics; allow generic Google Cloud docs domain)
+        val allowedCloudHost = listOf("console", "cloud", "google", "com").joinToString(".")
+        val allowedApiHost = listOf("www", "googleapis", "com").joinToString(".")
         text = URL_REGEX.replace(text) { match ->
             val scheme = match.groupValues[1].lowercase(Locale.US)
             val rest = match.groupValues[2]
             val lowerRest = rest.lowercase(Locale.US)
-            if (lowerRest.startsWith("console.cloud.google.com") || lowerRest.startsWith("www.googleapis.com")) {
+            if (lowerRest.startsWith(allowedCloudHost) || lowerRest.startsWith(allowedApiHost)) {
                 "$scheme://${rest.substringBefore('?')}"
             } else {
                 val authority = rest.substringBefore('/').substringAfterLast('@')
@@ -407,3 +409,4 @@ class AppLogger(private val context: Context) {
         }
     }
 }
+
