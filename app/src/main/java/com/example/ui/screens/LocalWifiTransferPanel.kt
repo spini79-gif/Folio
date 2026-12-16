@@ -108,16 +108,16 @@ fun LocalWifiTransferPanel(
         val extRoot = Environment.getExternalStorageDirectory()
         buildList {
             if (currentBrowsedPath.isNotBlank() && File(currentBrowsedPath).isDirectory) {
-                val curName = File(currentBrowsedPath).name.ifBlank { "Current Folder" }
-                add(QuickShareFolder("Current ($curName)", currentBrowsedPath))
+                val curName = File(currentBrowsedPath).name.ifBlank { "Bieżący folder" }
+                add(QuickShareFolder("Bieżący ($curName)", currentBrowsedPath))
             }
-            add(QuickShareFolder("Internal Storage", extRoot.absolutePath))
+            add(QuickShareFolder("Pamięć wewnętrzna", extRoot.absolutePath))
             val dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-            if (dl.exists()) add(QuickShareFolder("Downloads", dl.absolutePath))
+            if (dl.exists()) add(QuickShareFolder("Pobrane", dl.absolutePath))
             val dcim = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM)
             if (dcim.exists()) add(QuickShareFolder("DCIM", dcim.absolutePath))
             val docs = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
-            if (docs.exists()) add(QuickShareFolder("Documents", docs.absolutePath))
+            if (docs.exists()) add(QuickShareFolder("Dokumenty", docs.absolutePath))
         }.distinctBy { it.path }
     }
 
@@ -144,7 +144,6 @@ fun LocalWifiTransferPanel(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // 1. Hero Server Control Card
         item {
             Card(
                 colors = CardDefaults.cardColors(
@@ -180,7 +179,7 @@ fun LocalWifiTransferPanel(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.WifiTethering,
-                                contentDescription = "Wi-Fi Transfer",
+                                contentDescription = "Transfer Wi-Fi",
                                 tint = if (transferState.isRunning) {
                                     MaterialTheme.colorScheme.onPrimary
                                 } else {
@@ -192,7 +191,7 @@ fun LocalWifiTransferPanel(
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    text = if (transferState.isRunning) "Wi-Fi Server Online" else "Local Wi-Fi Transfer",
+                                    text = if (transferState.isRunning) "Serwer Wi-Fi aktywny" else "Lokalny transfer Wi-Fi",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                 )
@@ -207,12 +206,12 @@ fun LocalWifiTransferPanel(
                             }
                             Text(
                                 text = if (transferState.isRunning) {
-                                    "Open the URL below on any browser on the same Wi-Fi"
+                                    "Otwórz poniższy adres w dowolnej przeglądarce w tej samej sieci Wi-Fi"
                                 } else {
                                     if (detectedLocalIp.isNotBlank()) {
-                                        "Ready on $detectedLocalIp · Port ${config.port}"
+                                        "Gotowy pod $detectedLocalIp · Port ${config.port}"
                                     } else {
-                                        "Connect to Wi-Fi to share & receive files via browser"
+                                        "Połącz się z Wi-Fi, aby wysyłać i odbierać pliki przez przeglądarkę"
                                     }
                                 },
                                 style = MaterialTheme.typography.bodySmall,
@@ -223,7 +222,7 @@ fun LocalWifiTransferPanel(
                             onClick = onRefreshIp,
                             modifier = Modifier.testTag("wifi_transfer_refresh_ip"),
                         ) {
-                            Icon(Icons.Rounded.Refresh, contentDescription = "Refresh local IP")
+                            Icon(Icons.Rounded.Refresh, contentDescription = "Odśwież lokalny adres IP")
                         }
                     }
 
@@ -260,7 +259,7 @@ fun LocalWifiTransferPanel(
                             ) {
                                 Icon(Icons.Rounded.Stop, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
-                                Text("Stop Server")
+                                Text("Zatrzymaj serwer")
                             }
                         } else {
                             Button(
@@ -276,7 +275,7 @@ fun LocalWifiTransferPanel(
                             ) {
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
-                                Text("Start Wi-Fi Transfer")
+                                Text("Uruchom transfer Wi-Fi")
                             }
                         }
                     }
@@ -284,7 +283,6 @@ fun LocalWifiTransferPanel(
             }
         }
 
-        // 2. Live URL + Scannable QR Code + Counters
         if (transferState.isRunning && transferState.serverUrl.isNotBlank()) {
             item {
                 OutlinedCard(
@@ -309,7 +307,7 @@ fun LocalWifiTransferPanel(
                                 modifier = Modifier.size(18.dp),
                             )
                             Text(
-                                text = "Scan or type in your PC / Phone browser",
+                                text = "Zeskanuj lub wpisz w przeglądarce na PC / telefonie",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -324,7 +322,7 @@ fun LocalWifiTransferPanel(
                             ) {
                                 Image(
                                     bitmap = qrBitmap,
-                                    contentDescription = "QR code for ${transferState.serverUrl}",
+                                    contentDescription = "Kod QR dla ${transferState.serverUrl}",
                                     modifier = Modifier
                                         .size(184.dp)
                                         .padding(10.dp),
@@ -367,7 +365,7 @@ fun LocalWifiTransferPanel(
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Text(
-                                        text = "PIN Protected: ${transferState.pinCode}",
+                                        text = "Ochrona kodem PIN: ${transferState.pinCode}",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                                     )
@@ -382,7 +380,7 @@ fun LocalWifiTransferPanel(
                             FilledTonalButton(
                                 onClick = {
                                     clipboard.setText(AnnotatedString(transferState.serverUrl))
-                                    onNotify("Copied ${transferState.serverUrl}")
+                                    onNotify("Skopiowano ${transferState.serverUrl}")
                                 },
                                 modifier = Modifier
                                     .weight(1f)
@@ -391,13 +389,13 @@ fun LocalWifiTransferPanel(
                             ) {
                                 Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Copy URL")
+                                Text("Kopiuj adres")
                             }
                             FilledTonalButton(
                                 onClick = {
                                     runCatching {
                                         val shareText = buildString {
-                                            append("Folio Wi-Fi Transfer: ${transferState.serverUrl}")
+                                            append("Transfer Wi-Fi Folio: ${transferState.serverUrl}")
                                             if (transferState.pinCode.isNotBlank()) {
                                                 append("\nPIN: ${transferState.pinCode}")
                                             }
@@ -406,7 +404,7 @@ fun LocalWifiTransferPanel(
                                             type = "text/plain"
                                             putExtra(Intent.EXTRA_TEXT, shareText)
                                         }
-                                        context.startActivity(Intent.createChooser(intent, "Share Wi-Fi Transfer Link"))
+                                        context.startActivity(Intent.createChooser(intent, "Udostępnij link transferu Wi-Fi"))
                                     }
                                 },
                                 modifier = Modifier
@@ -416,7 +414,7 @@ fun LocalWifiTransferPanel(
                             ) {
                                 Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Share")
+                                Text("Udostępnij")
                             }
                         }
 
@@ -428,17 +426,17 @@ fun LocalWifiTransferPanel(
                         ) {
                             TransferMetricPill(
                                 icon = Icons.Rounded.Download,
-                                label = "Downloads",
+                                label = "Pobrania",
                                 value = "${transferState.totalDownloads}",
                             )
                             TransferMetricPill(
                                 icon = Icons.Rounded.Upload,
-                                label = "Uploads",
+                                label = "Wysłania",
                                 value = "${transferState.totalUploads}",
                             )
                             TransferMetricPill(
                                 icon = Icons.Rounded.WifiTethering,
-                                label = "Active",
+                                label = "Aktywne",
                                 value = "${transferState.activeRequests}",
                             )
                         }
@@ -447,7 +445,6 @@ fun LocalWifiTransferPanel(
             }
         }
 
-        // 3. Server Settings Card
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -459,7 +456,7 @@ fun LocalWifiTransferPanel(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = "Transfer Configuration",
+                        text = "Konfiguracja transferu",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -475,7 +472,7 @@ fun LocalWifiTransferPanel(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            text = "Shared Folder: $effectiveRoot",
+                            text = "Udostępniony folder: $effectiveRoot",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
@@ -490,7 +487,7 @@ fun LocalWifiTransferPanel(
                                 onClick = {
                                     onUpdateConfig(null, folder.path, null, null)
                                     if (transferState.isRunning) {
-                                        onNotify("Restart server to switch shared folder")
+                                        onNotify("Uruchom ponownie serwer, aby zmienić folder")
                                     }
                                 },
                                 label = { Text(folder.label, maxLines = 1) },
@@ -527,8 +524,8 @@ fun LocalWifiTransferPanel(
                                 pinDraft = cleaned
                                 onUpdateConfig(null, null, null, cleaned)
                             },
-                            label = { Text("Optional PIN") },
-                            placeholder = { Text("None") },
+                            label = { Text("Opcjonalny PIN") },
+                            placeholder = { Text("Brak") },
                             singleLine = true,
                             enabled = !transferState.isRunning,
                             modifier = Modifier
@@ -543,12 +540,12 @@ fun LocalWifiTransferPanel(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Read-Only Mode",
+                                text = "Tryb tylko do odczytu",
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                             )
                             Text(
-                                text = "Allow browsing & downloads only; disable browser uploads",
+                                text = "Zezwalaj tylko na przeglądanie i pobieranie; wyłącz wysyłanie z przeglądarki",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -558,7 +555,7 @@ fun LocalWifiTransferPanel(
                             onCheckedChange = { checked ->
                                 onUpdateConfig(null, null, checked, null)
                                 if (transferState.isRunning) {
-                                    onNotify("Restart server to apply Read-Only change")
+                                    onNotify("Uruchom ponownie serwer, aby zastosować zmianę trybu")
                                 }
                             },
                             modifier = Modifier.testTag("wifi_transfer_readonly_switch"),
@@ -568,7 +565,6 @@ fun LocalWifiTransferPanel(
             }
         }
 
-        // 4. Live Transfer Activity Feed
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -584,7 +580,7 @@ fun LocalWifiTransferPanel(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Live Transfer Activity (${transferState.recentEvents.size})",
+                            text = "Aktywność transferu na żywo (${transferState.recentEvents.size})",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
@@ -594,14 +590,14 @@ fun LocalWifiTransferPanel(
                                 onClick = onClearEvents,
                                 modifier = Modifier.testTag("wifi_transfer_clear_events"),
                             ) {
-                                Text("Clear")
+                                Text("Wyczyść")
                             }
                         }
                     }
 
                     if (transferState.recentEvents.isEmpty()) {
                         Text(
-                            text = "No client requests yet. Connected browsers, downloads, and uploads appear here in real time.",
+                            text = "Brak żądań klientów. Połączone przeglądarki, pobrania i wysłania pojawią się tutaj na żywo.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
