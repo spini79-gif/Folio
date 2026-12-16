@@ -95,7 +95,6 @@ fun FilesTabSettingsSubmenu(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // 1. Live Preview Card
         item(key = "files_tab_live_preview") {
             FilesTabLivePreviewCard(
                 config = config,
@@ -108,15 +107,14 @@ fun FilesTabSettingsSubmenu(
             )
         }
 
-        // 2. Layout & Sizing
         item(key = "files_layout_card") {
             SettingsSectionCard(
                 icon = Icons.Rounded.DashboardCustomize,
-                title = "Layout & Sizing",
-                subtitle = "Switch list or grid layout, column count, spacing & icon scale",
+                title = "Układ i rozmiar",
+                subtitle = "Przełącz widok listy lub siatki, liczbę kolumn, odstępy i rozmiar ikon",
             ) {
                 Text(
-                    text = "Default View Mode",
+                    text = "Domyślny tryb widoku",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                 )
@@ -125,7 +123,7 @@ fun FilesTabSettingsSubmenu(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     ViewModeTile(
-                        label = "List View",
+                        label = "Widok listy",
                         icon = Icons.AutoMirrored.Rounded.ViewList,
                         selected = viewMode == ViewMode.LIST,
                         onClick = { onSetViewMode(ViewMode.LIST) },
@@ -133,7 +131,7 @@ fun FilesTabSettingsSubmenu(
                         modifier = Modifier.weight(1f),
                     )
                     ViewModeTile(
-                        label = "Grid View",
+                        label = "Widok siatki",
                         icon = Icons.Rounded.GridView,
                         selected = viewMode == ViewMode.GRID,
                         onClick = { onSetViewMode(ViewMode.GRID) },
@@ -145,7 +143,7 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 Text(
-                    text = "Grid Columns",
+                    text = "Kolumny siatki",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                 )
@@ -166,7 +164,7 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 Text(
-                    text = "Row & Card Density",
+                    text = "Gęstość wierszy i kart",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                 )
@@ -187,7 +185,7 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 Text(
-                    text = "List Icon Size",
+                    text = "Rozmiar ikon na liście",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                 )
@@ -208,7 +206,7 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 Text(
-                    text = "Filename Lines",
+                    text = "Liczba wierszy nazwy pliku",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                 )
@@ -216,7 +214,7 @@ fun FilesTabSettingsSubmenu(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    listOf(1 to "1 Line (Truncate)", 2 to "2 Lines (Wrap)").forEach { (lines, label) ->
+                    listOf(1 to "1 wiersz (skrócona)", 2 to "2 wiersze (zawijana)").forEach { (lines, label) ->
                         FilterChip(
                             selected = config.maxNameLines == lines,
                             onClick = { onUpdateConfig { it.copy(maxNameLines = lines) } },
@@ -228,16 +226,15 @@ fun FilesTabSettingsSubmenu(
             }
         }
 
-        // 3. Visible Bars & Controls
         item(key = "files_bars_card") {
             SettingsSectionCard(
                 icon = Icons.Rounded.ViewAgenda,
-                title = "Visible Bars & Controls",
-                subtitle = "Choose which toolbars, strips, and buttons appear on the Files tab",
+                title = "Widoczne paski i przyciski",
+                subtitle = "Wybierz, które paski narzędzi i przyciski mają być widoczne w zakładce Pliki",
             ) {
                 SettingsSwitchRow(
-                    title = "Drive Selector Bar",
-                    subtitle = "Show Internal Storage & USB drive switcher chips above folders",
+                    title = "Pasek wyboru dysku",
+                    subtitle = "Pokazuj przyciski pamięci wewnętrznej i dysków USB nad folderami",
                     checked = config.showDriveBar,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showDriveBar = checked) } },
                     testTagName = "files_custom_drive_bar_switch",
@@ -246,8 +243,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Folder Breadcrumb Bar",
-                    subtitle = "Show clickable folder path trail for jumping back to parent folders",
+                    title = "Pasek ścieżki folderów",
+                    subtitle = "Pokazuj klikalną ścieżkę katalogów do szybkiego powrotu wyżej",
                     checked = config.showBreadcrumbs,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showBreadcrumbs = checked) } },
                     testTagName = "files_custom_breadcrumbs_switch",
@@ -256,8 +253,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Quick Type Filter Bar",
-                    subtitle = "Show filter chips (Folders, Images, Videos, Audio, Docs, Archives) inside folders",
+                    title = "Pasek szybkich filtrów typu",
+                    subtitle = "Pokazuj filtry (Foldery, Obrazy, Wideo, Audio, Dokumenty, Archiwa)",
                     checked = config.showCategoryFilterBar,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showCategoryFilterBar = checked) } },
                     testTagName = "files_custom_filter_bar_switch",
@@ -266,8 +263,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Folder Summary Strip",
-                    subtitle = "Display live folder count, file count, and total size at the top",
+                    title = "Pasek podsumowania folderu",
+                    subtitle = "Wyświetlaj liczbę folderów, plików i łączny rozmiar u góry",
                     checked = config.showFolderSummaryBar,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showFolderSummaryBar = checked) } },
                     testTagName = "files_custom_summary_bar_switch",
@@ -276,8 +273,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Floating \"+ Add\" Button",
-                    subtitle = "Show the floating button to create folders, notes, or import files",
+                    title = "Pływający przycisk „+ Dodaj”",
+                    subtitle = "Pokazuj przycisk do tworzenia folderów, notatek i importu plików",
                     checked = config.showAddFab,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showAddFab = checked) } },
                     testTagName = "files_custom_add_fab_switch",
@@ -286,11 +283,11 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Quick Drop Shelf",
+                    title = "Szybka półka upuszczania",
                     subtitle = if (dragAndDropEnabled) {
-                        "Show top folder bar for quick drag-and-drop moves"
+                        "Pokazuj górny pasek folderów do szybkiego przenoszenia przeciąganiem"
                     } else {
-                        "Enable Drag and Drop in Settings to use Quick Drop Shelf"
+                        "Włącz Przeciągnij i upuść w Ustawieniach, aby używać szybkiej półki"
                     },
                     checked = showQuickShelf && dragAndDropEnabled,
                     enabled = dragAndDropEnabled,
@@ -301,8 +298,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Pinned Folders & Bookmarks",
-                    subtitle = "Show pinned folders bar and pin badges on favorite folders",
+                    title = "Przypięte foldery i zakładki",
+                    subtitle = "Pokazuj pasek przypiętych folderów oraz ikony przypięcia",
                     checked = pinnedFoldersEnabled,
                     onCheckedChange = onTogglePinnedFolders,
                     testTagName = "files_custom_pinned_folders_switch",
@@ -311,7 +308,7 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 Text(
-                    text = "Top Bar Action Icons",
+                    text = "Ikony akcji na górnym pasku",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                 )
@@ -322,38 +319,36 @@ fun FilesTabSettingsSubmenu(
                     FilterChip(
                         selected = config.showToolbarSearch,
                         onClick = { onUpdateConfig { it.copy(showToolbarSearch = !it.showToolbarSearch) } },
-                        label = { Text("Search") },
+                        label = { Text("Szukaj") },
                         modifier = Modifier.testTag("files_custom_toolbar_search"),
                     )
                     FilterChip(
                         selected = config.showToolbarViewToggle,
                         onClick = { onUpdateConfig { it.copy(showToolbarViewToggle = !it.showToolbarViewToggle) } },
-                        label = { Text("List / Grid") },
+                        label = { Text("Lista / Siatka") },
                         modifier = Modifier.testTag("files_custom_toolbar_view"),
                     )
                     FilterChip(
                         selected = config.showToolbarSort,
                         onClick = { onUpdateConfig { it.copy(showToolbarSort = !it.showToolbarSort) } },
-                        label = { Text("Sort") },
+                        label = { Text("Sortuj") },
                         modifier = Modifier.testTag("files_custom_toolbar_sort"),
                     )
                 }
             }
         }
-
-        // 4. File & Folder Row Details
         item(key = "files_item_details_card") {
             SettingsSectionCard(
                 icon = Icons.Rounded.Tune,
-                title = "Item Details & Style",
-                subtitle = "Fine-tune what appears on every file and folder card",
+                title = "Szczegóły i styl elementów",
+                subtitle = "Dopasuj informacje widoczne na każdym wierszu i karcie pliku",
             ) {
                 SettingsSwitchRow(
-                    title = "Always Show Checkboxes",
+                    title = "Zawsze pokazuj pola wyboru",
                     subtitle = if (config.showSelectionCheckboxes) {
-                        "Selection checkboxes stay visible for one-tap multi-select"
+                        "Pola wyboru pozostają widoczne do szybkiego zaznaczania jednym dotknięciem"
                     } else {
-                        "Cleaner look — swipe right on a row to start multi-selecting"
+                        "Czystszy wygląd — przesuń wiersz w prawo, aby rozpocząć zaznaczanie"
                     },
                     checked = config.showSelectionCheckboxes,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showSelectionCheckboxes = checked) } },
@@ -363,8 +358,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Show File Extensions",
-                    subtitle = "Display suffixes like .pdf, .jpg, .mp4, and .zip in file names",
+                    title = "Pokazuj rozszerzenia plików",
+                    subtitle = "Wyświetlaj końcówki takie jak .pdf, .jpg, .mp4 i .zip w nazwach plików",
                     checked = config.showFileExtensions,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showFileExtensions = checked) } },
                     testTagName = "files_custom_extensions_switch",
@@ -373,8 +368,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Show File Type Labels",
-                    subtitle = "Display type tags such as PDF, IMAGE, or ARCHIVE in subtitles",
+                    title = "Pokazuj etykiety typu pliku",
+                    subtitle = "Wyświetlaj oznaczenia takie jak PDF, OBRAZ lub ARCHIWUM w podtytule",
                     checked = config.showFileTypeBadge,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showFileTypeBadge = checked) } },
                     testTagName = "files_custom_type_badge_switch",
@@ -383,8 +378,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Show File Sizes",
-                    subtitle = "Display file sizes inline underneath item names",
+                    title = "Pokazuj rozmiary plików",
+                    subtitle = "Wyświetlaj rozmiar pliku bezpośrednio pod jego nazwą",
                     checked = config.showFileSizes,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showFileSizes = checked) } },
                     testTagName = "files_custom_file_sizes_switch",
@@ -393,8 +388,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Calculate Folder Sizes",
-                    subtitle = "Compute and display total folder sizes next to item counts",
+                    title = "Obliczaj rozmiary folderów",
+                    subtitle = "Wyliczaj i wyświetlaj łączny rozmiar folderów obok liczby elementów",
                     checked = showFolderSizes,
                     onCheckedChange = onToggleShowFolderSizes,
                     testTagName = "files_custom_folder_sizes_switch",
@@ -403,11 +398,11 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Show Timestamps in Lists",
+                    title = "Pokazuj daty modyfikacji na listach",
                     subtitle = if (showFileTimestamps) {
-                        "Modified dates appear on files and folders as well as in Properties"
+                        "Daty modyfikacji są widoczne przy plikach i folderach oraz we Właściwościach"
                     } else {
-                        "Hidden from lists — view full date & time inside Properties"
+                        "Ukryte na listach — pełną datę i godzinę sprawdzisz we Właściwościach"
                     },
                     checked = showFileTimestamps,
                     onCheckedChange = onToggleShowFileTimestamps,
@@ -417,8 +412,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Image Thumbnails",
-                    subtitle = "Preview photo thumbnails directly on image rows and grid tiles",
+                    title = "Miniatury zdjęć",
+                    subtitle = "Wyświetlaj podgląd zdjęć bezpośrednio na wierszach i kafelkach siatki",
                     checked = config.showImageThumbnails,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showImageThumbnails = checked) } },
                     testTagName = "files_custom_thumbnails_switch",
@@ -427,8 +422,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Card Outline Borders",
-                    subtitle = "Draw subtle borders around each file row and grid card",
+                    title = "Obramowania kart",
+                    subtitle = "Rysuj delikatne ramki wokół każdego wiersza i karty pliku",
                     checked = config.showItemBorders,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(showItemBorders = checked) } },
                     testTagName = "files_custom_borders_switch",
@@ -436,15 +431,14 @@ fun FilesTabSettingsSubmenu(
             }
         }
 
-        // 5. Sorting & Hidden Files
         item(key = "files_sorting_card") {
             SettingsSectionCard(
                 icon = Icons.AutoMirrored.Rounded.Sort,
-                title = "Sorting & Visibility",
-                subtitle = "Control item ordering and system dotfile visibility",
+                title = "Sortowanie i widoczność",
+                subtitle = "Ustaw kolejność elementów oraz widoczność ukrytych plików systemowych",
             ) {
                 Text(
-                    text = "Default Sort Order",
+                    text = "Domyślne sortowanie",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                 )
@@ -465,11 +459,11 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Keep Folders First",
+                    title = "Trzymaj foldery na górze",
                     subtitle = if (config.foldersFirst) {
-                        "Folders stay grouped above files regardless of sort order"
+                        "Foldery pozostają zgrupowane nad plikami niezależnie od sortowania"
                     } else {
-                        "Mix folders and files together strictly by the selected sort order"
+                        "Mieszaj foldery i pliki ściśle według wybranego sortowania"
                     },
                     checked = config.foldersFirst,
                     onCheckedChange = { checked -> onUpdateConfig { it.copy(foldersFirst = checked) } },
@@ -479,8 +473,8 @@ fun FilesTabSettingsSubmenu(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 SettingsSwitchRow(
-                    title = "Show Hidden Files (Dotfiles)",
-                    subtitle = "Include files and folders starting with a dot (.) such as .nomedia",
+                    title = "Pokazuj ukryte pliki (z kropką)",
+                    subtitle = "Uwzględniaj pliki i foldery zaczynające się od kropki (.), np. .nomedia",
                     checked = showHiddenFiles,
                     onCheckedChange = onToggleShowHiddenFiles,
                     testTagName = "files_custom_hidden_files_switch",
@@ -488,7 +482,6 @@ fun FilesTabSettingsSubmenu(
             }
         }
 
-        // 6. Reset to Defaults
         item(key = "files_reset_button") {
             OutlinedButton(
                 onClick = onResetDefaults,
@@ -500,7 +493,7 @@ fun FilesTabSettingsSubmenu(
             ) {
                 Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Reset Files Tab to Defaults")
+                Text("Przywróć domyślne ustawienia zakładki Pliki")
             }
         }
     }
@@ -580,9 +573,9 @@ private fun FilesTabLivePreviewCard(
     }
 
     val sampleItems = listOf(
-        Triple("Projects", true, FolderAmber),
-        Triple(if (config.showFileExtensions) "Quarterly_Report_Final.pdf" else "Quarterly_Report_Final", false, PdfCrimson),
-        Triple(if (config.showFileExtensions) "Sunset_Photo.jpg" else "Sunset_Photo", false, ImageViolet),
+        Triple("Projekty", true, FolderAmber),
+        Triple(if (config.showFileExtensions) "Raport_kwartalny.pdf" else "Raport_kwartalny", false, PdfCrimson),
+        Triple(if (config.showFileExtensions) "Zachod_slonca.jpg" else "Zachod_slonca", false, ImageViolet),
     )
 
     Surface(
@@ -604,13 +597,13 @@ private fun FilesTabLivePreviewCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "LIVE FILES PREVIEW",
+                        text = "PODGLĄD ZAKŁADKI PLIKI",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "${if (viewMode == ViewMode.LIST) "List" else "Grid · ${config.gridColumns.label}"} · ${config.listDensity.label}",
+                        text = "${if (viewMode == ViewMode.LIST) "Lista" else "Siatka · ${config.gridColumns.label}"} · ${config.listDensity.label}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -623,7 +616,7 @@ private fun FilesTabLivePreviewCard(
                             color = MaterialTheme.colorScheme.primaryContainer,
                         ) {
                             Text(
-                                text = "Internal Storage",
+                                text = "Pamięć wewnętrzna",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -634,7 +627,7 @@ private fun FilesTabLivePreviewCard(
 
                 if (config.showBreadcrumbs) {
                     Text(
-                        text = "Internal Storage  ›  Download",
+                        text = "Pamięć wewnętrzna  ›  Pobrane",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -642,7 +635,7 @@ private fun FilesTabLivePreviewCard(
 
                 if (config.showCategoryFilterBar) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("All", "Folders", "Images", "Docs").forEachIndexed { idx, chip ->
+                        listOf("Wszystkie", "Foldery", "Obrazy", "Dok.").forEachIndexed { idx, chip ->
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (idx == 0) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
@@ -665,7 +658,7 @@ private fun FilesTabLivePreviewCard(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(
-                            text = "1 folder · 2 files · 6.4 MB",
+                            text = "1 folder · 2 pliki · 6,4 MB",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -683,15 +676,15 @@ private fun FilesTabLivePreviewCard(
                             }
                             val sub = if (isDir) {
                                 buildList {
-                                    add("8 items")
-                                    if (showFolderSizes && config.showFileSizes) add("14.2 MB")
-                                    if (showFileTimestamps) add("Dec 2")
+                                    add("8 elementów")
+                                    if (showFolderSizes && config.showFileSizes) add("14,2 MB")
+                                    if (showFileTimestamps) add("2 gru")
                                 }.joinToString(" · ")
                             } else {
                                 buildList {
-                                    if (config.showFileTypeBadge) add(if (idx == 1) "PDF" else "IMAGE")
-                                    if (config.showFileSizes) add(if (idx == 1) "2.1 MB" else "4.3 MB")
-                                    if (showFileTimestamps) add("Dec 2")
+                                    if (config.showFileTypeBadge) add(if (idx == 1) "PDF" else "OBRAZ")
+                                    if (config.showFileSizes) add(if (idx == 1) "2,1 MB" else "4,3 MB")
+                                    if (showFileTimestamps) add("2 gru")
                                 }.joinToString(" · ")
                             }
 
