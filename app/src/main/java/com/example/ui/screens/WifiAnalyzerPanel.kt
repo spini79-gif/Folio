@@ -130,7 +130,6 @@ fun WifiAnalyzerPanel(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // 1. Runtime Location Permission Banner (required by Android for SSID & Wi-Fi Spectrum Scans)
         if (!hasLocationPermission) {
             item {
                 Card(
@@ -149,14 +148,14 @@ fun WifiAnalyzerPanel(
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
                             Text(
-                                text = "Location Access Required for Spectrum Scan",
+                                text = "Wymagany dostęp do lokalizacji dla skanowania pasma",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
                         }
                         Text(
-                            text = "Android requires Fine Location permission to read your Wi-Fi SSID and scan nearby access points & channel congestion.",
+                            text = "Android wymaga uprawnienia dokładnej lokalizacji, aby odczytać nazwę sieci Wi-Fi (SSID) oraz skanować pobliskie punkty dostępowe i obciążenie kanałów.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
@@ -173,14 +172,13 @@ fun WifiAnalyzerPanel(
                                 .height(48.dp)
                                 .testTag("wifi_analyzer_grant_location_button"),
                         ) {
-                            Text("Grant Location Permission")
+                            Text("Przyznaj dostęp do lokalizacji")
                         }
                     }
                 }
             }
         }
 
-        // 2. Live Connection Telemetry Dashboard
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -210,7 +208,7 @@ fun WifiAnalyzerPanel(
                         ) {
                             Icon(
                                 Icons.Rounded.Wifi,
-                                contentDescription = "Wi-Fi Connection",
+                                contentDescription = "Połączenie Wi-Fi",
                                 tint = if (snapshot.isWifiConnected) {
                                     MaterialTheme.colorScheme.onPrimaryContainer
                                 } else {
@@ -229,9 +227,9 @@ fun WifiAnalyzerPanel(
                             )
                             Text(
                                 text = if (snapshot.isWifiConnected) {
-                                    "${snapshot.wifiStandard} · Ch ${snapshot.channel} (${snapshot.frequencyMhz} MHz)"
+                                    "${snapshot.wifiStandard} · Kanał ${snapshot.channel} (${snapshot.frequencyMhz} MHz)"
                                 } else {
-                                    "Connect to a Wi-Fi network for live link metrics"
+                                    "Połącz się z siecią Wi-Fi, aby zobaczyć parametry łącza na żywo"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -245,7 +243,7 @@ fun WifiAnalyzerPanel(
                         ) {
                             Icon(
                                 imageVector = if (isLiveMonitoring) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                contentDescription = if (isLiveMonitoring) "Pause live monitor" else "Resume live monitor",
+                                contentDescription = if (isLiveMonitoring) "Wstrzymaj podgląd na żywo" else "Wznów podgląd na żywo",
                             )
                         }
                         IconButton(
@@ -256,7 +254,7 @@ fun WifiAnalyzerPanel(
                             if (isScanningWifi) {
                                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                             } else {
-                                Icon(Icons.Rounded.Radar, contentDescription = "Scan Wi-Fi now")
+                                Icon(Icons.Rounded.Radar, contentDescription = "Skanuj Wi-Fi teraz")
                             }
                         }
                     }
@@ -268,14 +266,14 @@ fun WifiAnalyzerPanel(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             TelemetryBadgeBox(
-                                label = "Signal",
+                                label = "Sygnał",
                                 value = "${snapshot.rssiDbm} dBm",
-                                sub = "${snapshot.qualityPercent}% quality",
+                                sub = "Jakość: ${snapshot.qualityPercent}%",
                                 accent = signalColor,
                                 modifier = Modifier.weight(1f),
                             )
                             TelemetryBadgeBox(
-                                label = "Link Speed",
+                                label = "Prędkość łącza",
                                 value = "${snapshot.linkSpeedMbps} Mbps",
                                 sub = "TX ${snapshot.txLinkSpeedMbps} / RX ${snapshot.rxLinkSpeedMbps}",
                                 accent = MaterialTheme.colorScheme.primary,
@@ -296,13 +294,12 @@ fun WifiAnalyzerPanel(
 
                     HorizontalDivider()
 
-                    // Detailed IP & Routing specs
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        NetworkSpecRow("IPv4 Address", if (snapshot.subnetPrefix > 0 && snapshot.ipv4Address != "—") "${snapshot.ipv4Address}/${snapshot.subnetPrefix}" else snapshot.ipv4Address)
-                        NetworkSpecRow("Gateway", snapshot.gatewayIp)
-                        NetworkSpecRow("DNS Servers", snapshot.dnsServers.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "—")
-                        NetworkSpecRow("BSSID (AP MAC)", snapshot.bssid)
-                        NetworkSpecRow("Security", snapshot.securitySummary)
+                        NetworkSpecRow("Adres IPv4", if (snapshot.subnetPrefix > 0 && snapshot.ipv4Address != "—") "${snapshot.ipv4Address}/${snapshot.subnetPrefix}" else snapshot.ipv4Address)
+                        NetworkSpecRow("Brama domyślna", snapshot.gatewayIp)
+                        NetworkSpecRow("Serwery DNS", snapshot.dnsServers.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "—")
+                        NetworkSpecRow("BSSID (MAC punktu)", snapshot.bssid)
+                        NetworkSpecRow("Zabezpieczenia", snapshot.securitySummary)
                         if (snapshot.ipv6Address != "—") {
                             NetworkSpecRow("IPv6", snapshot.ipv6Address)
                         }
@@ -311,7 +308,6 @@ fun WifiAnalyzerPanel(
             }
         }
 
-        // 3. Real-Time Signal Strength History Graph
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -334,7 +330,7 @@ fun WifiAnalyzerPanel(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Real-Time Signal History (dBm)",
+                            text = "Historia siły sygnału na żywo (dBm)",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
@@ -359,7 +355,6 @@ fun WifiAnalyzerPanel(
             }
         }
 
-        // 4. Band Spectrum & Channel Congestion Analyzer
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -382,13 +377,13 @@ fun WifiAnalyzerPanel(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Channel Congestion Spectrum",
+                            text = "Widmo obciążenia kanałów",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
                         )
                         Text(
-                            text = "${bandAps.size} APs",
+                            text = "Sieci: ${bandAps.size}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -413,7 +408,6 @@ fun WifiAnalyzerPanel(
                             .height(175.dp),
                     )
 
-                    // Recommended channels strip
                     if (channelScores.isNotEmpty()) {
                         val best = channelScores.firstOrNull { it.isRecommended }
                         if (best != null) {
@@ -434,7 +428,7 @@ fun WifiAnalyzerPanel(
                                         modifier = Modifier.size(18.dp),
                                     )
                                     Text(
-                                        text = "Best ${selectedBand.label} Channel: Ch ${best.channel} (${String.format(Locale.US, "%.1f", best.ratingStars)}★ · ${best.apCount} APs)",
+                                        text = "Najlepszy kanał (${selectedBand.label}): Kanał ${best.channel} (${String.format(Locale.US, "%.1f", best.ratingStars)}★ · ${best.apCount} sieci)",
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     )
@@ -451,8 +445,6 @@ fun WifiAnalyzerPanel(
                 }
             }
         }
-
-        // 5. Quick Ping & Latency Diagnostics
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -471,7 +463,7 @@ fun WifiAnalyzerPanel(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            text = "Ping & Latency Probe",
+                            text = "Test ping i opóźnień",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -479,7 +471,7 @@ fun WifiAnalyzerPanel(
 
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val quickTargets = buildList {
-                            if (snapshot.gatewayIp != "—") add("Gateway (${snapshot.gatewayIp})" to snapshot.gatewayIp)
+                            if (snapshot.gatewayIp != "—") add("Brama (${snapshot.gatewayIp})" to snapshot.gatewayIp)
                             add("Cloudflare (1.1.1.1)" to "1.1.1.1")
                             add("Google DNS (8.8.8.8)" to "8.8.8.8")
                         }
@@ -502,7 +494,7 @@ fun WifiAnalyzerPanel(
                         OutlinedTextField(
                             value = pingHostInput,
                             onValueChange = { pingHostInput = it },
-                            label = { Text("Host or IP") },
+                            label = { Text("Host lub IP") },
                             singleLine = true,
                             modifier = Modifier
                                 .weight(1f)
@@ -538,15 +530,15 @@ fun WifiAnalyzerPanel(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Text(
-                                    text = "${res.host} (${res.resolvedIp}) — ${if (res.reachable) "Reachable" else "Unreachable"}",
+                                    text = "${res.host} (${res.resolvedIp}) — ${if (res.reachable) "Osiągalny" else "Nieosiągalny"}",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
                                     text = if (res.reachable) {
-                                        "Avg ${res.avgLatencyMs} ms · Min ${res.minLatencyMs} ms · Max ${res.maxLatencyMs} ms · ${res.packetsReceived}/${res.packetsSent} ok (${res.method})"
+                                        "Śr. ${res.avgLatencyMs} ms · Min. ${res.minLatencyMs} ms · Maks. ${res.maxLatencyMs} ms · ${res.packetsReceived}/${res.packetsSent} OK (${res.method})"
                                     } else {
-                                        "0/${res.packetsSent} responses (${res.method})"
+                                        "0/${res.packetsSent} odpowiedzi (${res.method})"
                                     },
                                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                                 )
@@ -557,7 +549,6 @@ fun WifiAnalyzerPanel(
             }
         }
 
-        // 6. Nearby Access Points Header + Sort Chips
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -565,7 +556,7 @@ fun WifiAnalyzerPanel(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "Nearby Networks (${accessPoints.size})",
+                    text = "Sieci w pobliżu (${accessPoints.size})",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -601,7 +592,7 @@ fun WifiAnalyzerPanel(
                             modifier = Modifier.size(30.dp),
                         )
                         Text(
-                            text = if (hasLocationPermission) "No nearby access points found yet" else "Grant Location permission to list nearby APs",
+                            text = if (hasLocationPermission) "Nie wykryto jeszcze sieci w pobliżu" else "Przyznaj dostęp do lokalizacji, aby wyświetlić sieci w pobliżu",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -697,7 +688,6 @@ private fun RssiHistoryChart(
                 val minDbm = -100f
                 val maxDbm = -30f
 
-                // Horizontal reference grid lines (-40, -60, -80 dBm)
                 listOf(-40f, -60f, -80f).forEach { dbm ->
                     val y = h * (1f - ((dbm - minDbm) / (maxDbm - minDbm)))
                     drawLine(
@@ -748,7 +738,7 @@ private fun RssiHistoryChart(
             }
             if (history.isEmpty()) {
                 Text(
-                    text = "Waiting for live Wi-Fi samples...",
+                    text = "Oczekiwanie na pomiary Wi-Fi na żywo...",
                     style = MaterialTheme.typography.bodySmall,
                     color = labelColor,
                     modifier = Modifier.align(Alignment.Center),
@@ -761,9 +751,9 @@ private fun RssiHistoryChart(
                 .padding(top = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("-100 dBm (Weak)", style = MaterialTheme.typography.labelSmall, color = labelColor)
-            Text("-60 dBm (Good)", style = MaterialTheme.typography.labelSmall, color = labelColor)
-            Text("-30 dBm (Peak)", style = MaterialTheme.typography.labelSmall, color = labelColor)
+            Text("-100 dBm (Słaby)", style = MaterialTheme.typography.labelSmall, color = labelColor)
+            Text("-60 dBm (Dobry)", style = MaterialTheme.typography.labelSmall, color = labelColor)
+            Text("-30 dBm (Maks.)", style = MaterialTheme.typography.labelSmall, color = labelColor)
         }
     }
 }
@@ -796,7 +786,6 @@ private fun ChannelSpectrumChart(
                 val minDbm = -100f
                 val maxDbm = -25f
 
-                // Grid lines
                 listOf(-40f, -60f, -80f).forEach { dbm ->
                     val y = h * (1f - ((dbm - minDbm) / (maxDbm - minDbm)))
                     drawLine(
@@ -807,7 +796,6 @@ private fun ChannelSpectrumChart(
                     )
                 }
 
-                // Baseline
                 drawLine(
                     color = gridColor,
                     start = Offset(0f, h - 1f),
@@ -857,7 +845,7 @@ private fun ChannelSpectrumChart(
 
             if (accessPoints.isEmpty()) {
                 Text(
-                    text = "No ${band.label} access points detected",
+                    text = "Nie wykryto sieci w paśmie ${band.label}",
                     style = MaterialTheme.typography.bodySmall,
                     color = labelColor,
                     modifier = Modifier.align(Alignment.Center),
@@ -873,7 +861,7 @@ private fun ChannelSpectrumChart(
         ) {
             tickLabels.forEach { ch ->
                 Text(
-                    text = "Ch $ch",
+                    text = "K$ch",
                     style = MaterialTheme.typography.labelSmall,
                     color = labelColor,
                 )
@@ -897,7 +885,7 @@ private fun ChannelScoreChip(score: WifiChannelScore) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "Ch ${score.channel}",
+                text = "Kanał ${score.channel}",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = if (score.isRecommended) {
@@ -962,7 +950,7 @@ private fun AccessPointCard(ap: WifiAccessPointInfo) {
                         shape = RoundedCornerShape(6.dp),
                     ) {
                         Text(
-                            text = "Connected",
+                            text = "Połączono",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimary,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -984,7 +972,7 @@ private fun AccessPointCard(ap: WifiAccessPointInfo) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Ch ${ap.channel} (${ap.channelWidthMhz} MHz) · ${ap.band.label} · ~${String.format(Locale.US, "%.1f", ap.estimatedDistanceMeters)} m",
+                    text = "Kanał ${ap.channel} (${ap.channelWidthMhz} MHz) · ${ap.band.label} · ~${String.format(Locale.US, "%.1f", ap.estimatedDistanceMeters)} m",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
