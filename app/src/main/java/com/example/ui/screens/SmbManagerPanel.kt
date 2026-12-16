@@ -221,10 +221,10 @@ fun SmbManagerPanel(
 
     if (showCreateFolderDialog) {
         RemoteNamePromptDialog(
-            title = "New Network Folder",
-            label = "Folder name",
+            title = "Nowy folder sieciowy",
+            label = "Nazwa folderu",
             initialValue = "",
-            confirmLabel = "Create",
+            confirmLabel = "Utwórz",
             onDismiss = { showCreateFolderDialog = false },
             onConfirm = { name ->
                 showCreateFolderDialog = false
@@ -235,10 +235,10 @@ fun SmbManagerPanel(
 
     renamingEntry?.let { entry ->
         RemoteNamePromptDialog(
-            title = "Rename Network Item",
-            label = "New name",
+            title = "Zmień nazwę elementu sieciowego",
+            label = "Nowa nazwa",
             initialValue = entry.name,
-            confirmLabel = "Rename",
+            confirmLabel = "Zmień nazwę",
             onDismiss = { renamingEntry = null },
             onConfirm = { newName ->
                 renamingEntry = null
@@ -250,9 +250,9 @@ fun SmbManagerPanel(
     deletingEntry?.let { entry ->
         AlertDialog(
             onDismissRequest = { deletingEntry = null },
-            title = { Text("Delete Remote ${if (entry.isDirectory) "Folder" else "File"}?") },
+            title = { Text("Usunąć zdalny ${if (entry.isDirectory) "folder" else "plik"}?") },
             text = {
-                Text("Permanently delete \"${entry.name}\" from the SMB share? This cannot be undone.")
+                Text("Trwale usunąć „${entry.name}” z udziału SMB? Tej operacji nie można cofnąć.")
             },
             confirmButton = {
                 Button(
@@ -262,12 +262,12 @@ fun SmbManagerPanel(
                     },
                     modifier = Modifier.testTag("smb_confirm_delete_button"),
                 ) {
-                    Text("Delete")
+                    Text("Usuń")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deletingEntry = null }) {
-                    Text("Cancel")
+                    Text("Anuluj")
                 }
             },
         )
@@ -294,7 +294,6 @@ private fun SmbShareListView(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Header + LAN Auto-Discovery card
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -315,19 +314,19 @@ private fun SmbShareListView(
                         ) {
                             Icon(
                                 Icons.Rounded.Lan,
-                                contentDescription = "Microsoft Network",
+                                contentDescription = "Sieć Microsoft",
                                 tint = MaterialTheme.colorScheme.onTertiaryContainer,
                             )
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Microsoft Network (SMB2 / SMB3)",
+                                text = "Sieć Microsoft (SMB2 / SMB3)",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                text = "Browse shared folders on Windows PCs, macOS, Samba, and NAS servers.",
+                                text = "Przeglądaj udostępnione foldery na komputerach Windows, macOS, Samba i serwerach NAS.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -352,7 +351,7 @@ private fun SmbShareListView(
                                 Icon(Icons.Rounded.Radar, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                             Spacer(Modifier.width(8.dp))
-                            Text(if (isScanningLan) "Scanning LAN..." else "Scan Local Network")
+                            Text(if (isScanningLan) "Skanowanie LAN..." else "Skanuj sieć lokalną")
                         }
                         Button(
                             onClick = onAddClick,
@@ -363,14 +362,14 @@ private fun SmbShareListView(
                         ) {
                             Icon(Icons.Rounded.Add, contentDescription = null)
                             Spacer(Modifier.width(4.dp))
-                            Text("Add")
+                            Text("Dodaj")
                         }
                     }
 
                     if (discoveredHosts.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
-                                text = "Discovered on Wi-Fi (${discoveredHosts.size})",
+                                text = "Wykryte w sieci Wi-Fi (${discoveredHosts.size})",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
                             )
@@ -467,12 +466,12 @@ private fun SmbShareListView(
                             modifier = Modifier.size(36.dp),
                         )
                         Text(
-                            text = "No Saved Windows / SMB Shares",
+                            text = "Brak zapisanych udziałów Windows / SMB",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = "Scan your local Wi-Fi above or tap \"Add\" to connect to a Windows PC, macOS share, or NAS.",
+                            text = "Przeskanuj lokalną sieć Wi-Fi powyżej lub dotknij „Dodaj”, aby połączyć się z komputerem Windows, udziałem macOS albo serwerem NAS.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -511,10 +510,10 @@ private fun SmbShareListView(
                             )
                             Text(
                                 text = when {
-                                    profile.guest -> "Guest access"
-                                    profile.username.isBlank() -> "Anonymous"
+                                    profile.guest -> "Dostęp gościa"
+                                    profile.username.isBlank() -> "Anonimowy"
                                     profile.domain.isNotBlank() -> "${profile.domain}\\${profile.username}"
-                                    else -> "User: ${profile.username}"
+                                    else -> "Użytkownik: ${profile.username}"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -524,7 +523,7 @@ private fun SmbShareListView(
                             onClick = { onEdit(profile) },
                             modifier = Modifier.testTag("smb_edit_${profile.id}"),
                         ) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "Edit SMB share")
+                            Icon(Icons.Rounded.Edit, contentDescription = "Edytuj udział SMB")
                         }
                         IconButton(
                             onClick = { onDelete(profile.id) },
@@ -532,7 +531,7 @@ private fun SmbShareListView(
                         ) {
                             Icon(
                                 Icons.Rounded.Delete,
-                                contentDescription = "Delete SMB share",
+                                contentDescription = "Usuń udział SMB",
                                 tint = MaterialTheme.colorScheme.error,
                             )
                         }
@@ -542,7 +541,6 @@ private fun SmbShareListView(
         }
     }
 }
-
 @Composable
 private fun SmbRemoteBrowserView(
     profile: SmbServerProfile,
@@ -584,8 +582,8 @@ private fun SmbRemoteBrowserView(
     pendingBatchDelete?.let { batch ->
         AlertDialog(
             onDismissRequest = { pendingBatchDelete = null },
-            title = { Text("Delete ${batch.size} shared item(s)?") },
-            text = { Text("Permanently delete ${batch.size} selected item(s) from \\\\${profile.host}\\${profile.shareName}?") },
+            title = { Text("Usunąć udostępnione elementy (${batch.size})?") },
+            text = { Text("Trwale usunąć zaznaczone elementy (${batch.size}) z \\\\${profile.host}\\${profile.shareName}?") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -594,12 +592,12 @@ private fun SmbRemoteBrowserView(
                         onDeleteMultiple(batch)
                     },
                 ) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text("Usuń", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingBatchDelete = null }) {
-                    Text("Cancel")
+                    Text("Anuluj")
                 }
             },
         )
@@ -654,16 +652,16 @@ private fun SmbRemoteBrowserView(
                         )
                     }
                     IconButton(onClick = onRefresh, enabled = !isBusy, modifier = Modifier.testTag("smb_refresh_button")) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh share")
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Odśwież udział")
                     }
                     IconButton(onClick = onUploadClick, enabled = !isBusy, modifier = Modifier.testTag("smb_upload_button")) {
-                        Icon(Icons.Rounded.CloudUpload, contentDescription = "Upload files")
+                        Icon(Icons.Rounded.CloudUpload, contentDescription = "Prześlij pliki")
                     }
                     IconButton(onClick = onCreateFolderClick, enabled = !isBusy, modifier = Modifier.testTag("smb_mkdir_button")) {
-                        Icon(Icons.Rounded.CreateNewFolder, contentDescription = "New SMB folder")
+                        Icon(Icons.Rounded.CreateNewFolder, contentDescription = "Nowy folder SMB")
                     }
                     IconButton(onClick = onDisconnect, modifier = Modifier.testTag("smb_disconnect_button")) {
-                        Icon(Icons.Rounded.LinkOff, contentDescription = "Disconnect SMB share")
+                        Icon(Icons.Rounded.LinkOff, contentDescription = "Rozłącz udział SMB")
                     }
                 }
 
@@ -740,8 +738,8 @@ private fun SmbRemoteBrowserView(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Parent folder")
-                            Text(".. (Parent folder)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Folder nadrzędny")
+                            Text(".. (Folder nadrzędny)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -756,7 +754,7 @@ private fun SmbRemoteBrowserView(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = "This shared folder is empty",
+                            text = "Ten udostępniony folder jest pusty",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -824,7 +822,7 @@ private fun SmbProfileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial?.shareName.isNullOrBlank()) "Add Windows / SMB Share" else "Edit SMB Share") },
+        title = { Text(if (initial?.shareName.isNullOrBlank()) "Dodaj udział Windows / SMB" else "Edytuj udział SMB") },
         text = {
             Column(
                 modifier = Modifier
@@ -835,8 +833,8 @@ private fun SmbProfileDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Display Name") },
-                    placeholder = { Text("Office Windows PC") },
+                    label = { Text("Nazwa wyświetlana") },
+                    placeholder = { Text("Biuro Komputer Windows") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -861,7 +859,7 @@ private fun SmbProfileDialog(
                 OutlinedTextField(
                     value = shareName,
                     onValueChange = { shareName = it },
-                    label = { Text("Share Name (Required)") },
+                    label = { Text("Nazwa udziału (wymagana)") },
                     placeholder = { Text("Users, Public, Media") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -871,7 +869,7 @@ private fun SmbProfileDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Guest Login", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text("Logowanie gościa", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Switch(checked = guest, onCheckedChange = { guest = it })
                 }
 
@@ -879,37 +877,37 @@ private fun SmbProfileDialog(
                     OutlinedTextField(
                         value = domain,
                         onValueChange = { domain = it },
-                        label = { Text("Domain (Optional)") },
-                        placeholder = { Text("Leave blank for Windows / Microsoft Account") },
+                        label = { Text("Domena (opcjonalna)") },
+                        placeholder = { Text("Zostaw puste dla Windows / konta Microsoft") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = username,
                         onValueChange = { username = it },
-                        label = { Text("Windows Username or Microsoft Email") },
-                        placeholder = { Text("name@outlook.com or local user") },
+                        label = { Text("Nazwa użytkownika Windows lub e-mail Microsoft") },
+                        placeholder = { Text("imie@outlook.com lub użytkownik lokalny") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Account Password (Not PIN)") },
+                        label = { Text("Hasło do konta (nie PIN)") },
                         singleLine = true,
                         visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
                             IconButton(onClick = { showPassword = !showPassword }) {
                                 Icon(
                                     if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = "Toggle password visibility",
+                                    contentDescription = "Pokaż lub ukryj hasło",
                                 )
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
-                        text = "Tip: For a Windows PC signed into a Microsoft Account, use your full email and Microsoft account password (not your Windows Hello PIN or 5-letter user folder name).",
+                        text = "Wskazówka: dla komputera Windows zalogowanego na konto Microsoft wpisz pełny adres e-mail i hasło do konta Microsoft (nie PIN Windows Hello ani 5-literową nazwę folderu użytkownika).",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -918,7 +916,7 @@ private fun SmbProfileDialog(
                 OutlinedTextField(
                     value = initialPath,
                     onValueChange = { initialPath = it },
-                    label = { Text("Subfolder (Optional)") },
+                    label = { Text("Podfolder (opcjonalny)") },
                     placeholder = { Text("Documents\\Shared") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -932,20 +930,20 @@ private fun SmbProfileDialog(
                     enabled = canSubmit,
                     modifier = Modifier.testTag("smb_dialog_save_button"),
                 ) {
-                    Text("Save")
+                    Text("Zapisz")
                 }
                 Button(
                     onClick = { onSave(buildProfile(), true) },
                     enabled = canSubmit,
                     modifier = Modifier.testTag("smb_dialog_connect_button"),
                 ) {
-                    Text("Connect")
+                    Text("Połącz")
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Anuluj")
             }
         },
     )
