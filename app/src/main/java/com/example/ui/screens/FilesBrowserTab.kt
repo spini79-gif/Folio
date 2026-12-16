@@ -92,7 +92,7 @@ fun FilesBrowserTab(
     isViewingGoogleDrive: Boolean = false,
     isGoogleDriveMounted: Boolean = false,
     googleDriveFreeBytes: Long = 0L,
-    googleDriveFolderName: String = "My Drive",
+    googleDriveFolderName: String = "Mój dysk",
     onOpenGoogleDriveDisk: (() -> Unit)? = null,
     googleDriveContent: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -227,13 +227,13 @@ fun FilesBrowserTab(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.AdminPanelSettings,
-                                    contentDescription = "Superuser Root Mode",
+                                    contentDescription = "Tryb superużytkownika Root",
                                     tint = MaterialTheme.colorScheme.error,
                                     modifier = Modifier.size(18.dp),
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "ROOT · ${rootMount.mountPoint} (${rootMount.fsType})",
+                                        text = "ROOT · \${rootMount.mountPoint} (\${rootMount.fsType})",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onErrorContainer,
@@ -241,7 +241,7 @@ fun FilesBrowserTab(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        text = if (rootMount.isReadWrite) "Mounted Read-Write (R/W)" else "Mounted Read-Only (R/O)",
+                                        text = if (rootMount.isReadWrite) "Zamontowano Odczyt-Zapis (R/W)" else "Zamontowano Tylko do odczytu (R/O)",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
                                         maxLines = 1,
@@ -261,7 +261,7 @@ fun FilesBrowserTab(
                                         )
                                     } else {
                                         Text(
-                                            text = if (rootMount.isReadWrite) "Mount R/O" else "Mount R/W",
+                                            text = if (rootMount.isReadWrite) "Montuj R/O" else "Montuj R/W",
                                             style = MaterialTheme.typography.labelMedium,
                                         )
                                     }
@@ -283,7 +283,7 @@ fun FilesBrowserTab(
                                     selected = state.filesQuickFilter == filter,
                                     onClick = { onSelectQuickFilter(filter) },
                                     label = { Text(filter.label) },
-                                    modifier = Modifier.testTag("files_filter_${filter.name.lowercase()}"),
+                                    modifier = Modifier.testTag("files_filter_\${filter.name.lowercase()}"),
                                 )
                             }
                         }
@@ -293,10 +293,20 @@ fun FilesBrowserTab(
                         val folderCount = state.items.count { it.isDirectory }
                         val fileCount = state.items.count { !it.isDirectory }
                         val totalSize = state.items.sumOf { if (it.isDirectory) 0L else it.sizeBytes }
+                        val foldersLabel = when {
+                            folderCount == 1 -> "1 folder"
+                            folderCount % 10 in 2..4 && folderCount % 100 !in 12..14 -> "$folderCount foldery"
+                            else -> "$folderCount folderów"
+                        }
+                        val filesLabel = when {
+                            fileCount == 1 -> "1 plik"
+                            fileCount % 10 in 2..4 && fileCount % 100 !in 12..14 -> "$fileCount pliki"
+                            else -> "$fileCount plików"
+                        }
                         val summaryLabel = buildString {
-                            append("$folderCount folder${if (folderCount == 1) "" else "s"}")
+                            append(foldersLabel)
                             append(" · ")
-                            append("$fileCount file${if (fileCount == 1) "" else "s"}")
+                            append(filesLabel)
                             if (totalSize > 0L) {
                                 append(" · ")
                                 append(formatFileSize(totalSize))
@@ -327,7 +337,7 @@ fun FilesBrowserTab(
                                         onClick = { onSelectQuickFilter(FilesQuickFilter.ALL) },
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                                     ) {
-                                        Text("Show all", style = MaterialTheme.typography.labelMedium)
+                                        Text("Pokaż wszystko", style = MaterialTheme.typography.labelMedium)
                                     }
                                 }
                             }
@@ -370,7 +380,7 @@ fun FilesBrowserTab(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
-                                    contentDescription = "Dismiss tip",
+                                    contentDescription = "Ukryj podpowiedź",
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(16.dp),
                                 )
@@ -390,15 +400,15 @@ fun FilesBrowserTab(
                 if (visibleItems.isEmpty() && !state.isLoading) {
                     EmptyFolderState(
                         title = when {
-                            state.isSearchActive -> "No results for \"${state.searchQuery}\""
+                            state.isSearchActive -> "Brak wyników dla „\${state.searchQuery}”"
                             cfg.showCategoryFilterBar && state.filesQuickFilter != FilesQuickFilter.ALL ->
-                                "No ${state.filesQuickFilter.label.lowercase()} here"
+                                "Brak elementów w kategorii \${state.filesQuickFilter.label.lowercase()}"
                             else -> stringResource(R.string.empty_folder_title)
                         },
                         subtitle = when {
-                            state.isSearchActive -> "Try searching by file extension like .pdf, .docx, .xlsx, or .jpg."
+                            state.isSearchActive -> "Spróbuj wyszukać po rozszerzeniu pliku, np. .pdf, .docx, .xlsx lub .jpg."
                             cfg.showCategoryFilterBar && state.filesQuickFilter != FilesQuickFilter.ALL ->
-                                "Switch back to All to see other items in this folder."
+                                "Przełącz z powrotem na Wszystkie, aby zobaczyć pozostałe elementy w tym folderze."
                             else -> stringResource(R.string.empty_folder_subtitle)
                         },
                         showCreateButton = !state.isSearchActive && state.filesQuickFilter == FilesQuickFilter.ALL,
