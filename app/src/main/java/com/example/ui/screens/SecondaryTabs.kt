@@ -543,7 +543,6 @@ private fun RecentFilterTabTile(
         }
     }
 }
-
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun RecycleBinTab(
