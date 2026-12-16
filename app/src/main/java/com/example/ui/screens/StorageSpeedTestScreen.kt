@@ -161,14 +161,14 @@ fun StorageSpeedTestScreen(
     }
     val gaugePhaseLabel = when {
         progress != null -> progress.phase.shortLabel
-        activeResult != null -> if (activeResult.readCacheAffected) "SEQ WRITE" else "SEQ READ"
-        else -> "READY"
+        activeResult != null -> if (activeResult.readCacheAffected) "ZAPIS SEKW." else "ODCZYT SEKW."
+        else -> "GOTOWY"
     }
     val gaugeSubtitle = when {
         progress != null -> progress.driveLabel
         activeResult != null -> activeResult.driveLabel
         selectedDrive != null -> selectedDrive.label
-        else -> "Select a drive"
+        else -> "Wybierz dysk"
     }
     val gaugeAccent = when (progress?.phase) {
         SpeedTestPhase.SEQ_WRITE, SpeedTestPhase.RANDOM_WRITE -> MaterialTheme.colorScheme.primary
@@ -193,21 +193,21 @@ fun StorageSpeedTestScreen(
                         },
                         modifier = Modifier.testTag("speed_test_back_button"),
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Close Storage Speed Test")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Zamknij test prędkości pamięci")
                     }
                 },
                 title = {
                     Column {
-                        Text("Storage Speed Test", style = MaterialTheme.typography.titleMedium)
+                        Text("Test prędkości pamięci", style = MaterialTheme.typography.titleMedium)
                         Text(
                             text = if (state.isRunning && progress != null) {
                                 if (progress.batchTotal > 1) {
-                                    "Drive ${progress.batchIndex + 1} of ${progress.batchTotal} · ${progress.phase.label}"
+                                    "Dysk ${progress.batchIndex + 1} z ${progress.batchTotal} · ${progress.phase.label}"
                                 } else {
                                     progress.phase.label
                                 }
                             } else {
-                                "${drives.size} storage drive${if (drives.size == 1) "" else "s"} detected"
+                                "Wykryte nośniki pamięci: ${drives.size}"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -222,7 +222,7 @@ fun StorageSpeedTestScreen(
                         enabled = !state.isRunning,
                         modifier = Modifier.testTag("speed_test_refresh_drives"),
                     ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Refresh connected drives")
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Odśwież podłączone dyski")
                     }
                 },
             )
@@ -236,7 +236,6 @@ fun StorageSpeedTestScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // 1. Hero Speedometer + Start / Test All Controls
             item(key = "hero_gauge_card") {
                 Surface(
                     shape = RoundedCornerShape(22.dp),
@@ -280,7 +279,7 @@ fun StorageSpeedTestScreen(
                                         fontWeight = FontWeight.SemiBold,
                                     )
                                     Text(
-                                        text = "${(progress.overallProgress * 100).toInt()}% · Peak ${formatSpeedMBps(progress.peakSpeedMBps)}",
+                                        text = "${(progress.overallProgress * 100).toInt()}% · Maks. ${formatSpeedMBps(progress.peakSpeedMBps)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -301,13 +300,13 @@ fun StorageSpeedTestScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 CompactSummaryPill(
-                                    label = "Seq Write",
+                                    label = "Zapis sekw.",
                                     value = formatSpeedMBps(activeResult.seqWriteMBps),
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.weight(1f),
                                 )
                                 CompactSummaryPill(
-                                    label = "Seq Read",
+                                    label = "Odczyt sekw.",
                                     value = formatSpeedMBps(activeResult.seqReadMBps),
                                     color = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier.weight(1f),
@@ -315,7 +314,6 @@ fun StorageSpeedTestScreen(
                             }
                         }
 
-                        // Action Buttons
                         if (state.isRunning) {
                             OutlinedButton(
                                 onClick = onCancelTest,
@@ -327,7 +325,7 @@ fun StorageSpeedTestScreen(
                             ) {
                                 Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Stop Benchmark")
+                                Text("Zatrzymaj test")
                             }
                         } else {
                             val hasValidSize = state.resolvedTestSizeBytes != null
@@ -350,7 +348,7 @@ fun StorageSpeedTestScreen(
                                     ) {
                                         Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Unlock \"${selectedDrive.label}\" to Test")
+                                        Text("Odblokuj „${selectedDrive.label}”, aby przetestować")
                                     }
                                 } else {
                                     Button(
@@ -364,9 +362,9 @@ fun StorageSpeedTestScreen(
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = if (selectedDrive != null) {
-                                                "Test ${selectedDrive.label}"
+                                                "Testuj ${selectedDrive.label}"
                                             } else {
-                                                "Start Speed Test"
+                                                "Rozpocznij test prędkości"
                                             },
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -384,7 +382,7 @@ fun StorageSpeedTestScreen(
                                     ) {
                                         Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Test All ${testableDrives.size} Connected Drives")
+                                        Text("Testuj wszystkie podłączone dyski (${testableDrives.size})")
                                     }
                                 }
                             }
@@ -393,7 +391,6 @@ fun StorageSpeedTestScreen(
                 }
             }
 
-            // Error Banner (if any)
             state.lastError?.let { errorMsg ->
                 item(key = "speed_test_error_banner") {
                     Surface(
@@ -425,7 +422,7 @@ fun StorageSpeedTestScreen(
                             IconButton(onClick = onDismissError) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
-                                    contentDescription = "Dismiss error",
+                                    contentDescription = "Ukryj błąd",
                                     tint = MaterialTheme.colorScheme.onErrorContainer,
                                 )
                             }
@@ -434,7 +431,6 @@ fun StorageSpeedTestScreen(
                 }
             }
 
-            // 2. Drive Selector Card (Internal + All Connected External Drives)
             item(key = "drives_selector_card") {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
@@ -455,12 +451,12 @@ fun StorageSpeedTestScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(
-                                text = "Storage Drives",
+                                text = "Nośniki pamięci",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
                             Text(
-                                text = "${testableDrives.size}/${drives.size} ready",
+                                text = "Gotowe: ${testableDrives.size}/${drives.size}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -483,8 +479,11 @@ fun StorageSpeedTestScreen(
                     }
                 }
             }
+``` [0.1.10]
 
-            // 3. Test Configuration Card
+<FollowUp>
+Wklej **Część 1 z 2** do **`StorageSpeedTestScreen.kt`** i odpisz **„2”**, a wyślę drugą połowę pliku.
+</FollowUp>
             item(key = "benchmark_settings_card") {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
@@ -500,7 +499,7 @@ fun StorageSpeedTestScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            text = "Benchmark Settings",
+                            text = "Ustawienia testu",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -512,12 +511,12 @@ fun StorageSpeedTestScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "Test File Size",
+                                    text = "Rozmiar pliku testowego",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Text(
-                                    text = state.resolvedTestSizeBytes?.let { formatFileSize(it) } ?: "Invalid size",
+                                    text = state.resolvedTestSizeBytes?.let { formatFileSize(it) } ?: "Nieprawidłowy rozmiar",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (state.sizeValidationError == null) {
@@ -528,7 +527,6 @@ fun StorageSpeedTestScreen(
                                 )
                             }
 
-                            // User-enterable custom test file size + MB / GB unit switcher
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -546,16 +544,16 @@ fun StorageSpeedTestScreen(
                                     enabled = !state.isRunning,
                                     singleLine = true,
                                     isError = state.sizeValidationError != null,
-                                    label = { Text("Custom size (${state.sizeUnit.label})") },
+                                    label = { Text("Własny rozmiar (${state.sizeUnit.label})") },
                                     placeholder = {
-                                        Text(if (state.sizeUnit == SpeedTestSizeUnit.GB) "e.g. 1.5" else "e.g. 256")
+                                        Text(if (state.sizeUnit == SpeedTestSizeUnit.GB) "np. 1.5" else "np. 256")
                                     },
                                     supportingText = {
                                         val sizeError = state.sizeValidationError
                                         val msg = when {
                                             sizeError != null -> sizeError
-                                            exceedsDriveSpace -> "Exceeds free space — will auto-scale to preserve 64 MB free"
-                                            else -> "Range: 16 MB – 16 GB (temp file is auto-deleted after test)"
+                                            exceedsDriveSpace -> "Przekracza wolne miejsce — zostanie dopasowany, aby zachować 64 MB wolnego"
+                                            else -> "Zakres: 16 MB – 16 GB (plik tymczasowy jest usuwany po teście)"
                                         }
                                         Text(msg)
                                     },
@@ -587,7 +585,6 @@ fun StorageSpeedTestScreen(
                                 }
                             }
 
-                            // Quick size presets
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -622,12 +619,12 @@ fun StorageSpeedTestScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Random 4K I/O Test",
+                                    text = "Test losowego I/O 4K",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
                                 )
                                 Text(
-                                    text = "Measures small-file IOPS & average latency",
+                                    text = "Mierzy IOPS dla małych plików i średnie opóźnienie",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -647,12 +644,12 @@ fun StorageSpeedTestScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Flush Write Cache (fsync)",
+                                    text = "Opróżnij bufor zapisu (fsync)",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
                                 )
                                 Text(
-                                    text = "Forces real flash writes instead of RAM buffering",
+                                    text = "Wymusza rzeczywisty zapis na pamięci flash zamiast bufora RAM",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -668,7 +665,6 @@ fun StorageSpeedTestScreen(
                 }
             }
 
-            // 4. Detailed Result Breakdown Card
             if (activeResult != null) {
                 item(key = "detailed_result_card") {
                     DetailedResultCard(
@@ -676,14 +672,13 @@ fun StorageSpeedTestScreen(
                         onCopy = {
                             val summary = onCopySummary(activeResult)
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            cm?.setPrimaryClip(ClipData.newPlainText("Storage Speed Test", summary))
-                            onNotify("Copied speed test results")
+                            cm?.setPrimaryClip(ClipData.newPlainText("Test prędkości pamięci", summary))
+                            onNotify("Skopiowano wyniki testu prędkości")
                         },
                     )
                 }
             }
 
-            // 5. Multi-Drive Side-by-Side Comparison Card (when 2+ drives tested)
             if (state.latestByDriveId.size >= 2) {
                 item(key = "drive_comparison_card") {
                     DriveComparisonCard(
@@ -692,7 +687,6 @@ fun StorageSpeedTestScreen(
                 }
             }
 
-            // 6. Recent Test Runs History
             if (state.history.isNotEmpty()) {
                 item(key = "speed_test_history_card") {
                     SpeedTestHistoryCard(
@@ -750,12 +744,12 @@ private fun DriveBenchmarkItemCard(
     onUnlock: () -> Unit,
 ) {
     val accessLabel = when {
-        drive.isInternal -> "Internal"
-        drive.stateLabel.equals("Read-only", ignoreCase = true) -> "Read-only"
+        drive.isInternal -> "Wewnętrzna"
+        drive.stateLabel.equals("Read-only", ignoreCase = true) -> "Tylko odczyt"
         !drive.isMounted -> drive.stateLabel
         !drive.rootPath.isNullOrBlank() -> "USB POSIX"
         drive.isSafDrive -> "USB SAF"
-        drive.needsSafGrant -> "Unlock Required"
+        drive.needsSafGrant -> "Wymaga odblokowania"
         else -> drive.stateLabel
     }
 
@@ -839,7 +833,7 @@ private fun DriveBenchmarkItemCard(
                         }
                     }
                     val spaceText = if (drive.totalBytes > 0L) {
-                        "${formatFileSize(drive.freeBytes)} free of ${formatFileSize(drive.totalBytes)}"
+                        "Wolne ${formatFileSize(drive.freeBytes)} z ${formatFileSize(drive.totalBytes)}"
                     } else {
                         drive.stateLabel
                     }
@@ -855,12 +849,12 @@ private fun DriveBenchmarkItemCard(
                         onClick = onUnlock,
                         modifier = Modifier.testTag("speed_unlock_drive_${drive.id}"),
                     ) {
-                        Text("Unlock")
+                        Text("Odblokuj")
                     }
                 } else if (isSelected) {
                     Icon(
                         imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = "Selected drive",
+                        contentDescription = "Wybrany dysk",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),
                     )
@@ -887,15 +881,15 @@ private fun DriveBenchmarkItemCard(
                 ) {
                     MiniSpeedBadge(
                         icon = Icons.Rounded.Upload,
-                        label = "W ${formatSpeedMBps(latestResult.seqWriteMBps)}",
+                        label = "Z ${formatSpeedMBps(latestResult.seqWriteMBps)}",
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     MiniSpeedBadge(
                         icon = Icons.Rounded.Download,
                         label = if (latestResult.readCacheAffected) {
-                            "R Cached (RAM)"
+                            "O bufor (RAM)"
                         } else {
-                            "R ${formatSpeedMBps(latestResult.seqReadMBps)}"
+                            "O ${formatSpeedMBps(latestResult.seqReadMBps)}"
                         },
                         tint = if (latestResult.readCacheAffected) {
                             MaterialTheme.colorScheme.error
@@ -966,7 +960,7 @@ private fun DetailedResultCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${result.driveLabel} Results",
+                        text = "Wyniki: ${result.driveLabel}",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -984,12 +978,11 @@ private fun DetailedResultCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ContentCopy,
-                        contentDescription = "Copy benchmark summary",
+                        contentDescription = "Kopiuj podsumowanie testu",
                     )
                 }
             }
 
-            // Tier Rating Banner
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
@@ -1030,26 +1023,25 @@ private fun DetailedResultCard(
                 }
             }
 
-            // 2x2 Metrics Grid
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 MetricTile(
-                    title = "Sequential Write",
+                    title = "Zapis sekwencyjny",
                     primaryValue = formatSpeedMBps(result.seqWriteMBps),
-                    secondaryValue = if (result.flushWriteCache) "Direct / fsync verified" else "OS buffered",
+                    secondaryValue = if (result.flushWriteCache) "Bezpośredni / fsync" else "Bufor systemu",
                     accent = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                 )
                 MetricTile(
-                    title = "Sequential Read",
+                    title = "Odczyt sekwencyjny",
                     primaryValue = formatSpeedMBps(result.seqReadMBps),
                     secondaryValue = when {
-                        result.usedDirectIoRead -> "Direct I/O (uncached)"
-                        result.accessModeLabel.contains("Cold Read") -> "Cold USB file (uncached)"
-                        result.readCacheAffected -> "OS RAM cache (not raw USB)"
-                        else -> "Cache evicted"
+                        result.usedDirectIoRead -> "Direct I/O (bez bufora)"
+                        result.accessModeLabel.contains("Cold Read") -> "Zimny plik USB"
+                        result.readCacheAffected -> "Bufor RAM (nie surowe USB)"
+                        else -> "Bufor opróżniony"
                     },
                     accent = if (result.readCacheAffected) {
                         MaterialTheme.colorScheme.error
@@ -1066,14 +1058,14 @@ private fun DetailedResultCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     MetricTile(
-                        title = "Random 4K Write",
+                        title = "Losowy zapis 4K",
                         primaryValue = formatSpeedMBps(result.random4kWriteMBps),
                         secondaryValue = formatIops(result.random4kWriteIops),
                         accent = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.weight(1f),
                     )
                     MetricTile(
-                        title = "Random 4K Read",
+                        title = "Losowy odczyt 4K",
                         primaryValue = formatSpeedMBps(result.random4kReadMBps),
                         secondaryValue = "${formatIops(result.random4kReadIops)} · ${formatLatencyMs(result.avgRandomLatencyMs)}",
                         accent = MaterialTheme.colorScheme.tertiary,
@@ -1082,7 +1074,6 @@ private fun DetailedResultCard(
                 }
             }
 
-            // Stability Chart
             ThroughputSparklineChart(
                 writeSamples = result.writeSamples,
                 readSamples = result.readSamples,
@@ -1161,7 +1152,7 @@ private fun DriveComparisonCard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "Drive Comparison",
+                text = "Porównanie nośników",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -1181,7 +1172,7 @@ private fun DriveComparisonCard(
                             modifier = Modifier.weight(1f),
                         )
                         Text(
-                            text = "W ${formatSpeedMBps(res.seqWriteMBps)} · R ${formatSpeedMBps(res.seqReadMBps)}",
+                            text = "Z ${formatSpeedMBps(res.seqWriteMBps)} · O ${formatSpeedMBps(res.seqReadMBps)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1235,7 +1226,7 @@ private fun SpeedTestHistoryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "Recent Runs (${history.size})",
+                    text = "Ostatnie testy (${history.size})",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -1246,7 +1237,7 @@ private fun SpeedTestHistoryCard(
                 ) {
                     Icon(Icons.Rounded.DeleteSweep, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Clear")
+                    Text("Wyczyść")
                 }
             }
 
@@ -1283,13 +1274,13 @@ private fun SpeedTestHistoryCard(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = "W ${formatSpeedMBps(run.seqWriteMBps)}",
+                            text = "Z ${formatSpeedMBps(run.seqWriteMBps)}",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            text = "R ${formatSpeedMBps(run.seqReadMBps)}",
+                            text = "O ${formatSpeedMBps(run.seqReadMBps)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.tertiary,
                         )
