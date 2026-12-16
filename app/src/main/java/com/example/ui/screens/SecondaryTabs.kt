@@ -143,19 +143,19 @@ fun RecentFilesTab(
 ) {
     val filters = remember {
         listOf(
-            RecentFilterOption(null, "All"),
-            RecentFilterOption(FileType.IMAGE, "Images"),
-            RecentFilterOption(FileType.VIDEO, "Videos"),
+            RecentFilterOption(null, "Wszystkie"),
+            RecentFilterOption(FileType.IMAGE, "Obrazy"),
+            RecentFilterOption(FileType.VIDEO, "Wideo"),
             RecentFilterOption(FileType.AUDIO, "Audio"),
             RecentFilterOption(FileType.PDF, "PDF"),
             RecentFilterOption(FileType.WORD, "Word"),
             RecentFilterOption(FileType.EXCEL, "Excel"),
-            RecentFilterOption(FileType.POWERPOINT, "Slides"),
+            RecentFilterOption(FileType.POWERPOINT, "Prezentacje"),
             RecentFilterOption(FileType.MARKDOWN, "Markdown"),
-            RecentFilterOption(FileType.CODE, "Code"),
-            RecentFilterOption(FileType.CSV, "Tables"),
-            RecentFilterOption(FileType.ARCHIVE, "Archives"),
-            RecentFilterOption(FileType.APK, "APKs"),
+            RecentFilterOption(FileType.CODE, "Kod"),
+            RecentFilterOption(FileType.CSV, "Tabele"),
+            RecentFilterOption(FileType.ARCHIVE, "Archiwa"),
+            RecentFilterOption(FileType.APK, "Pakiety APK"),
         )
     }
 
@@ -259,7 +259,7 @@ private fun RecentFilterTabsTray(
     }
 
     val activeFilterLabel = remember(filters, selectedFilter) {
-        filters.firstOrNull { it.type == selectedFilter }?.label ?: "All"
+        filters.firstOrNull { it.type == selectedFilter }?.label ?: "Wszystkie"
     }
 
     Surface(
@@ -278,7 +278,6 @@ private fun RecentFilterTabsTray(
             .testTag("recent_tabs_tray"),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Compact Header Row
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -288,9 +287,9 @@ private fun RecentFilterTabsTray(
             ) {
                 Text(
                     text = if (isResizing) {
-                        "RECENT TABS · ${liveHeightDp.toInt()}dp"
+                        "OSTATNIE KARTY · ${liveHeightDp.toInt()}dp"
                     } else {
-                        "RECENT TABS · ${activeFilterLabel.uppercase()}"
+                        "OSTATNIE KARTY · ${activeFilterLabel.uppercase()}"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (isResizing) {
@@ -332,7 +331,7 @@ private fun RecentFilterTabsTray(
                         ) {
                             Icon(
                                 imageVector = if (isSizeLocked) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
-                                contentDescription = if (isSizeLocked) "Unlock Recent Tabs size" else "Lock Recent Tabs size",
+                                contentDescription = if (isSizeLocked) "Odblokuj rozmiar kart" else "Zablokuj rozmiar kart",
                                 tint = if (isSizeLocked) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
@@ -341,7 +340,7 @@ private fun RecentFilterTabsTray(
                                 modifier = Modifier.size(13.dp),
                             )
                             Text(
-                                text = if (isSizeLocked) "Locked" else "Lock Size",
+                                text = if (isSizeLocked) "Zablokowano" else "Zablokuj rozmiar",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (isSizeLocked) FontWeight.SemiBold else FontWeight.Normal,
                                 color = if (isSizeLocked) {
@@ -370,15 +369,15 @@ private fun RecentFilterTabsTray(
                             ) {
                                 Icon(
                                     imageVector = if (liveHeightDp >= 176f) Icons.Rounded.UnfoldLess else Icons.Rounded.UnfoldMore,
-                                    contentDescription = "Resize Recent Tabs",
+                                    contentDescription = "Zmień rozmiar kart",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(14.dp),
                                 )
                                 Text(
                                     text = when {
-                                        liveHeightDp < 88f -> "Expand"
-                                        liveHeightDp < 176f -> "All"
-                                        else -> "Compact"
+                                        liveHeightDp < 88f -> "Rozwiń"
+                                        liveHeightDp < 176f -> "Wszystkie"
+                                        else -> "Kompaktowy"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -389,7 +388,6 @@ private fun RecentFilterTabsTray(
                 }
             }
 
-            // Full-Width Adaptive Multi-Column Tabs Grid
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -420,7 +418,6 @@ private fun RecentFilterTabsTray(
                 }
             }
 
-            // Full-Width Draggable Resize Handle Bar (hidden while size is locked)
             if (!isSizeLocked) {
                 Box(
                     modifier = Modifier
@@ -585,8 +582,8 @@ fun RecycleBinTab(
         FolioOperationDialog(
             onDismissRequest = { pendingBatchPurge = null },
             title = stringResource(R.string.action_delete_permanently),
-            categoryLabel = "Recycle Bin",
-            subtitle = "${batch.size} item(s) cannot be recovered after deletion",
+            categoryLabel = "Kosz",
+            subtitle = "Liczba elementów do nieodwracalnego usunięcia: ${batch.size}",
             icon = Icons.Rounded.DeleteForever,
             accent = MaterialTheme.colorScheme.error,
             footer = {
@@ -603,7 +600,7 @@ fun RecycleBinTab(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.testTag("confirm_purge_trash_batch"),
                 ) {
-                    Text("Delete ${batch.size}")
+                    Text("Usuń (${batch.size})")
                 }
             },
         ) {
@@ -612,7 +609,7 @@ fun RecycleBinTab(
                 borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.3f),
             ) {
                 Text(
-                    text = "Permanently remove ${batch.size} selected item(s) from your Recycle Bin? This action cannot be undone.",
+                    text = "Czy na pewno trwale usunąć zaznaczone elementy (${batch.size}) z Kosza? Tej operacji nie można cofnąć.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -624,8 +621,8 @@ fun RecycleBinTab(
         FolioOperationDialog(
             onDismissRequest = { pendingPurgeEntry = null },
             title = stringResource(R.string.action_delete_permanently),
-            categoryLabel = "Recycle Bin",
-            subtitle = "This item cannot be recovered after deletion",
+            categoryLabel = "Kosz",
+            subtitle = "Tego elementu nie będzie można odzyskać po usunięciu",
             icon = Icons.Rounded.DeleteForever,
             accent = MaterialTheme.colorScheme.error,
             footer = {
@@ -656,7 +653,7 @@ fun RecycleBinTab(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Permanently remove this item from your Recycle Bin? This action cannot be undone.",
+                    text = "Czy na pewno trwale usunąć ten element z Kosza? Tej operacji nie można cofnąć.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -668,8 +665,8 @@ fun RecycleBinTab(
         FolioOperationDialog(
             onDismissRequest = { confirmEmptyTrash = false },
             title = stringResource(R.string.action_empty_trash),
-            categoryLabel = "Recycle Bin",
-            subtitle = "${trashEntries.size} item(s) will be erased forever",
+            categoryLabel = "Kosz",
+            subtitle = "Elementy do trwałego wymazania: ${trashEntries.size}",
             icon = Icons.Rounded.DeleteSweep,
             accent = MaterialTheme.colorScheme.error,
             footer = {
@@ -693,7 +690,7 @@ fun RecycleBinTab(
                 borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.3f),
             ) {
                 Text(
-                    text = "Permanently remove all ${trashEntries.size} item(s) in the Recycle Bin? Freed storage is reclaimed immediately and items cannot be restored.",
+                    text = "Czy na pewno trwale usunąć wszystkie elementy (${trashEntries.size}) z Kosza? Miejsce w pamięci zostanie odzyskane natychmiast, bez możliwości przywrócenia plików.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -709,7 +706,6 @@ fun RecycleBinTab(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Recycle Bin On/Off Toggle & 30-Day Retention Card
         item(key = "recycle_bin_toggle_card") {
             Surface(
                 shape = MaterialTheme.shapes.large,
@@ -761,7 +757,6 @@ fun RecycleBinTab(
             }
         }
 
-        // Section Header + Empty Bin button (weighted text column prevents button squishing/wrapping)
         item(key = "trash_header") {
             val totalTrashBytes = remember(trashEntries) { trashEntries.sumOf { it.sizeBytes } }
             Row(
@@ -778,9 +773,9 @@ fun RecycleBinTab(
                 ) {
                     Text(
                         text = if (trashEntries.isEmpty()) {
-                            "Deleted Items"
+                            "Usunięte elementy"
                         } else {
-                            "${trashEntries.size} item(s) · ${formatFileSize(totalTrashBytes)}"
+                            "Elementy: ${trashEntries.size} · ${formatFileSize(totalTrashBytes)}"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
@@ -788,7 +783,7 @@ fun RecycleBinTab(
                     )
                     if (trashEntries.isNotEmpty()) {
                         Text(
-                            text = "Auto-deletes after ${FileRepository.TRASH_RETENTION_DAYS} days",
+                            text = "Automatyczne usuwanie po ${FileRepository.TRASH_RETENTION_DAYS} dniach",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
@@ -815,7 +810,7 @@ fun RecycleBinTab(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Empty Bin",
+                            text = "Opróżnij Kosz",
                             color = MaterialTheme.colorScheme.error,
                             maxLines = 1,
                             softWrap = false,
@@ -825,7 +820,6 @@ fun RecycleBinTab(
             }
         }
 
-        // Multi-select action bar when user taps any Recycle Bin item icon
         if (isMultiSelectMode) {
             item(key = "trash_multiselect_bar") {
                 Surface(
@@ -849,11 +843,11 @@ fun RecycleBinTab(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "Clear selection",
+                                contentDescription = "Wyczyść zaznaczenie",
                             )
                         }
                         Text(
-                            text = "${selectedEntries.size} selected",
+                            text = "Zaznaczono: ${selectedEntries.size}",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
@@ -872,7 +866,7 @@ fun RecycleBinTab(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.SelectAll,
-                                contentDescription = "Select all Recycle Bin items",
+                                contentDescription = "Zaznacz wszystkie elementy w Koszu",
                             )
                         }
                         IconButton(
@@ -885,7 +879,7 @@ fun RecycleBinTab(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.RestoreFromTrash,
-                                contentDescription = "Restore selected items",
+                                contentDescription = "Przywróć zaznaczone elementy",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
@@ -895,7 +889,7 @@ fun RecycleBinTab(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.DeleteForever,
-                                contentDescription = "Delete selected permanently",
+                                contentDescription = "Usuń trwale zaznaczone",
                                 tint = MaterialTheme.colorScheme.error,
                             )
                         }
@@ -940,7 +934,7 @@ fun RecycleBinTab(
                             text = if (recycleBinEnabled) {
                                 stringResource(R.string.empty_trash_title)
                             } else {
-                                "Recycle Bin is turned off"
+                                "Kosz jest wyłączony"
                             },
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center,
@@ -949,7 +943,7 @@ fun RecycleBinTab(
                             text = if (recycleBinEnabled) {
                                 stringResource(R.string.empty_trash_subtitle)
                             } else {
-                                "Turn on the switch above to keep deleted files for 30 days before automatic removal."
+                                "Włącz powyższy przełącznik, aby przechowywać usunięte pliki przez 30 dni przed ich automatycznym skasowaniem."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -969,9 +963,9 @@ fun RecycleBinTab(
                     FileRepository.MILLIS_PER_DAY).toInt()
                 val daysLeft = (FileRepository.TRASH_RETENTION_DAYS - elapsedDays).coerceAtLeast(0)
                 val retentionLabel = when {
-                    daysLeft <= 0 -> "Deletes today"
-                    daysLeft == 1 -> "1 day left"
-                    else -> "$daysLeft days left"
+                    daysLeft <= 0 -> "Usunięcie dzisiaj"
+                    daysLeft == 1 -> "Został 1 dzień"
+                    else -> "Zostało $daysLeft dni"
                 }
                 val cardBg by animateColorAsState(
                     targetValue = if (isSelected) {
@@ -1028,7 +1022,7 @@ fun RecycleBinTab(
                                 .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable(
-                                    onClickLabel = if (isSelected) "Deselect ${entry.displayName}" else "Select ${entry.displayName}",
+                                    onClickLabel = if (isSelected) "Odznacz ${entry.displayName}" else "Zaznacz ${entry.displayName}",
                                 ) {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     toggleSelection()
@@ -1046,7 +1040,7 @@ fun RecycleBinTab(
                             ) {
                                 Icon(
                                     imageVector = if (isSelected) Icons.Rounded.CheckCircle else fileTypeIcon(entry.type),
-                                    contentDescription = if (isSelected) "Selected" else entry.displayName,
+                                    contentDescription = if (isSelected) "Zaznaczono" else entry.displayName,
                                     tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else fileTypeAccent(entry.type),
                                     modifier = Modifier.size(22.dp),
                                 )
@@ -1061,7 +1055,7 @@ fun RecycleBinTab(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "${formatFileSize(entry.sizeBytes)} · Deleted ${formatTimestamp(entry.deletedAt)} · $retentionLabel",
+                                text = "${formatFileSize(entry.sizeBytes)} · Usunięto ${formatTimestamp(entry.deletedAt)} · $retentionLabel",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1072,7 +1066,7 @@ fun RecycleBinTab(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.RestoreFromTrash,
-                                contentDescription = "Restore ${entry.displayName}",
+                                contentDescription = "Przywróć ${entry.displayName}",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
@@ -1082,809 +1076,13 @@ fun RecycleBinTab(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.DeleteForever,
-                                contentDescription = "Delete ${entry.displayName} permanently",
+                                contentDescription = "Usuń trwale ${entry.displayName}",
                                 tint = MaterialTheme.colorScheme.error,
                             )
                         }
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun StorageAndTrashTab(
-    totalBytes: Long,
-    breakdown: List<StorageCategoryStats>,
-    hasAllFilesAccess: Boolean,
-    drives: List<StorageDrive>,
-    onRequestAllFilesAccess: () -> Unit,
-    onRefreshDrives: () -> Unit,
-    onOpenDrive: (StorageDrive) -> Unit,
-    onFormatDrive: (StorageDrive) -> Unit,
-    onOpenPartitionManager: () -> Unit,
-    storageCleanerEnabled: Boolean = true,
-    onOpenStorageCleaner: () -> Unit = {},
-    latestSpeedTestResults: Map<String, StorageSpeedTestResult> = emptyMap(),
-    onOpenSpeedTest: (StorageDrive?) -> Unit = {},
-    isGoogleDriveMounted: Boolean = false,
-    isGoogleDriveConnecting: Boolean = false,
-    googleDriveEmail: String = "",
-    googleDriveUsedBytes: Long = 0L,
-    googleDriveTotalBytes: Long = 0L,
-    googleDriveFreeBytes: Long = 0L,
-    onOpenGoogleDrive: () -> Unit = {},
-    onMountGoogleDrive: () -> Unit = {},
-    onUnmountGoogleDrive: () -> Unit = {},
-    modifier: Modifier = Modifier,
-) {
-    val usbDrives = remember(drives) { drives.filter { it.isRemovable } }
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .testTag("storage_trash_tab"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 100.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if (!hasAllFilesAccess) {
-            item(key = "storage_access_prompt") {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier
-                        .widthIn(max = 640.dp)
-                        .fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Storage,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                            Text(
-                                text = stringResource(R.string.internal_storage_banner_title),
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.internal_storage_banner_body),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Button(
-                            onClick = onRequestAllFilesAccess,
-                            modifier = Modifier.testTag("storage_allow_access_button"),
-                        ) {
-                            Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.action_allow_access))
-                        }
-                    }
-                }
-            }
-        } else {
-            // Storage Breakdown Visual Card
-            item(key = "storage_card") {
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier
-                        .widthIn(max = 640.dp)
-                        .fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.storage_overview_title),
-                                    style = MaterialTheme.typography.titleLarge,
-                                )
-                                Text(
-                                    text = "${breakdown.sumOf { it.fileCount }} files indexed on device",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                            ) {
-                                Text(
-                                    text = formatFileSize(totalBytes),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                )
-                            }
-                        }
-
-                        // Donut chart + Category breakdown
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(20.dp),
-                        ) {
-                            val trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                            Box(
-                                modifier = Modifier.size(124.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Canvas(modifier = Modifier.fillMaxSize()) {
-                                    val strokeWidth = 18.dp.toPx()
-                                    val inset = strokeWidth / 2f
-                                    val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
-                                    val topLeft = Offset(inset, inset)
-
-                                    drawArc(
-                                        color = trackColor,
-                                        startAngle = 0f,
-                                        sweepAngle = 360f,
-                                        useCenter = false,
-                                        topLeft = topLeft,
-                                        size = arcSize,
-                                        style = Stroke(width = strokeWidth),
-                                    )
-
-                                    if (totalBytes > 0L) {
-                                        var startAngle = -90f
-                                        breakdown.forEach { cat ->
-                                            val sweep = ((cat.bytes.toFloat() / totalBytes.toFloat()) * 360f)
-                                                .coerceAtLeast(4f)
-                                            drawArc(
-                                                color = fileTypeAccent(cat.type),
-                                                startAngle = startAngle,
-                                                sweepAngle = (sweep - 2f).coerceAtLeast(2f),
-                                                useCenter = false,
-                                                topLeft = topLeft,
-                                                size = arcSize,
-                                                style = Stroke(width = strokeWidth, cap = StrokeCap.Butt),
-                                            )
-                                            startAngle += sweep
-                                        }
-                                    }
-                                }
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(
-                                        text = formatFileSize(totalBytes),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    Text(
-                                        text = "Used",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                breakdown.take(6).forEach { cat ->
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(10.dp)
-                                                .clip(CircleShape)
-                                                .background(fileTypeAccent(cat.type)),
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = cat.label,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        Text(
-                                            text = formatFileSize(cat.bytes),
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (storageCleanerEnabled) {
-                item(key = "storage_cleaner_card") {
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier
-                            .widthIn(max = 640.dp)
-                            .fillMaxWidth()
-                            .testTag("storage_cleaner_card"),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(20.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(MaterialTheme.colorScheme.primaryContainer),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.AutoFixHigh,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(22.dp),
-                                    )
-                                }
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "Storage Cleaner",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                    Text(
-                                        text = "Find exact duplicate files, large files & empty folders",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                            FilledTonalButton(
-                                onClick = onOpenStorageCleaner,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("open_storage_cleaner_button"),
-                            ) {
-                                Icon(Icons.Rounded.AutoFixHigh, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Open Storage Cleaner")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Storage Speed Test Card (Internal + All Connected USB / SD Drives)
-        item(key = "storage_speed_test_card") {
-            val latestAny = remember(latestSpeedTestResults) {
-                latestSpeedTestResults.values.maxByOrNull { it.testedAtMillis }
-            }
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier
-                    .widthIn(max = 640.dp)
-                    .fillMaxWidth()
-                    .testTag("storage_speed_test_card"),
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.tertiaryContainer),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Speed,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.storage_speed_test_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            Text(
-                                text = if (latestAny != null) {
-                                    "${latestAny.driveLabel}: W ${formatSpeedMBps(latestAny.seqWriteMBps)} · R ${formatSpeedMBps(latestAny.seqReadMBps)}"
-                                } else {
-                                    "Benchmark sequential & 4K I/O on ${drives.size} drive${if (drives.size == 1) "" else "s"}"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                    Button(
-                        onClick = { onOpenSpeedTest(null) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("open_storage_speed_test_button"),
-                    ) {
-                        Icon(Icons.Rounded.Speed, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.action_open_speed_test))
-                    }
-                }
-            }
-        }
-
-        // Google Drive External Drive Card
-        item(key = "google_drive_external_card") {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = if (isGoogleDriveMounted) {
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant
-                    },
-                ),
-                modifier = Modifier
-                    .widthIn(max = 640.dp)
-                    .fillMaxWidth()
-                    .testTag("google_drive_external_card"),
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Icon(
-                                imageVector = if (isGoogleDriveMounted) Icons.Rounded.CloudDone else Icons.Rounded.AddToDrive,
-                                contentDescription = "Google Drive external drive",
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                            Column {
-                                Text(
-                                    text = "Google Drive",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                Text(
-                                    text = if (isGoogleDriveMounted && googleDriveEmail.isNotBlank()) {
-                                        googleDriveEmail
-                                    } else {
-                                        "Cloud External Drive"
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                        Surface(
-                            shape = CircleShape,
-                            color = if (isGoogleDriveMounted) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHighest
-                            },
-                        ) {
-                            Text(
-                                text = if (isGoogleDriveMounted) "Mounted" else "Not Mounted",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (isGoogleDriveMounted) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            )
-                        }
-                    }
-
-                    if (isGoogleDriveMounted) {
-                        if (googleDriveTotalBytes > 0L) {
-                            val ratio = (googleDriveUsedBytes.toFloat() / googleDriveTotalBytes.toFloat()).coerceIn(0f, 1f)
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                LinearProgressIndicator(
-                                    progress = { ratio },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(6.dp)
-                                        .clip(CircleShape),
-                                )
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                ) {
-                                    Text(
-                                        text = "${formatFileSize(googleDriveUsedBytes)} of ${formatFileSize(googleDriveTotalBytes)} used",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    if (googleDriveFreeBytes > 0L) {
-                                        Text(
-                                            text = "${formatFileSize(googleDriveFreeBytes)} free",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Medium,
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Button(
-                                onClick = onOpenGoogleDrive,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .defaultMinSize(minHeight = 48.dp)
-                                    .testTag("storage_open_gdrive_button"),
-                            ) {
-                                Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Open Drive", maxLines = 1)
-                            }
-                            OutlinedButton(
-                                onClick = onUnmountGoogleDrive,
-                                modifier = Modifier
-                                    .defaultMinSize(minHeight = 48.dp)
-                                    .testTag("storage_unmount_gdrive_button"),
-                            ) {
-                                Icon(Icons.Rounded.CloudOff, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Unmount", maxLines = 1)
-                            }
-                        }
-                    } else {
-                        Text(
-                            text = "Mount your Google Drive as an external drive to browse folders, preview & print, and copy or move files directly between local, USB, and cloud storage.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Button(
-                                onClick = onMountGoogleDrive,
-                                enabled = !isGoogleDriveConnecting,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .defaultMinSize(minHeight = 48.dp)
-                                    .testTag("storage_mount_gdrive_button"),
-                            ) {
-                                if (isGoogleDriveConnecting) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(16.dp),
-                                        strokeWidth = 2.dp,
-                                        color = MaterialTheme.colorScheme.onPrimary,
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Mounting…", maxLines = 1)
-                                } else {
-                                    Icon(Icons.Rounded.CloudDone, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Mount Drive", maxLines = 1)
-                                }
-                            }
-                            OutlinedButton(
-                                onClick = onOpenGoogleDrive,
-                                modifier = Modifier
-                                    .defaultMinSize(minHeight = 48.dp)
-                                    .testTag("storage_open_gdrive_tab_button"),
-                            ) {
-                                Text("Open", maxLines = 1)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // USB & External Drives Card with Format Option
-        item(key = "usb_drives_card") {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier
-                    .widthIn(max = 640.dp)
-                    .fillMaxWidth()
-                    .testTag("usb_drives_card"),
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Usb,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.tertiary,
-                            )
-                            Text(
-                                text = stringResource(R.string.usb_drives_title),
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                        }
-                        TextButton(
-                            onClick = onRefreshDrives,
-                            modifier = Modifier.testTag("refresh_usb_drives_button"),
-                        ) {
-                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(stringResource(R.string.action_refresh_drives))
-                        }
-                    }
-
-                    if (usbDrives.isEmpty()) {
-                        Text(
-                            text = "No USB drive detected. Plug in a USB-C / OTG flash drive or SD card to mount and browse files directly inside Folio.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        OutlinedButton(
-                            onClick = onRefreshDrives,
-                            modifier = Modifier.testTag("usb_scan_drives_button"),
-                        ) {
-                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Scan for USB Drives")
-                        }
-                    } else {
-                        usbDrives.forEach { drive ->
-                            var showDriveMenu by remember(drive.id) { mutableStateOf(false) }
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("usb_drive_item_${drive.id}"),
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(14.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Usb,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.tertiary,
-                                            modifier = Modifier.size(22.dp),
-                                        )
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = drive.label,
-                                                style = MaterialTheme.typography.titleSmall,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            val subtitle = if (drive.totalBytes > 0L) {
-                                                "${formatFileSize(drive.usedBytes)} used of ${formatFileSize(drive.totalBytes)} · ${drive.stateLabel}"
-                                            } else {
-                                                drive.stateLabel
-                                            }
-                                            Text(
-                                                text = subtitle,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                        // Separate overflow menu for destructive formatting so it is never triggered by mounting/opening
-                                        Box {
-                                            IconButton(
-                                                onClick = { showDriveMenu = true },
-                                                modifier = Modifier.testTag("usb_drive_menu_${drive.id}"),
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.MoreVert,
-                                                    contentDescription = "Drive options for ${drive.label}",
-                                                )
-                                            }
-                                            DropdownMenu(
-                                                expanded = showDriveMenu,
-                                                onDismissRequest = { showDriveMenu = false },
-                                            ) {
-                                                DropdownMenuItem(
-                                                    text = {
-                                                        Text(stringResource(R.string.action_test_drive_speed))
-                                                    },
-                                                    leadingIcon = {
-                                                        Icon(
-                                                            imageVector = Icons.Rounded.Speed,
-                                                            contentDescription = null,
-                                                            tint = MaterialTheme.colorScheme.tertiary,
-                                                        )
-                                                    },
-                                                    onClick = {
-                                                        showDriveMenu = false
-                                                        onOpenSpeedTest(drive)
-                                                    },
-                                                )
-                                                DropdownMenuItem(
-                                                    text = {
-                                                        Text(
-                                                            text = stringResource(R.string.action_format_usb_option),
-                                                            color = MaterialTheme.colorScheme.error,
-                                                        )
-                                                    },
-                                                    leadingIcon = {
-                                                        Icon(
-                                                            imageVector = Icons.Rounded.CleaningServices,
-                                                            contentDescription = null,
-                                                            tint = MaterialTheme.colorScheme.error,
-                                                        )
-                                                    },
-                                                    onClick = {
-                                                        showDriveMenu = false
-                                                        onFormatDrive(drive)
-                                                    },
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    if (drive.totalBytes > 0L) {
-                                        val ratio = (drive.usedBytes.toFloat() / drive.totalBytes.toFloat()).coerceIn(0f, 1f)
-                                        LinearProgressIndicator(
-                                            progress = { ratio },
-                                            color = MaterialTheme.colorScheme.tertiary,
-                                            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(6.dp)
-                                                .clip(RoundedCornerShape(3.dp)),
-                                        )
-                                    }
-
-                                    // Primary action is strictly mounting / opening the USB drive
-                                    Button(
-                                        onClick = { onOpenDrive(drive) },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .testTag("open_usb_drive_${drive.id}"),
-                                    ) {
-                                        Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(
-                                            text = when {
-                                                drive.isMounted && drive.isDirectlyAccessible -> stringResource(R.string.action_open_drive)
-                                                drive.needsSafGrant -> "Unlock & Open Drive"
-                                                else -> stringResource(R.string.action_mount_drive)
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-
-                    // Dedicated separate Partition & Format Manager section
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Partition & Format Manager",
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                            Text(
-                                text = "Quick Format · FAT32 & exFAT partitions",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        OutlinedButton(
-                            onClick = onOpenPartitionManager,
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
-                            modifier = Modifier.testTag("separate_format_usb_button"),
-                        ) {
-                            Icon(Icons.Rounded.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(stringResource(R.string.action_partition_format))
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CenteredEmptyMessage(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier.padding(32.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-                modifier = Modifier.size(52.dp),
-            )
-            Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }
