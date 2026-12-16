@@ -182,20 +182,20 @@ fun UsbPartitionManagerScreen(
                         onClick = { if (formatProgress == null) onClose() },
                         modifier = Modifier.testTag("close_partition_manager_button"),
                     ) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Close Format Manager")
+                        Icon(Icons.Rounded.Close, contentDescription = "Zamknij menedżer formatowania")
                     }
                 },
                 title = {
                     Column {
                         Text(
-                            text = "USB Format Manager",
+                            text = "Menedżer formatowania USB",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "Quick Format · FAT32 & exFAT",
+                            text = "Szybkie formatowanie · FAT32 i exFAT",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -207,7 +207,7 @@ fun UsbPartitionManagerScreen(
                         enabled = formatProgress == null && !isInspecting,
                         modifier = Modifier.testTag("refresh_usb_hardware_button"),
                     ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Scan USB drive")
+                        Icon(Icons.Rounded.Refresh, contentDescription = "Skanuj dysk USB")
                     }
                 },
             )
@@ -222,7 +222,6 @@ fun UsbPartitionManagerScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // 1. Connected USB Drive Card
             item(key = "usb_hw_section") {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
@@ -246,7 +245,7 @@ fun UsbPartitionManagerScreen(
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                             Text(
-                                text = "Connected USB Drive",
+                                text = "Podłączony dysk USB",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -254,7 +253,7 @@ fun UsbPartitionManagerScreen(
 
                         if (hardwareDevices.isEmpty()) {
                             Text(
-                                text = "Plug in a USB-C / OTG flash drive and tap Refresh to inspect and quick format it.",
+                                text = "Podłącz pamięć USB-C / OTG i dotknij Odśwież, aby odczytać układ i szybko ją sformatować.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -264,7 +263,7 @@ fun UsbPartitionManagerScreen(
                             ) {
                                 Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Scan USB Port")
+                                Text("Skanuj port USB")
                             }
                         } else {
                             hardwareDevices.forEach { hw ->
@@ -314,7 +313,7 @@ fun UsbPartitionManagerScreen(
                                                 onClick = { onRequestUsbPermission(hw) },
                                                 modifier = Modifier.testTag("grant_usb_hw_permission_${hw.deviceId}"),
                                             ) {
-                                                Text("Grant Access")
+                                                Text("Przyznaj dostęp")
                                             }
                                         } else {
                                             FilledTonalButton(
@@ -322,7 +321,7 @@ fun UsbPartitionManagerScreen(
                                                 enabled = !isInspecting,
                                                 modifier = Modifier.testTag("inspect_usb_hw_${hw.deviceId}"),
                                             ) {
-                                                Text(if (isSelected) "Re-Read" else "Inspect")
+                                                Text(if (isSelected) "Odczytaj ponownie" else "Sprawdź")
                                             }
                                         }
                                     }
@@ -337,7 +336,7 @@ fun UsbPartitionManagerScreen(
                             ) {
                                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                                 Text(
-                                    text = "Reading USB drive layout…",
+                                    text = "Odczytywanie układu partycji USB…",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -346,8 +345,6 @@ fun UsbPartitionManagerScreen(
                     }
                 }
             }
-
-            // 2. Partition Bar & Scheme Card
             if (inspection != null) {
                 item(key = "disk_layout_card") {
                     Surface(
@@ -362,7 +359,6 @@ fun UsbPartitionManagerScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            // Visual Proportional Partition Layout Bar
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -405,12 +401,12 @@ fun UsbPartitionManagerScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
-                                    text = "Used: ${formatFileSize(allocatedMb * 1024L * 1024L)}",
+                                    text = "Zajęte: ${formatFileSize(allocatedMb * 1024L * 1024L)}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 Text(
-                                    text = "Free: ${formatFileSize(unallocatedMb * 1024L * 1024L)}",
+                                    text = "Wolne: ${formatFileSize(unallocatedMb * 1024L * 1024L)}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -424,7 +420,7 @@ fun UsbPartitionManagerScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Text(
-                                    text = "Table",
+                                    text = "Tablica",
                                     style = MaterialTheme.typography.labelLarge,
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -443,7 +439,6 @@ fun UsbPartitionManagerScreen(
                     }
                 }
 
-                // 3. Partitions Header
                 item(key = "partition_plan_header") {
                     Row(
                         modifier = Modifier
@@ -453,7 +448,7 @@ fun UsbPartitionManagerScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Partitions (${drafts.size}/$maxPartitionsForScheme)",
+                            text = "Partycje (${drafts.size}/$maxPartitionsForScheme)",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -473,7 +468,7 @@ fun UsbPartitionManagerScreen(
                             ) {
                                 Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Single")
+                                Text("Jedna")
                             }
                             if (drafts.size < maxPartitionsForScheme) {
                                 FilledTonalButton(
@@ -506,14 +501,13 @@ fun UsbPartitionManagerScreen(
                                 ) {
                                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Add")
+                                    Text("Dodaj")
                                 }
                             }
                         }
                     }
                 }
 
-                // 4. Editable Partition Cards (Label, FAT32/exFAT, Size)
                 itemsIndexed(drafts, key = { _, item -> item.id }) { idx, draft ->
                     val otherAllocated = drafts.filterIndexed { i, _ -> i != idx }.sumOf { it.sizeMegabytes }
                     val maxForThis = (maxUsableMb - otherAllocated).coerceAtLeast(64L)
@@ -548,7 +542,7 @@ fun UsbPartitionManagerScreen(
                                             .background(color),
                                     )
                                     Text(
-                                        text = "Partition ${idx + 1}",
+                                        text = "Partycja ${idx + 1}",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                     )
@@ -565,7 +559,7 @@ fun UsbPartitionManagerScreen(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.DeleteOutline,
-                                            contentDescription = "Delete Partition ${idx + 1}",
+                                            contentDescription = "Usuń partycję ${idx + 1}",
                                             tint = MaterialTheme.colorScheme.error,
                                         )
                                     }
@@ -578,7 +572,7 @@ fun UsbPartitionManagerScreen(
                                     drafts[idx] = draft.copy(label = newLabel.take(15))
                                 },
                                 singleLine = true,
-                                label = { Text("Label") },
+                                label = { Text("Etykieta") },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .testTag("partition_label_input_$idx"),
@@ -623,7 +617,7 @@ fun UsbPartitionManagerScreen(
                                         TextButton(
                                             onClick = { drafts[idx] = draft.copy(sizeMegabytes = maxForThis) },
                                         ) {
-                                            Text("Fill Max")
+                                            Text("Maks.")
                                         }
                                     }
                                 }
@@ -632,7 +626,6 @@ fun UsbPartitionManagerScreen(
                     }
                 }
 
-                // 5. Primary Quick Format Action Button
                 item(key = "quick_format_action") {
                     Button(
                         onClick = { confirmFormatDialog = true },
@@ -646,14 +639,13 @@ fun UsbPartitionManagerScreen(
                     ) {
                         Icon(Icons.Rounded.CleaningServices, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Quick Format USB Drive")
+                        Text("Szybko sformatuj dysk USB")
                     }
                 }
             }
         }
     }
 
-    // Confirmation Dialog
     if (confirmFormatDialog && inspection != null) {
         AlertDialog(
             onDismissRequest = { confirmFormatDialog = false },
@@ -664,22 +656,22 @@ fun UsbPartitionManagerScreen(
                     tint = MaterialTheme.colorScheme.error,
                 )
             },
-            title = { Text("Quick Format USB Drive?") },
+            title = { Text("Szybko sformatować dysk USB?") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "All data on \"${inspection.hardware.displayName}\" (${formatFileSize(inspection.totalBytes)}) will be permanently erased.",
+                        text = "Wszystkie dane na „${inspection.hardware.displayName}” (${formatFileSize(inspection.totalBytes)}) zostaną trwale usunięte.",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.error,
                     )
                     Text(
-                        text = "Partition Table: ${selectedScheme.label}",
+                        text = "Tablica partycji: ${selectedScheme.label}",
                         style = MaterialTheme.typography.bodySmall,
                     )
                     drafts.forEachIndexed { idx, d ->
                         Text(
-                            text = "• #${idx + 1}: \"${d.label.ifBlank { "USB_${idx + 1}" }}\" — ${d.filesystem.label} (${formatFileSize(d.sizeMegabytes * 1024L * 1024L)})",
+                            text = "• #${idx + 1}: „${d.label.ifBlank { "USB_${idx + 1}" }}” — ${d.filesystem.label} (${formatFileSize(d.sizeMegabytes * 1024L * 1024L)})",
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
@@ -699,18 +691,17 @@ fun UsbPartitionManagerScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.testTag("confirm_execute_usb_format"),
                 ) {
-                    Text("Quick Format")
+                    Text("Szybkie formatowanie")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmFormatDialog = false }) {
-                    Text("Cancel")
+                    Text("Anuluj")
                 }
             },
         )
     }
 
-    // Progress Dialog
     formatProgress?.let { prog ->
         AlertDialog(
             onDismissRequest = {},
@@ -724,7 +715,7 @@ fun UsbPartitionManagerScreen(
                     )
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     Text(
-                        text = "Keep the USB drive connected until formatting completes.",
+                        text = "Nie odłączaj dysku USB do zakończenia formatowania.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -736,13 +727,12 @@ fun UsbPartitionManagerScreen(
                     onClick = onCancelFormat,
                     modifier = Modifier.testTag("cancel_usb_format_button"),
                 ) {
-                    Text("Cancel")
+                    Text("Anuluj")
                 }
             },
         )
     }
 
-    // Completion Dialog
     completedSummary?.let { summary ->
         AlertDialog(
             onDismissRequest = onDismissCompleted,
@@ -753,10 +743,10 @@ fun UsbPartitionManagerScreen(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             },
-            title = { Text("Quick Format Complete") },
+            title = { Text("Szybkie formatowanie zakończone") },
             text = {
                 Text(
-                    text = "$summary\n\nUnplug and reconnect your USB drive so Android mounts the formatted partition(s).",
+                    text = "$summary\n\nOdłącz i ponownie podłącz dysk USB, aby Android zamontował sformatowane partycje.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
@@ -768,20 +758,19 @@ fun UsbPartitionManagerScreen(
                     },
                     modifier = Modifier.testTag("usb_format_done_button"),
                 ) {
-                    Text("Done")
+                    Text("Gotowe")
                 }
             },
         )
     }
 
-    // Error Dialog
     errorMessage?.let { err ->
         AlertDialog(
             onDismissRequest = onDismissError,
             icon = {
                 Icon(Icons.Rounded.WarningAmber, contentDescription = null, tint = MaterialTheme.colorScheme.error)
             },
-            title = { Text("USB Format Failed") },
+            title = { Text("Błąd formatowania USB") },
             text = { Text(err, style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 Button(onClick = onDismissError) {
