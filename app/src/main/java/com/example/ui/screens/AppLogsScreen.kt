@@ -108,7 +108,7 @@ fun AppLogsScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Close app logs",
+                            contentDescription = "Zamknij dziennik aplikacji",
                         )
                     }
                 },
@@ -120,9 +120,9 @@ fun AppLogsScreen(
                         )
                         Text(
                             text = if (loggingEnabled) {
-                                "Recording · ${entries.size} event(s)"
+                                "Rejestrowanie · zdarzeń: ${entries.size}"
                             } else {
-                                "Paused · ${entries.size} saved event(s)"
+                                "Wstrzymano · zapisanych zdarzeń: ${entries.size}"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = if (loggingEnabled) {
@@ -138,29 +138,29 @@ fun AppLogsScreen(
                         onClick = {
                             val report = onBuildLogReport()
                             clipboardManager.setText(AnnotatedString(report))
-                            onNotify("App log copied to clipboard")
+                            onNotify("Skopiowano dziennik aplikacji do schowka")
                         },
                         modifier = Modifier.testTag("copy_app_logs_button"),
                     ) {
-                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy app log")
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = "Kopiuj dziennik")
                     }
                     IconButton(
                         onClick = { onShareLogReport(onBuildLogReport()) },
                         modifier = Modifier.testTag("share_app_logs_button"),
                     ) {
-                        Icon(Icons.Rounded.Share, contentDescription = "Share app log")
+                        Icon(Icons.Rounded.Share, contentDescription = "Udostępnij dziennik")
                     }
                     IconButton(
                         onClick = {
                             onClearLogs()
-                            onNotify("App log cleared")
+                            onNotify("Wyczyszczono dziennik aplikacji")
                         },
                         enabled = entries.isNotEmpty(),
                         modifier = Modifier.testTag("clear_app_logs_button"),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.DeleteSweep,
-                            contentDescription = "Clear app log",
+                            contentDescription = "Wyczyść dziennik",
                             tint = if (entries.isNotEmpty()) {
                                 MaterialTheme.colorScheme.error
                             } else {
@@ -178,7 +178,6 @@ fun AppLogsScreen(
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // Whole-app logging master switch card
             Surface(
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surface,
@@ -224,7 +223,7 @@ fun AppLogsScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
-                            text = "Enable Whole-App Logging",
+                            text = "Włącz dziennik całej aplikacji",
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
@@ -241,7 +240,6 @@ fun AppLogsScreen(
                 }
             }
 
-            // Privacy redaction assurance strip
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
@@ -274,7 +272,6 @@ fun AppLogsScreen(
                 }
             }
 
-            // Category Filter Chips
             LazyRow(
                 modifier = Modifier
                     .widthIn(max = 720.dp)
@@ -287,7 +284,7 @@ fun AppLogsScreen(
                     FilterChip(
                         selected = selectedCategory == null,
                         onClick = { selectedCategory = null },
-                        label = { Text("All (${entries.size})") },
+                        label = { Text("Wszystkie (${entries.size})") },
                     )
                 }
                 items(AppLogCategory.entries, key = { it.name }) { category ->
@@ -319,15 +316,15 @@ fun AppLogsScreen(
                             modifier = Modifier.size(48.dp),
                         )
                         Text(
-                            text = if (loggingEnabled) "No log events yet" else "Whole-App Logging is off",
+                            text = if (loggingEnabled) "Brak zdarzeń w dzienniku" else "Dziennik aplikacji jest wyłączony",
                             style = MaterialTheme.typography.titleMedium,
                             textAlign = TextAlign.Center,
                         )
                         Text(
                             text = if (loggingEnabled) {
-                                "Actions across files, transfers, archives, viewer, and USB drives will appear here in real time."
+                                "Akcje dotyczące plików, transferów, archiwów, podglądu i dysków USB będą pojawiać się tutaj na żywo."
                             } else {
-                                "Turn on the switch above to record activity across Folio."
+                                "Włącz powyższy przełącznik, aby rejestrować aktywność w Folio."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
