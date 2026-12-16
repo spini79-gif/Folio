@@ -2,31 +2,31 @@ package com.example.model
 
 enum class GridColumnOption(val label: String, val fixedCount: Int?) {
     AUTO("Auto", null),
-    TWO("2 Cols", 2),
-    THREE("3 Cols", 3),
-    FOUR("4 Cols", 4),
+    TWO("2 kol.", 2),
+    THREE("3 kol.", 3),
+    FOUR("4 kol.", 4),
 }
 
 enum class FileListDensity(val label: String) {
-    COMPACT("Compact"),
-    COMFORTABLE("Comfortable"),
-    SPACIOUS("Spacious"),
+    COMPACT("Kompaktowa"),
+    COMFORTABLE("Wygodna"),
+    SPACIOUS("Przestronna"),
 }
 
 enum class FileIconSize(val label: String, val sizeDp: Int) {
-    SMALL("Small", 34),
-    MEDIUM("Medium", 42),
-    LARGE("Large", 52),
+    SMALL("Małe", 34),
+    MEDIUM("Średnie", 42),
+    LARGE("Duże", 52),
 }
 
 enum class FilesQuickFilter(val label: String) {
-    ALL("All"),
-    FOLDERS("Folders"),
-    IMAGES("Images"),
-    VIDEOS("Videos"),
+    ALL("Wszystkie"),
+    FOLDERS("Foldery"),
+    IMAGES("Obrazy"),
+    VIDEOS("Wideo"),
     AUDIO("Audio"),
-    DOCUMENTS("Docs"),
-    ARCHIVES("Archives"),
+    DOCUMENTS("Dokumenty"),
+    ARCHIVES("Archiwa"),
 }
 
 /**
