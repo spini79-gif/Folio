@@ -48,24 +48,24 @@ private data class ChangelogRelease(
 
 private val LATEST_CHANGELOG_RELEASES = listOf(
     ChangelogRelease(
-        title = "Latest Release",
-        tag = "NEW",
+        title = "Najnowsze wydanie",
+        tag = "NOWOŚĆ",
         highlights = listOf(
-            "Full Google Drive External Drive support: sign in & mount Google Drive directly inside Folio (Files & Storage tabs) with auto-reconnect, browse My Drive / Shared / Starred / Recent / Trash, cross-drive copy/move & drag-and-drop, duplicate Skip All / Overwrite All checks, in-app viewer & printing, plus quick Drive App & SAF import tools.",
-            "Live transfer notifications across local/USB, Google Drive uploads/downloads & ZIP packing, and FTP/SMB transfers—with dynamic transfer speed, remaining time, Background mode, Cancel, and Skip / Skip All / Overwrite / Overwrite All conflict handling.",
-            "Privacy-safe diagnostic logs: file names, folder paths, emails, IPs, Wi-Fi names, and usernames are automatically excluded and redacted before saving or sharing.",
-            "Expanded file printing across PDF, images (JPG, PNG, WebP, HEIC/HEIF, AVIF, GIF, BMP, SVG), HTML pages, Office documents, Markdown, CSV, text, and source code—shown only when a printable file or photo batch is selected.",
-            "About section added with latest updates changelog, creator credits, and copyright notice.",
+            "Pełna obsługa Dysku Google jako dysku zewnętrznego: logowanie i montowanie bezpośrednio w Folio (zakładki Pliki i Pamięć) z automatycznym ponownym łączeniem, przeglądanie sekcji Mój dysk / Udostępnione / Oznaczone gwiazdką / Ostatnie / Kosz, kopiowanie i przenoszenie między dyskami metodą przeciągnij i upuść, opcje Pomiń wszystkie / Nadpisz wszystkie przy duplikatach, wbudowany podgląd i drukowanie oraz narzędzia importu z aplikacji Dysk i SAF.",
+            "Powiadomienia o transferach na żywo dla pamięci lokalnej i USB, wysyłania, pobierania i pakowania ZIP na Dysku Google oraz transferów FTP/SMB — z prędkością, pozostałym czasem, trybem pracy w tle, anulowaniem i obsługą konfliktów (Pomiń / Pomiń wszystkie / Nadpisz / Nadpisz wszystkie).",
+            "Dziennik diagnostyczny chroniący prywatność: nazwy plików, ścieżki folderów, adresy e-mail, IP, nazwy sieci Wi-Fi oraz nazwy użytkowników są automatycznie ukrywane przed zapisaniem lub udostępnieniem.",
+            "Rozszerzone drukowanie plików PDF, zdjęć (JPG, PNG, WebP, HEIC/HEIF, AVIF, GIF, BMP, SVG), stron HTML, dokumentów Office, Markdown, CSV, tekstu oraz kodu źródłowego — widoczne tylko po zaznaczeniu pliku lub grupy zdjęć obsługujących wydruk.",
+            "Dodano sekcję O aplikacji z dziennikiem ostatnich zmian, informacją o twórcy oraz notą o prawach autorskich.",
         ),
     ),
     ChangelogRelease(
-        title = "File Operations & Controls",
-        tag = "PREVIOUS",
+        title = "Operacje na plikach i sterowanie",
+        tag = "POPRZEDNIE",
         highlights = listOf(
-            "Streamlined single-line Cut, Copy, Paste, and Delete quick bar inside the file operations menu and removed redundant Duplicate actions.",
-            "Drag & drop and file selection checkboxes now start disabled by default and can be enabled anytime in Settings.",
-            "Dedicated Root Options menu in Settings with safety warnings and usage guidance, plus persistent last-opened folder memory per drive.",
-            "Reliable in-place APK updates from external file managers and from within Folio.",
+            "Uproszczony jednowierszowy pasek szybkich akcji Wytnij, Kopiuj, Wklej i Usuń w menu operacji na pliku oraz usunięcie zbędnej akcji Duplikuj.",
+            "Przeciąganie i upuszczanie oraz pola wyboru przy plikach są domyślnie wyłączone i można je w dowolnej chwili włączyć w Ustawieniach.",
+            "Osobne menu opcji Root w Ustawieniach z ostrzeżeniami bezpieczeństwa i wskazówkami oraz zapamiętywanie ostatnio otwartego folderu dla każdego dysku.",
+            "Niezawodne aktualizacje pakietów APK z poziomu zewnętrznych menedżerów plików oraz bezpośrednio z Folio.",
         ),
     ),
 )
@@ -184,14 +184,14 @@ internal fun SettingsAboutSection(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            text = if (showPreviousUpdates) "Hide earlier updates" else "Show earlier updates",
+                            text = if (showPreviousUpdates) "Ukryj wcześniejsze aktualizacje" else "Pokaż wcześniejsze aktualizacje",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium,
                         )
                         Icon(
                             imageVector = if (showPreviousUpdates) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                            contentDescription = if (showPreviousUpdates) "Collapse earlier updates" else "Expand earlier updates",
+                            contentDescription = if (showPreviousUpdates) "Zwiń wcześniejsze aktualizacje" else "Rozwiń wcześniejsze aktualizacje",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp),
                         )
