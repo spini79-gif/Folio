@@ -2969,6 +2969,441 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 }
         }
     }
+    fun importUris(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        if (transferJob?.isActive == true) {
+            showFeedback("Trwa już inna operacja")
+            return
+        }
+        val currentPath = _uiState.value.currentDirPath
+        val destName = _uiState.value.breadcrumbs.lastOrNull()?.name ?: _uiState.value.activeRootLabel
+        val safTree = _uiState.value.activeDrive?.safTreeUri
+        val appContext = getApplication<Application>()
+        _uiState.update { it.copy(isTransferBackgrounded = false) }
+
+        transferJob = viewModelScope.launch {
+            val reportProgress: (TransferProgressState) -> Unit = { progress ->
+                _uiState.update { it.copy(transferProgress = progress) }
+                if (_uiState.value.backgroundFileOpsEnabled || _uiState.value.isTransferBackgrounded) {
+                    FolioTransferService.startOrUpdate(
+                        context = appContext,
+                        progress = progress,
+                        onCancelRequested = ::cancelTransfer,
+                    )
+                }
+            }
+
+            val isSafDest = currentPath.startsWith("content://") && !safTree.isNullOrBlank()
+            val result = if (isSafDest) {
+                safUsb.importFromUris(
+                    treeUri = Uri.parse(safTree!!),
+                    parentDocUriString = currentPath,
+                    uris = uris,
+                    destinationName = destName,
+                    onProgress = reportProgress,
+                    onConflict = ::awaitConflict,
+                )
+            } else {
+                repository.importFromUris(
+                    uris = uris,
+                    targetDir = File(currentPath),
+                    destinationName = destName,
+                    onProgress = reportProgress,
+                    onConflict = ::awaitConflict,
+                )
+            }
+
+            FolioTransferService.stop(appContext)
+            _uiState.update { it.copy(transferProgress = null, isTransferBackgrounded = false, activeConflict = null) }
+            conflictDeferred = null
+
+            result.onSuccess { summary ->
+                if (summary.cancelled) {
+                    showFeedback("Anulowano import")
+                    refreshAll()
+                    return@onSuccess
+                }
+                val suffixDest = if (isSafDest) " na dysk USB" else ""
+                val message = buildString {
+                    if (summary.completedCount > 0) {
+                        append("Zaimportowano pliki (${summary.completedCount})$suffixDest")
+                        if (summary.replacedCount > 0) append(" (zastąpiono: ${summary.replacedCount})")
+                        if (summary.skippedCount > 0) append(", pominięto: ${summary.skippedCount}")
+                    } else if (summary.skippedCount > 0) {
+                        append("Pominięto konfliktujące pliki: ${summary.skippedCount}")
+                    } else {
+                        append("Nie zaimportowano żadnych plików")
+                    }
+                }
+                appLogger.log(AppLogCategory.FILES, message)
+                showFeedback(message)
+                refreshAll()
+            }.onFailure { err ->
+                appLogger.logError(AppLogCategory.FILES, "Import failed", err)
+                showFeedback(err.message ?: "Import nie powiódł się")
+                refreshAll()
+            }
+        }
+    }
+
+    fun exportFile(item: FileItem, destinationUri: Uri) {
+        viewModelScope.launch {
+            if (item.isSafUri) {
+                val app = getApplication<Application>()
+                val res = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val resolver = app.contentResolver
+                        resolver.openInputStream(Uri.parse(item.path))?.use { input ->
+                            resolver.openOutputStream(destinationUri, "w")?.use { output ->
+                                input.copyTo(output, bufferSize = 64 * 1024)
+                            } ?: error("Nie można otworzyć pliku docelowego eksportu")
+                        } ?: error("Nie można odczytać pliku źródłowego z USB")
+                    }
+                }
+                res.onSuccess { showFeedback("Wyeksportowano „${item.name}”") }
+                    .onFailure { err -> showFeedback(err.message ?: "Eksport nie powiódł się") }
+                return@launch
+            }
+            repository.exportToUri(item.file, destinationUri)
+                .onSuccess { showFeedback("Wyeksportowano „${item.name}”") }
+                .onFailure { err -> showFeedback(err.message ?: "Eksport nie powiódł się") }
+        }
+    }
+
+    fun clearFeedback() {
+        notificationAutoDismissJob?.cancel()
+        _uiState.update { it.copy(feedback = null, activeNotification = null) }
+    }
+
+    fun dismissActiveNotification() {
+        notificationAutoDismissJob?.cancel()
+        _uiState.update { it.copy(activeNotification = null, feedback = null) }
+    }
+
+    fun markAllNotificationsRead() {
+        _uiState.update { state ->
+            state.copy(notifications = state.notifications.map { it.copy(isRead = true) })
+        }
+    }
+
+    fun dismissNotification(id: Long) {
+        notificationUndoActions.remove(id)
+        if (_uiState.value.activeNotification?.id == id) {
+            notificationAutoDismissJob?.cancel()
+        }
+        _uiState.update { state ->
+            state.copy(
+                activeNotification = if (state.activeNotification?.id == id) null else state.activeNotification,
+                notifications = state.notifications.filterNot { it.id == id },
+            )
+        }
+    }
+
+    fun clearAllNotifications() {
+        notificationAutoDismissJob?.cancel()
+        notificationUndoActions.clear()
+        _uiState.update { it.copy(activeNotification = null, notifications = emptyList(), feedback = null) }
+    }
+
+    fun performNotificationUndo(id: Long) {
+        val action = notificationUndoActions.remove(id) ?: return
+        _uiState.update { state ->
+            state.copy(
+                activeNotification = if (state.activeNotification?.id == id) null else state.activeNotification,
+                notifications = state.notifications.map { item ->
+                    if (item.id == id) item.copy(isUndoable = false, actionLabel = null, isRead = true) else item
+                },
+            )
+        }
+        performUndo(action)
+    }
+
+    fun refreshAll(forceMetadata: Boolean = false) {
+        refreshJob?.cancel()
+        folderSizeJob?.cancel()
+        refreshJob = viewModelScope.launch {
+            val snapshot = _uiState.value
+            val sort = latestPrefs.sortOption
+            val showHidden = latestPrefs.showHiddenFiles
+            val showFolderSizes = latestPrefs.showFolderSizes
+            val pinnedPaths = latestPrefs.pinnedFolderPaths
+            val allFilesGranted = repository.hasAllFilesAccess()
+            val drives = listAllDrives(snapshot.rootModeEnabled, snapshot.rootStatus)
+
+            val activeDrive = drives.firstOrNull { it.id == snapshot.activeDriveId && it.isMounted && it.isDirectlyAccessible }
+                ?: drives.firstOrNull()
+            val rootLabel = activeDrive?.label ?: "Pamięć wewnętrzna"
+
+            val resolvedCurrentPath: String
+            val resolvedCanNavigateUp: Boolean
+            val resolvedBreadcrumbs: List<BreadcrumbSegment>
+            val dirItems: List<FileItem>
+            val topFolders: List<FileItem>
+            val activeRootForPins: File
+            var resolvedMountInfo: RootMountInfo? = null
+
+            if (activeDrive?.isRoot == true) {
+                activeRootForPins = repository.internalStorageRoot
+                val currentRootPath = if (snapshot.currentDirPath.startsWith("/") && !snapshot.currentDirPath.startsWith("content://")) {
+                    rootShell.normalizePath(snapshot.currentDirPath)
+                } else {
+                    lastDirByDrive[ROOT_DRIVE_ID]?.takeIf { it.startsWith("/") } ?: "/"
+                }
+                resolvedCurrentPath = currentRootPath
+                resolvedCanNavigateUp = currentRootPath != "/"
+                resolvedBreadcrumbs = rootShell.buildBreadcrumbs(currentRootPath)
+                resolvedMountInfo = rootShell.getMountInfo(currentRootPath)
+                dirItems = if (snapshot.isSearchActive && snapshot.searchQuery.isNotBlank()) {
+                    rootShell.searchDirectory(currentRootPath, snapshot.searchQuery, sort, showHiddenFiles = true)
+                } else {
+                    rootShell.listDirectory(currentRootPath, sort, showHiddenFiles = showHidden || currentRootPath == "/")
+                }
+                topFolders = listOf(
+                    "/data",
+                    "/system",
+                    "/vendor",
+                    "/etc",
+                    "/sdcard",
+                    "/mnt",
+                ).map { quickPath ->
+                    FileItem(
+                        path = quickPath,
+                        relativePath = quickPath.trimStart('/'),
+                        name = quickPath.substringAfterLast('/'),
+                        isDirectory = true,
+                        sizeBytes = 0L,
+                        lastModified = 0L,
+                        type = FileType.FOLDER,
+                        isRootItem = true,
+                    )
+                }
+            } else if (activeDrive?.isSafDrive == true && !activeDrive.safTreeUri.isNullOrBlank()) {
+                activeRootForPins = repository.internalStorageRoot
+                val treeUri = Uri.parse(activeDrive.safTreeUri)
+                val rootUriStr = safUsb.rootDocUriString(treeUri)
+                val currentUriStr = if (snapshot.currentDirPath.startsWith("content://")) {
+                    snapshot.currentDirPath
+                } else {
+                    lastDirByDrive[activeDrive.id]?.takeIf { it.startsWith("content://") } ?: rootUriStr
+                }
+                resolvedCurrentPath = currentUriStr
+                resolvedCanNavigateUp = currentUriStr != rootUriStr
+                resolvedBreadcrumbs = safUsb.buildBreadcrumbs(treeUri, currentUriStr, rootLabel)
+                dirItems = if (snapshot.isSearchActive && snapshot.searchQuery.isNotBlank()) {
+                    safUsb.searchDirectory(treeUri, snapshot.searchQuery, sort, showHiddenFiles = showHidden)
+                } else {
+                    safUsb.listDirectory(treeUri, currentUriStr, sort, showHiddenFiles = showHidden)
+                }
+                topFolders = safUsb.listTopFolders(treeUri, showHiddenFiles = showHidden)
+            } else {
+                val root = File(activeDrive?.rootPath ?: repository.internalStorageRoot.absolutePath)
+                activeRootForPins = root
+                val rootCanonical = runCatching { root.canonicalPath }.getOrDefault(root.absolutePath)
+                val currentDir = if (allFilesGranted) {
+                    resolveLocalDirectoryOrNearestAncestor(snapshot.currentDirPath, root)
+                } else {
+                    root
+                }
+                val currentCanonical = runCatching { currentDir.canonicalPath }.getOrDefault(currentDir.absolutePath)
+
+                resolvedCurrentPath = currentCanonical
+                resolvedCanNavigateUp = allFilesGranted && currentCanonical != rootCanonical
+                resolvedBreadcrumbs = repository.buildBreadcrumbs(currentDir, root, rootLabel)
+                dirItems = if (!allFilesGranted) {
+                    emptyList()
+                } else if (snapshot.isSearchActive && snapshot.searchQuery.isNotBlank()) {
+                    repository.searchDirectory(root, snapshot.searchQuery, sort, showHiddenFiles = showHidden)
+                } else {
+                    repository.listDirectory(currentDir, root, sort, showHiddenFiles = showHidden)
+                }
+                topFolders = if (allFilesGranted) {
+                    repository.listTopFolders(root, showHiddenFiles = showHidden)
+                } else {
+                    emptyList()
+                }
+            }
+
+            val resolvedDriveId = activeDrive?.id ?: snapshot.activeDriveId
+            if (resolvedDriveId.isNotBlank() && resolvedCurrentPath.isNotBlank()) {
+                lastDirByDrive[resolvedDriveId] = resolvedCurrentPath
+            }
+
+            _uiState.update { current ->
+                val updatedViewing = current.viewingFile?.let { viewing ->
+                    if (viewing.isRootItem || viewing.file.exists()) {
+                        dirItems.firstOrNull { it.path == viewing.path } ?: viewing
+                    } else {
+                        null
+                    }
+                }
+                val updatedCleanerReport = current.cleanerReport?.let { rep ->
+                    rep.copy(
+                        duplicateGroups = rep.duplicateGroups.mapNotNull { grp ->
+                            val existing = grp.files.filter { it.file.exists() }
+                            if (existing.size >= 2) grp.copy(files = existing) else null
+                        },
+                        largeFiles = rep.largeFiles.filter { it.file.exists() },
+                        emptyFolders = rep.emptyFolders.filter { it.file.exists() },
+                    )
+                }
+                val foldersFirst = latestPrefs.filesTabConfig.foldersFirst
+                val orderedDirItems = applySortOrder(dirItems, sort, foldersFirst)
+                current.copy(
+                    hasAllFilesAccess = allFilesGranted,
+                    drives = drives,
+                    activeDriveId = resolvedDriveId,
+                    currentDirPath = resolvedCurrentPath,
+                    canNavigateUp = resolvedCanNavigateUp,
+                    breadcrumbs = resolvedBreadcrumbs,
+                    currentRootMountInfo = resolvedMountInfo,
+                    items = orderedDirItems,
+                    allFolders = topFolders,
+                    viewingFile = updatedViewing,
+                    cleanerReport = updatedCleanerReport,
+                    isLoading = false,
+                )
+            }
+
+            val nowMs = System.currentTimeMillis()
+            val needsSecondary = forceMetadata ||
+                lastSecondaryRefreshMs == 0L ||
+                snapshot.currentTab == AppTab.STORAGE ||
+                snapshot.currentTab == AppTab.RECYCLE_BIN ||
+                (nowMs - lastSecondaryRefreshMs) > 12_000L
+            if (needsSecondary) {
+                lastSecondaryRefreshMs = nowMs
+                secondaryRefreshJob?.cancel()
+                secondaryRefreshJob = viewModelScope.launch {
+                    val resolvedPinnedFolders = if (allFilesGranted && pinnedPaths.isNotEmpty()) {
+                        repository.resolvePinnedFolders(pinnedPaths, activeRootForPins, showHiddenFiles = showHidden)
+                    } else {
+                        emptyList()
+                    }
+                    val recentSourceFiles = if (allFilesGranted) {
+                        repository.listRecentFiles()
+                    } else {
+                        emptyList()
+                    }
+                    val recentRank = latestPrefs.recentPaths.withIndex().associate { it.value to it.index }
+                    val recentOrdered = recentSourceFiles.sortedWith(
+                        compareBy<FileItem> { recentRank[it.path] ?: Int.MAX_VALUE }
+                            .thenByDescending { it.lastModified }
+                    )
+                    val autoPurged = repository.purgeExpiredTrash()
+                    if (autoPurged > 0) {
+                        appLogger.log(
+                            AppLogCategory.FILES,
+                            "Auto-deleted $autoPurged expired item(s) older than ${FileRepository.TRASH_RETENTION_DAYS} days from Recycle Bin",
+                        )
+                    }
+                    val trash = repository.listTrash()
+                    val (totalBytes, breakdown) = if (allFilesGranted) {
+                        repository.computeStorageBreakdown(repository.internalStorageRoot)
+                    } else {
+                        0L to emptyList()
+                    }
+                    _uiState.update { current ->
+                        current.copy(
+                            pinnedFolders = resolvedPinnedFolders,
+                            recentFiles = recentOrdered,
+                            trashEntries = trash,
+                            storageTotalBytes = totalBytes,
+                            storageBreakdown = breakdown,
+                        )
+                    }
+                }
+            }
+
+            if (showFolderSizes && allFilesGranted && activeDrive?.isRoot != true) {
+                val localFolders = dirItems.filter { it.isDirectory && !it.isSafUri && !it.isRootItem }
+                if (localFolders.isNotEmpty()) {
+                    folderSizeJob = viewModelScope.launch {
+                        val sizes = repository.computeFolderSizes(localFolders, showHiddenFiles = showHidden)
+                        if (sizes.isNotEmpty()) {
+                            _uiState.update { current ->
+                                if (current.currentDirPath != resolvedCurrentPath || !current.showFolderSizes) {
+                                    current
+                                } else {
+                                    val updatedItems = current.items.map { item ->
+                                        val computed = sizes[item.path]
+                                        if (computed != null) item.copy(sizeBytes = computed) else item
+                                    }
+                                    val reordered = if (current.sortOption == SortOption.SIZE_DESC) {
+                                        applySortOrder(updatedItems, current.sortOption, current.filesTabConfig.foldersFirst)
+                                    } else {
+                                        updatedItems
+                                    }
+                                    current.copy(items = reordered)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun applySortOrder(
+        items: List<FileItem>,
+        sortOption: SortOption,
+        foldersFirst: Boolean,
+    ): List<FileItem> {
+        val base: Comparator<FileItem> = when (sortOption) {
+            SortOption.NAME_ASC -> compareBy { it.name.lowercase(Locale.ROOT) }
+            SortOption.DATE_DESC -> compareByDescending<FileItem> { it.lastModified }
+                .thenBy { it.name.lowercase(Locale.ROOT) }
+            SortOption.SIZE_DESC -> compareByDescending<FileItem> { it.sizeBytes }
+                .thenBy { it.name.lowercase(Locale.ROOT) }
+            SortOption.TYPE -> compareBy<FileItem> { it.type.label }
+                .thenBy { it.name.lowercase(Locale.ROOT) }
+        }
+        val finalComparator = if (foldersFirst) {
+            compareByDescending<FileItem> { it.isDirectory }.then(base)
+        } else {
+            base
+        }
+        return items.sortedWith(finalComparator)
+    }
+
+    private fun showFeedback(message: String, undoAction: UndoAction? = null) {
+        val id = notificationIdSeq.getAndIncrement()
+        val item = FolioNotificationClassifier.create(
+            id = id,
+            rawMessage = message,
+            hasUndo = undoAction != null,
+        )
+        if (undoAction != null) {
+            notificationUndoActions[id] = undoAction
+            if (notificationUndoActions.size > 15) {
+                val oldestKey = notificationUndoActions.keys.firstOrNull()
+                if (oldestKey != null) notificationUndoActions.remove(oldestKey)
+            }
+        }
+        _uiState.update { current ->
+            current.copy(
+                feedback = SnackFeedback(id = id, message = message, undoAction = undoAction),
+                activeNotification = item,
+                notifications = (listOf(item) + current.notifications).take(40),
+            )
+        }
+        notificationAutoDismissJob?.cancel()
+        val autoDismissMs = when {
+            item.isUndoable -> 5800L
+            item.severity == com.example.model.FolioNotificationSeverity.ERROR -> 5400L
+            else -> 3800L
+        }
+        notificationAutoDismissJob = viewModelScope.launch {
+            delay(autoDismissMs)
+            _uiState.update { current ->
+                if (current.activeNotification?.id == id) {
+                    current.copy(activeNotification = null, feedback = null)
+                } else {
+                    current
+                }
+            }
+        }
+    }
+}
 
 
     
