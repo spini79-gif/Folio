@@ -83,9 +83,9 @@ fun DropActionDialog(
 ) {
     FolioOperationDialog(
         onDismissRequest = onDismiss,
-        title = "Drop into $targetFolderName",
+        title = "Upuść do: $targetFolderName",
         categoryLabel = "Transfer",
-        subtitle = "Choose how to place your selection in this folder",
+        subtitle = "Wybierz, jak umieścić zaznaczone elementy w tym folderze",
         icon = Icons.AutoMirrored.Rounded.DriveFileMove,
         accent = MaterialTheme.colorScheme.primary,
         footer = {
@@ -114,7 +114,7 @@ fun DropActionDialog(
                 modifier = Modifier.size(16.dp),
             )
             Text(
-                text = "Destination:",
+                text = "Cel:",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -148,8 +148,8 @@ fun DropActionDialog(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             FolioOptionActionCard(
                 icon = Icons.AutoMirrored.Rounded.DriveFileMove,
-                title = "Move to $targetFolderName",
-                subtitle = "Relocate items directly into this folder",
+                title = "Przenieś do: $targetFolderName",
+                subtitle = "Przenieś elementy bezpośrednio do tego folderu",
                 accent = MaterialTheme.colorScheme.primary,
                 emphasized = true,
                 onClick = {
@@ -160,8 +160,8 @@ fun DropActionDialog(
             )
             FolioOptionActionCard(
                 icon = Icons.Rounded.ContentCopy,
-                title = "Copy to $targetFolderName",
-                subtitle = "Keep original items and create copies here",
+                title = "Kopiuj do: $targetFolderName",
+                subtitle = "Zachowaj oryginały i utwórz kopie tutaj",
                 accent = MaterialTheme.colorScheme.secondary,
                 onClick = {
                     onDismiss()
@@ -171,8 +171,8 @@ fun DropActionDialog(
             )
             FolioOptionActionCard(
                 icon = Icons.Rounded.ContentCut,
-                title = "Cut to $targetFolderName",
-                subtitle = "Transfer items and remove them from the source",
+                title = "Wytnij do: $targetFolderName",
+                subtitle = "Prześlij elementy i usuń je z miejsca źródłowego",
                 accent = MaterialTheme.colorScheme.tertiary,
                 onClick = {
                     onDismiss()
@@ -239,9 +239,9 @@ fun TransferToFolderDialog(
 
     FolioOperationDialog(
         onDismissRequest = onDismiss,
-        title = "${operation.label} to Destination",
+        title = "${operation.label} folderu docelowego",
         categoryLabel = "Transfer",
-        subtitle = "Pick a drive or folder below",
+        subtitle = "Wybierz dysk lub folder poniżej",
         icon = opIcon,
         accent = opAccent,
         footer = {
@@ -259,11 +259,11 @@ fun TransferToFolderDialog(
             FolioOptionActionCard(
                 icon = opIcon,
                 title = if (operation == FileTransferOperation.CUT) {
-                    "Cut to Clipboard & Browse"
+                    "Wytnij do schowka i przeglądaj"
                 } else {
-                    "Copy to Clipboard & Browse"
+                    "Kopiuj do schowka i przeglądaj"
                 },
-                subtitle = "Navigate freely to any folder or USB drive, then tap Paste",
+                subtitle = "Przejdź do dowolnego folderu lub dysku USB, a potem dotknij Wklej",
                 accent = opAccent,
                 emphasized = true,
                 onClick = {
@@ -291,13 +291,13 @@ fun TransferToFolderDialog(
                     IconButton(onClick = { searchQuery = "" }) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Clear filter",
+                            contentDescription = "Wyczyść filtr",
                             modifier = Modifier.size(18.dp),
                         )
                     }
                 }
             },
-            placeholder = { Text("Filter folders or drives…", style = MaterialTheme.typography.bodySmall) },
+            placeholder = { Text("Filtruj foldery lub dyski…", style = MaterialTheme.typography.bodySmall) },
             modifier = Modifier.fillMaxWidth(),
         )
 
@@ -317,7 +317,7 @@ fun TransferToFolderDialog(
                 if (searchQuery.isBlank() || rootLabel.contains(searchQuery.trim(), ignoreCase = true) || otherMountedDrives.isNotEmpty()) {
                     item(key = "section_drives") {
                         FolioSectionLabel(
-                            text = "Storage Roots",
+                            text = "Katalogi główne pamięci",
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                         )
                     }
@@ -328,7 +328,7 @@ fun TransferToFolderDialog(
                             icon = Icons.Rounded.Storage,
                             iconTint = MaterialTheme.colorScheme.primary,
                             title = rootLabel,
-                            subtitle = "Current drive root",
+                            subtitle = "Katalog główny bieżącego dysku",
                             onClick = {
                                 onSelectDestination(activeRootPath, rootLabel)
                                 onDismiss()
@@ -341,7 +341,7 @@ fun TransferToFolderDialog(
                         icon = if (drive.isRemovable) Icons.Rounded.Usb else Icons.Rounded.Storage,
                         iconTint = MaterialTheme.colorScheme.tertiary,
                         title = drive.label,
-                        subtitle = if (drive.isRemovable) "Connected USB Drive" else "Internal Storage",
+                        subtitle = if (drive.isRemovable) "Podłączony dysk USB" else "Pamięć wewnętrzna",
                         onClick = {
                             val dest = drive.rootPath ?: drive.safTreeUri?.let { tree ->
                                 val uri = android.net.Uri.parse(tree)
@@ -361,7 +361,7 @@ fun TransferToFolderDialog(
                 if (validFolders.isNotEmpty()) {
                     item(key = "section_folders") {
                         FolioSectionLabel(
-                            text = "Folders (${validFolders.size})",
+                            text = "Foldery (${validFolders.size})",
                             modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 6.dp),
                         )
                     }
@@ -380,7 +380,7 @@ fun TransferToFolderDialog(
                 } else if (searchQuery.isNotBlank() && otherMountedDrives.isEmpty()) {
                     item(key = "no_matches") {
                         Text(
-                            text = "No matching destinations for \"$searchQuery\"",
+                            text = "Brak pasujących miejsc docelowych dla „$searchQuery”",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
@@ -391,7 +391,6 @@ fun TransferToFolderDialog(
         }
     }
 }
-
 @Composable
 private fun DestinationRow(
     icon: ImageVector,
@@ -464,8 +463,8 @@ fun TransferProgressDialog(
 
     FolioOperationDialog(
         onDismissRequest = {},
-        title = "${progress.operationLabel} to ${progress.destinationName}",
-        categoryLabel = "Transfer In Progress",
+        title = "${progress.operationLabel}: ${progress.destinationName}",
+        categoryLabel = "Transfer w toku",
         icon = Icons.Rounded.SyncAlt,
         accent = accent,
         dismissible = false,
@@ -498,7 +497,7 @@ fun TransferProgressDialog(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Background",
+                        text = "W tle",
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -539,7 +538,7 @@ fun TransferProgressDialog(
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = if (progress.isPreparing) "Preparing transfer…" else "Processing item",
+                        text = if (progress.isPreparing) "Przygotowywanie transferu…" else "Przetwarzanie elementu",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -580,14 +579,14 @@ fun TransferProgressDialog(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             TransferStatTile(
-                label = if (progress.totalBytes > 0L) "DATA TRANSFERRED" else "ITEMS",
+                label = if (progress.totalBytes > 0L) "PRZESŁANE DANE" else "ELEMENTY",
                 value = if (progress.totalBytes > 0L) {
                     "${formatFileSize(progress.bytesTransferred)} / ${formatFileSize(progress.totalBytes)}"
                 } else {
                     "${progress.completedFiles.coerceAtMost(progress.totalFiles)} / ${progress.totalFiles}"
                 },
                 subValue = if (progress.totalBytes > 0L && progress.totalFiles > 0) {
-                    "Item ${progress.completedFiles.coerceAtMost(progress.totalFiles)} of ${progress.totalFiles}"
+                    "Element ${progress.completedFiles.coerceAtMost(progress.totalFiles)} z ${progress.totalFiles}"
                 } else {
                     null
                 },
@@ -595,13 +594,13 @@ fun TransferProgressDialog(
                 modifier = Modifier.weight(1.25f),
             )
             TransferStatTile(
-                label = "SPEED",
+                label = "PRĘDKOŚĆ",
                 value = if (progress.speedBytesPerSec > 0L) {
                     formatTransferSpeed(progress.speedBytesPerSec)
                 } else {
-                    "Starting…"
+                    "Startowanie…"
                 },
-                subValue = if (progress.speedBytesPerSec > 0L) "Live throughput" else "Measuring",
+                subValue = if (progress.speedBytesPerSec > 0L) "Bieżący transfer" else "Pomiar",
                 accent = MaterialTheme.colorScheme.tertiary,
                 icon = Icons.Rounded.Speed,
                 modifier = Modifier.weight(1f),
@@ -623,7 +622,7 @@ fun BackgroundTransferPill(
         if (progress.totalBytes > 0L) {
             append("${formatFileSize(progress.bytesTransferred)} / ${formatFileSize(progress.totalBytes)}")
         } else if (progress.totalFiles > 0) {
-            append("${progress.completedFiles.coerceAtMost(progress.totalFiles)} / ${progress.totalFiles} items")
+            append("Elementy: ${progress.completedFiles.coerceAtMost(progress.totalFiles)} / ${progress.totalFiles}")
         }
         if (progress.speedBytesPerSec > 0L) {
             if (isNotEmpty()) append(" · ")
@@ -677,7 +676,7 @@ fun BackgroundTransferPill(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            text = "${progress.operationLabel} to ${progress.destinationName}",
+                            text = "${progress.operationLabel}: ${progress.destinationName}",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -708,7 +707,7 @@ fun BackgroundTransferPill(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Cancel background transfer",
+                        contentDescription = "Anuluj transfer w tle",
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp),
                     )
@@ -806,8 +805,8 @@ fun FileConflictDialog(
     FolioOperationDialog(
         onDismissRequest = {},
         title = stringResource(R.string.conflict_dialog_title),
-        categoryLabel = "Conflict",
-        subtitle = "\"${conflict.fileName}\" already exists here",
+        categoryLabel = "Konflikt",
+        subtitle = "Plik „${conflict.fileName}” już tu istnieje",
         icon = Icons.Rounded.WarningAmber,
         accent = accent,
         dismissible = false,
@@ -818,7 +817,7 @@ fun FileConflictDialog(
                 modifier = Modifier.testTag("conflict_cancel_transfer"),
             ) {
                 Text(
-                    text = "Cancel Transfer",
+                    text = "Anuluj transfer",
                     color = MaterialTheme.colorScheme.error,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -831,16 +830,16 @@ fun FileConflictDialog(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             ConflictFileVersionCard(
-                label = "Incoming",
-                badge = if (sourceIsNewer) "Newer" else null,
+                label = "Nowy",
+                badge = if (sourceIsNewer) "Nowszy" else null,
                 sizeText = formatFileSize(conflict.sourceSizeBytes),
                 timeText = formatTimestamp(conflict.sourceLastModified),
                 accent = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f),
             )
             ConflictFileVersionCard(
-                label = "Existing",
-                badge = if (destIsNewer) "Newer" else null,
+                label = "Istniejący",
+                badge = if (destIsNewer) "Nowszy" else null,
                 sizeText = formatFileSize(conflict.destSizeBytes),
                 timeText = formatTimestamp(conflict.destLastModified),
                 accent = MaterialTheme.colorScheme.secondary,
@@ -850,7 +849,7 @@ fun FileConflictDialog(
 
         // Replace options
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FolioSectionLabel("Overwrite Destination")
+            FolioSectionLabel("Nadpisz w miejscu docelowym")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -880,7 +879,7 @@ fun FileConflictDialog(
 
         // Skip options
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FolioSectionLabel("Keep Existing")
+            FolioSectionLabel("Zachowaj istniejący")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
