@@ -2657,6 +2657,318 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             }
         }
     }
+    fun moveItemsToParent(items: List<FileItem>) {
+        val currentPath = _uiState.value.currentDirPath
+        val rootLabel = _uiState.value.activeRootLabel
+        if (_uiState.value.isRootDriveActive) {
+            val parent = rootShell.parentPath(currentPath)
+            if (parent == null) {
+                showFeedback("Jesteś już w /")
+                return
+            }
+            val parentName = if (parent == "/") "/" else parent.substringAfterLast('/')
+            moveItemsToFolder(items, parent, parentName)
+            return
+        }
+        if (currentPath.startsWith("content://")) {
+            val safTree = _uiState.value.activeDrive?.safTreeUri ?: return
+            val parent = safUsb.parentDocUriString(Uri.parse(safTree), currentPath)
+            if (parent == null) {
+                showFeedback("Jesteś już w $rootLabel")
+                return
+            }
+            val parentName = _uiState.value.breadcrumbs.dropLast(1).lastOrNull()?.name ?: rootLabel
+            moveItemsToFolder(items, parent, parentName)
+            return
+        }
+        val rootPath = activeRootPath()
+        val current = File(currentPath)
+        val currentCanonical = runCatching { current.canonicalPath }.getOrDefault(current.absolutePath)
+        if (currentCanonical == rootPath) {
+            showFeedback("Jesteś już w $rootLabel")
+            return
+        }
+        val parent = current.parentFile ?: activeRootFile()
+        val parentCanonical = runCatching { parent.canonicalPath }.getOrDefault(parent.absolutePath)
+        val parentName = if (parentCanonical == rootPath) rootLabel else parent.name
+        moveItemsToFolder(items, parent.absolutePath, parentName)
+    }
+
+    fun deleteItems(items: List<FileItem>, forcePermanent: Boolean = false) {
+        if (items.isEmpty()) return
+        val rootItems = items.filter { it.isRootItem }
+        val safItems = items.filter { it.isSafUri && !it.isRootItem }
+        val localItems = items.filterNot { it.isSafUri || it.isRootItem }
+        val useRecycleBin = _uiState.value.recycleBinEnabled && !forcePermanent
+
+        viewModelScope.launch {
+            if (rootItems.isNotEmpty() && localItems.isEmpty() && safItems.isEmpty()) {
+                rootShell.deleteItems(rootItems)
+                    .onSuccess { deleted ->
+                        val label = if (deleted == 1 && rootItems.size == 1) {
+                            "Trwale usunięto „${rootItems.first().name}” jako root"
+                        } else {
+                            "Trwale usunięto elementy ($deleted) jako root"
+                        }
+                        appLogger.log(AppLogCategory.FILES, "Deleted $deleted item(s) permanently (root-fs)")
+                        _uiState.update { state ->
+                            val closeViewer = state.viewingFile?.path in items.map { it.path }
+                            state.copy(
+                                selectedPaths = emptySet(),
+                                viewingFile = if (closeViewer) null else state.viewingFile,
+                            )
+                        }
+                        showFeedback(label)
+                        refreshAll()
+                    }
+                    .onFailure { err ->
+                        appLogger.logError(AppLogCategory.FILES, "Root delete failed", err)
+                        showFeedback(err.message ?: "Nie udało się usunąć elementów jako root")
+                    }
+                return@launch
+            }
+
+            if (safItems.isNotEmpty() && localItems.isEmpty()) {
+                safUsb.deleteItems(safItems)
+                    .onSuccess { deleted ->
+                        appLogger.log(AppLogCategory.FILES, "Deleted $deleted item(s) permanently (usb-saf)")
+                        _uiState.update { state ->
+                            val closeViewer = state.viewingFile?.path in items.map { it.path }
+                            state.copy(
+                                selectedPaths = emptySet(),
+                                viewingFile = if (closeViewer) null else state.viewingFile,
+                            )
+                        }
+                        showFeedback("Usunięto elementy ($deleted) z dysku USB")
+                        refreshAll()
+                    }
+                    .onFailure { err ->
+                        appLogger.logError(AppLogCategory.FILES, "Delete USB items failed", err)
+                        showFeedback(err.message ?: "Nie udało się usunąć elementów z USB")
+                    }
+                return@launch
+            }
+
+            if (!useRecycleBin) {
+                repository.deleteFilesPermanently(localItems.map { it.file })
+                    .onSuccess { deleted ->
+                        val safDeleted = if (safItems.isNotEmpty()) {
+                            safUsb.deleteItems(safItems).getOrDefault(0)
+                        } else {
+                            0
+                        }
+                        val totalDeleted = deleted + safDeleted
+                        if (totalDeleted > 0) {
+                            val label = if (totalDeleted == 1 && items.size == 1) {
+                                "Trwale usunięto „${items.first().name}”"
+                            } else {
+                                "Trwale usunięto elementy ($totalDeleted)"
+                            }
+                            appLogger.log(AppLogCategory.FILES, "Deleted $totalDeleted item(s) permanently (local)")
+                            _uiState.update { state ->
+                                val closeViewer = state.viewingFile?.path in items.map { it.path }
+                                state.copy(
+                                    selectedPaths = emptySet(),
+                                    viewingFile = if (closeViewer) null else state.viewingFile,
+                                )
+                            }
+                            showFeedback(label)
+                            refreshAll()
+                        }
+                    }
+                    .onFailure { err ->
+                        appLogger.logError(AppLogCategory.FILES, "Permanent delete failed", err)
+                        showFeedback(err.message ?: "Nie udało się usunąć elementów")
+                    }
+                return@launch
+            }
+
+            repository.moveToTrash(localItems.map { it.file })
+                .onSuccess { entries ->
+                    if (safItems.isNotEmpty()) {
+                        safUsb.deleteItems(safItems)
+                    }
+                    if (entries.isNotEmpty()) {
+                        val label = if (entries.size == 1) {
+                            "Przeniesiono „${entries.first().displayName}” do Kosza"
+                        } else {
+                            "Przeniesiono elementy (${entries.size}) do Kosza"
+                        }
+                        appLogger.log(AppLogCategory.FILES, "Moved ${entries.size} item(s) to Recycle Bin")
+                        _uiState.update { state ->
+                            val closeViewer = state.viewingFile?.path in items.map { it.path }
+                            state.copy(
+                                selectedPaths = emptySet(),
+                                viewingFile = if (closeViewer) null else state.viewingFile,
+                            )
+                        }
+                        showFeedback(label, UndoAction.RestoreFromTrash(entries))
+                        refreshAll()
+                    }
+                }
+                .onFailure { err ->
+                    appLogger.logError(AppLogCategory.FILES, "Move to Recycle Bin failed", err)
+                    showFeedback(err.message ?: "Nie udało się usunąć elementów")
+                }
+        }
+    }
+
+    fun performUndo(action: UndoAction) {
+        when (action) {
+            is UndoAction.RestoreFromTrash -> {
+                restoreTrashEntriesInternal(action.entries)
+            }
+            is UndoAction.ReverseMove -> {
+                if (transferJob?.isActive == true) {
+                    showFeedback("Trwa już inna operacja")
+                    return
+                }
+                val appContext = getApplication<Application>()
+                transferJob = viewModelScope.launch {
+                    val grouped = LinkedHashMap<File, MutableList<File>>()
+                    for ((oldAbs, newAbs) in action.movedAbsolutePairs) {
+                        val currentFile = File(newAbs)
+                        val origParent = File(oldAbs).parentFile ?: continue
+                        if (currentFile.exists() && origParent.exists()) {
+                            grouped.getOrPut(origParent) { mutableListOf() }.add(currentFile)
+                        }
+                    }
+                    val reversedPairs = mutableListOf<Pair<String, String>>()
+                    var totalSkipped = 0
+                    var totalReplaced = 0
+                    var wasCancelled = false
+                    var lastError: Throwable? = null
+
+                    for ((origParent, files) in grouped) {
+                        val res = repository.transferFiles(
+                            files = files,
+                            targetDir = origParent,
+                            isMove = true,
+                            operationLabel = "Cofanie przeniesienia",
+                            destinationName = origParent.name,
+                            onProgress = { progress ->
+                                _uiState.update { it.copy(transferProgress = progress) }
+                                if (_uiState.value.backgroundFileOpsEnabled || _uiState.value.isTransferBackgrounded) {
+                                    FolioTransferService.startOrUpdate(appContext, progress, ::cancelTransfer)
+                                }
+                            },
+                            onConflict = ::awaitConflict,
+                        )
+                        res.onSuccess { summary ->
+                            reversedPairs.addAll(summary.movedAbsolutePairs)
+                            totalSkipped += summary.skippedCount
+                            totalReplaced += summary.replacedCount
+                            if (summary.cancelled) wasCancelled = true
+                        }.onFailure { err ->
+                            lastError = err
+                        }
+                        if (wasCancelled) break
+                    }
+
+                    FolioTransferService.stop(appContext)
+                    _uiState.update { it.copy(transferProgress = null, isTransferBackgrounded = false, activeConflict = null) }
+                    conflictDeferred = null
+
+                    if (reversedPairs.isNotEmpty()) {
+                        preferences.remapPaths(reversedPairs)
+                    }
+                    when {
+                        wasCancelled -> showFeedback("Anulowano cofanie")
+                        reversedPairs.isNotEmpty() -> {
+                            val msg = buildString {
+                                append("Cofnięto przeniesienie")
+                                if (totalReplaced > 0) append(" (zastąpiono: $totalReplaced)")
+                                if (totalSkipped > 0) append(", pominięto: $totalSkipped")
+                            }
+                            showFeedback(msg)
+                        }
+                        totalSkipped > 0 -> showFeedback("Pominięto konfliktujące elementy: $totalSkipped")
+                        lastError != null -> showFeedback(lastError?.message ?: "Nie udało się cofnąć przeniesienia")
+                    }
+                    refreshAll()
+                }
+            }
+        }
+    }
+
+    fun restoreTrashEntry(entry: TrashEntry) {
+        restoreTrashEntriesInternal(listOf(entry))
+    }
+
+    fun restoreTrashEntries(entries: List<TrashEntry>) {
+        restoreTrashEntriesInternal(entries)
+    }
+
+    private fun restoreTrashEntriesInternal(entries: List<TrashEntry>) {
+        if (entries.isEmpty()) return
+        if (transferJob?.isActive == true) {
+            showFeedback("Trwa już inna operacja")
+            return
+        }
+        transferJob = viewModelScope.launch {
+            val result = repository.restoreFromTrashEntries(
+                entries = entries,
+                onConflict = ::awaitConflict,
+            )
+            _uiState.update { it.copy(activeConflict = null) }
+            conflictDeferred = null
+
+            result.onSuccess { summary ->
+                val message = when {
+                    summary.cancelled -> "Anulowano przywracanie"
+                    summary.completedCount > 0 && entries.size == 1 && summary.skippedCount == 0 -> {
+                        val suffix = if (summary.replacedCount > 0) " (zastąpiono istniejący)" else ""
+                        "Przywrócono „${entries.first().displayName}”$suffix"
+                    }
+                    summary.completedCount > 0 -> buildString {
+                        append("Przywrócono elementy: ${summary.completedCount}")
+                        if (summary.replacedCount > 0) append(" (zastąpiono: ${summary.replacedCount})")
+                        if (summary.skippedCount > 0) append(", pominięto: ${summary.skippedCount}")
+                    }
+                    summary.skippedCount > 0 -> "Pominięto konfliktujące elementy: ${summary.skippedCount}"
+                    else -> "Brak elementów do przywrócenia"
+                }
+                showFeedback(message)
+                refreshAll()
+            }.onFailure { err ->
+                showFeedback(err.message ?: "Przywracanie nie powiodło się")
+                refreshAll()
+            }
+        }
+    }
+
+    fun deleteTrashEntryPermanently(entry: TrashEntry) {
+        deleteTrashEntriesPermanently(listOf(entry))
+    }
+
+    fun deleteTrashEntriesPermanently(entries: List<TrashEntry>) {
+        if (entries.isEmpty()) return
+        viewModelScope.launch {
+            var deleted = 0
+            entries.forEach { entry ->
+                repository.deletePermanently(entry).onSuccess { deleted++ }
+            }
+            if (deleted > 0) {
+                val msg = if (deleted == 1 && entries.size == 1) {
+                    "Trwale usunięto „${entries.first().displayName}”"
+                } else {
+                    "Trwale usunięto elementy ($deleted)"
+                }
+                showFeedback(msg)
+            }
+            refreshAll()
+        }
+    }
+
+    fun emptyTrash() {
+        viewModelScope.launch {
+            repository.emptyTrash()
+                .onSuccess {
+                    showFeedback("Opróżniono Kosz")
+                    refreshAll()
+                }
+        }
+    }
 
 
     
