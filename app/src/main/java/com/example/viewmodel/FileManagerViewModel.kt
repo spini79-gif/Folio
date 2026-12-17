@@ -168,7 +168,7 @@ data class FileManagerUiState(
     val isRootDriveActive: Boolean
         get() = activeDrive?.isRoot == true
     val activeRootLabel: String
-        get() = activeDrive?.label ?: "Internal Storage"
+        get() = activeDrive?.label ?: "Pamięć wewnętrzna"
 }
 
 class FileManagerViewModel(application: Application) : AndroidViewModel(application) {
@@ -210,7 +210,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 drives = drives,
                 activeDriveId = drives.firstOrNull()?.id ?: "internal_primary",
                 currentDirPath = root.absolutePath,
-                breadcrumbs = repository.buildBreadcrumbs(root, root, "Internal Storage"),
+                breadcrumbs = repository.buildBreadcrumbs(root, root, "Pamięć wewnętrzna"),
                 hasSavedSettingsSnapshot = settingsBackup.hasSavedSnapshot(),
             )
         }
@@ -398,7 +398,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             AppLogCategory.APP,
             if (enabled) "Drag and drop files enabled" else "Drag and drop files disabled",
         )
-        showFeedback(if (enabled) "Drag and drop enabled" else "Drag and drop disabled")
+        showFeedback(if (enabled) "Włączono przeciąganie i upuszczanie" else "Wyłączono przeciąganie i upuszczanie")
     }
 
     fun updateThemeConfig(transform: (ThemeConfig) -> ThemeConfig) {
@@ -412,7 +412,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         _uiState.update { it.copy(themeConfig = defaults) }
         viewModelScope.launch { preferences.saveThemeConfig(defaults) }
         appLogger.log(AppLogCategory.APP, "Theme settings reset to defaults")
-        showFeedback("Theme reset to defaults")
+        showFeedback("Przywrócono domyślny motyw")
     }
 
     private fun buildCurrentPrefsSnapshot(): UserPrefsState {
@@ -459,14 +459,14 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             }
             if (result.isSuccess) {
                 appLogger.log(AppLogCategory.APP, "Saved all settings & local snapshot")
-                showFeedback("All settings saved")
+                showFeedback("Zapisano wszystkie ustawienia")
             } else {
                 appLogger.log(
                     AppLogCategory.APP,
                     "Settings saved to preferences; snapshot failed: ${result.exceptionOrNull()?.message}",
                     AppLogLevel.WARN,
                 )
-                showFeedback("Settings saved")
+                showFeedback("Zapisano ustawienia")
             }
         }
     }
@@ -475,9 +475,9 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             val loaded = settingsBackup.loadLocalSnapshot()
             loaded.onSuccess { restored ->
-                applyImportedSettings(restored, sourceLabel = "saved snapshot")
+                applyImportedSettings(restored, sourceLabel = "zapisanej kopii")
             }.onFailure { err ->
-                showFeedback(err.message ?: "No saved settings snapshot available")
+                showFeedback(err.message ?: "Brak zapisanej kopii ustawień")
             }
         }
     }
@@ -497,10 +497,10 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             }
             exported.onSuccess {
                 appLogger.log(AppLogCategory.APP, "Exported all settings to JSON file")
-                showFeedback("All settings exported to JSON")
+                showFeedback("Wyeksportowano wszystkie ustawienia do JSON")
             }.onFailure { err ->
                 appLogger.log(AppLogCategory.APP, "Settings export failed: ${err.message}", AppLogLevel.ERROR)
-                showFeedback("Export failed: ${err.message ?: "Unknown error"}")
+                showFeedback("Błąd eksportu: ${err.message ?: "Nieznany błąd"}")
             }
         }
     }
@@ -509,10 +509,10 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch {
             val imported = settingsBackup.importFromUri(uri)
             imported.onSuccess { restored ->
-                applyImportedSettings(restored, sourceLabel = "backup file")
+                applyImportedSettings(restored, sourceLabel = "pliku kopii")
             }.onFailure { err ->
                 appLogger.log(AppLogCategory.APP, "Settings import failed: ${err.message}", AppLogLevel.ERROR)
-                showFeedback("Import failed: invalid or unreadable settings file")
+                showFeedback("Błąd importu: nieprawidłowy lub nieczytelny plik ustawień")
             }
         }
     }
@@ -548,7 +548,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             )
         }
         appLogger.log(AppLogCategory.APP, "Restored all settings from $sourceLabel")
-        showFeedback("All settings restored from $sourceLabel")
+        showFeedback("Przywrócono wszystkie ustawienia z $sourceLabel")
         refreshAll()
     }
 
@@ -581,7 +581,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             preferences.setSortOption(SortOption.NAME_ASC)
         }
         appLogger.log(AppLogCategory.APP, "Files tab customization reset to defaults")
-        showFeedback("Files tab reset to defaults")
+        showFeedback("Przywrócono domyślny układ zakładki Pliki")
     }
 
     fun setFilesQuickFilter(filter: FilesQuickFilter) {
@@ -596,7 +596,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             if (enabled) "Recycle Bin enabled (30-day auto-delete)" else "Recycle Bin disabled (permanent delete)",
         )
         showFeedback(
-            if (enabled) "Recycle Bin turned on (30-day retention)" else "Recycle Bin turned off — deletions will be permanent"
+            if (enabled) "Włączono Kosz (30 dni przechowywania)" else "Wyłączono Kosz — usuwanie będzie trwałe"
         )
     }
 
@@ -616,7 +616,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             if (enabled) "Background file operations enabled" else "Background file operations disabled",
         )
         showFeedback(
-            if (enabled) "Background file operations enabled" else "Background file operations disabled"
+            if (enabled) "Włączono operacje na plikach w tle" else "Wyłączono operacje na plikach w tle"
         )
     }
 
@@ -640,7 +640,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         appLogger.setEnabled(enabled)
         _uiState.update { it.copy(appLoggingEnabled = enabled) }
         viewModelScope.launch { preferences.setAppLoggingEnabled(enabled) }
-        showFeedback(if (enabled) "Whole-app logging enabled" else "Whole-app logging turned off")
+        showFeedback(if (enabled) "Włączono dziennik diagnostyczny" else "Wyłączono dziennik diagnostyczny")
     }
 
     fun openAppLogs() {
@@ -655,7 +655,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         _uiState.update { it.copy(pinnedFoldersEnabled = enabled) }
         viewModelScope.launch { preferences.setPinnedFoldersEnabled(enabled) }
         appLogger.log(AppLogCategory.APP, if (enabled) "Pinned folders enabled" else "Pinned folders disabled")
-        showFeedback(if (enabled) "Pinned folders enabled" else "Pinned folders disabled")
+        showFeedback(if (enabled) "Włączono przypięte foldery" else "Wyłączono przypięte foldery")
     }
 
     fun togglePinFolder(item: FileItem) {
@@ -666,7 +666,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 AppLogCategory.FILES,
                 if (nowPinned) "Pinned folder to Quick Access" else "Unpinned folder from Quick Access",
             )
-            showFeedback(if (nowPinned) "Pinned \"${item.name}\"" else "Unpinned \"${item.name}\"")
+            showFeedback(if (nowPinned) "Przypięto „${item.name}”" else "Odpięto „${item.name}”")
         }
     }
 
@@ -684,7 +684,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         }
         viewModelScope.launch { preferences.setStorageCleanerEnabled(enabled) }
         appLogger.log(AppLogCategory.APP, if (enabled) "Storage Cleaner enabled" else "Storage Cleaner disabled")
-        showFeedback(if (enabled) "Storage Cleaner enabled" else "Storage Cleaner disabled")
+        showFeedback(if (enabled) "Włączono czyszczenie pamięci" else "Wyłączono czyszczenie pamięci")
     }
 
     fun openStorageCleaner() {
@@ -719,7 +719,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             _uiState.update {
                 it.copy(
                     isScanningCleaner = true,
-                    cleanerProgress = StorageCleanerProgress(0, "Scanning ${drive.label}…", ""),
+                    cleanerProgress = StorageCleanerProgress(0, "Skanowanie: ${drive.label}…", ""),
                 )
             }
             try {
@@ -747,7 +747,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 throw ce
             } catch (err: Exception) {
                 _uiState.update { it.copy(isScanningCleaner = false, cleanerProgress = null) }
-                showFeedback(err.message ?: "Storage scan failed")
+                showFeedback(err.message ?: "Błąd skanowania pamięci")
             }
         }
     }
@@ -756,21 +756,21 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         cleanerScanJob?.cancel()
         cleanerScanJob = null
         _uiState.update { it.copy(isScanningCleaner = false, cleanerProgress = null) }
-        showFeedback("Storage scan cancelled")
+        showFeedback("Anulowano skanowanie pamięci")
     }
 
     fun setFileInspectorEnabled(enabled: Boolean) {
         _uiState.update { it.copy(fileInspectorEnabled = enabled) }
         viewModelScope.launch { preferences.setFileInspectorEnabled(enabled) }
         appLogger.log(AppLogCategory.APP, if (enabled) "Details & Checksum Inspector enabled" else "Details & Checksum Inspector disabled")
-        showFeedback(if (enabled) "Details & Checksum Inspector enabled" else "Details & Checksum Inspector disabled")
+        showFeedback(if (enabled) "Włączono właściwości i sumy kontrolne" else "Wyłączono właściwości i sumy kontrolne")
     }
 
     fun setShowHiddenFiles(show: Boolean) {
         _uiState.update { it.copy(showHiddenFiles = show) }
         viewModelScope.launch { preferences.setShowHiddenFiles(show) }
         appLogger.log(AppLogCategory.APP, if (show) "Show hidden files enabled" else "Show hidden files disabled")
-        showFeedback(if (show) "Hidden files visible" else "Hidden files hidden")
+        showFeedback(if (show) "Ukryte pliki są widoczne" else "Ukryte pliki są schowane")
     }
 
     fun setShowFolderSizes(show: Boolean) {
@@ -781,14 +781,14 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         _uiState.update { it.copy(showFolderSizes = show) }
         viewModelScope.launch { preferences.setShowFolderSizes(show) }
         appLogger.log(AppLogCategory.APP, if (show) "Show folder sizes enabled" else "Show folder sizes disabled")
-        showFeedback(if (show) "Folder sizes enabled" else "Folder sizes hidden")
+        showFeedback(if (show) "Włączono rozmiary folderów" else "Ukryto rozmiary folderów")
     }
 
     fun setShowFileTimestamps(show: Boolean) {
         _uiState.update { it.copy(showFileTimestamps = show) }
         viewModelScope.launch { preferences.setShowFileTimestamps(show) }
         appLogger.log(AppLogCategory.APP, if (show) "File list timestamps enabled" else "File list timestamps disabled")
-        showFeedback(if (show) "Timestamps shown in lists" else "Timestamps moved to Properties only")
+        showFeedback(if (show) "Daty modyfikacji widoczne na liście" else "Daty modyfikacji tylko we właściwościach")
     }
 
     fun notifyFeedback(message: String) {
@@ -806,7 +806,6 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             drives = state.drives,
         )
     }
-
     private fun listAllDrives(
         rootEnabled: Boolean = _uiState.value.rootModeEnabled,
         rootStatus: RootStatus = _uiState.value.rootStatus,
@@ -839,7 +838,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                         activeDriveId = fallbackId,
                         currentDirPath = restoredCanonical,
                         canNavigateUp = restoredCanonical != fallbackRootCanonical,
-                        breadcrumbs = repository.buildBreadcrumbs(restoredLocal, fallbackRoot, fallback?.label ?: "Internal Storage"),
+                        breadcrumbs = repository.buildBreadcrumbs(restoredLocal, fallbackRoot, fallback?.label ?: "Pamięć wewnętrzna"),
                         selectedPaths = emptySet(),
                     )
                 } else {
@@ -854,7 +853,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 rememberDriveLocation(fallbackId, restoredCanonical)
             }
             appLogger.log(AppLogCategory.APP, "Root Mode disabled")
-            showFeedback("Root Explorer disabled")
+            showFeedback("Wyłączono eksplorator Root")
             if (leavingRoot) refreshAll()
             return
         }
@@ -874,9 +873,9 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                         drives = updatedDrives,
                     )
                 }
-                val mgr = status.managerName ?: "Superuser"
+                val mgr = status.managerName ?: "Superużytkownik"
                 appLogger.log(AppLogCategory.APP, "Root access granted via $mgr (${status.suVersion ?: status.suBinaryPath})")
-                showFeedback("Root Explorer enabled ($mgr)")
+                showFeedback("Włączono eksplorator Root ($mgr)")
             } else {
                 preferences.setRootModeEnabled(false)
                 _uiState.update {
@@ -892,7 +891,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                     "Root check failed (${status.availability}): ${status.errorMessage}",
                     AppLogLevel.WARN,
                 )
-                showFeedback(status.errorMessage ?: "Root access unavailable")
+                showFeedback(status.errorMessage ?: "Dostęp Root jest niedostępny")
             }
         }
     }
@@ -936,16 +935,16 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 }
                 if (!silent) {
                     if (status.isGranted) {
-                        val mgr = status.managerName ?: "Superuser"
+                        val mgr = status.managerName ?: "Superużytkownik"
                         appLogger.log(AppLogCategory.APP, "Root test succeeded: uid=0 via $mgr")
-                        showFeedback("Root access verified ($mgr · uid=0)")
+                        showFeedback("Zweryfikowano dostęp Root ($mgr · uid=0)")
                     } else {
                         appLogger.log(
                             AppLogCategory.APP,
                             "Root test failed (${status.availability}): ${status.errorMessage}",
                             AppLogLevel.WARN,
                         )
-                        showFeedback(status.errorMessage ?: "Device is not rooted or permission was denied")
+                        showFeedback(status.errorMessage ?: "Urządzenie nie ma roota lub odmówiono uprawnień")
                     }
                 } else if (status.isGranted) {
                     refreshAll()
@@ -957,7 +956,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
     fun openRootDrive() {
         val state = _uiState.value
         if (!state.rootModeEnabled || !state.rootStatus.isGranted) {
-            showFeedback("Enable Root Mode in Settings first")
+            showFeedback("Najpierw włącz tryb Root w Ustawieniach")
             return
         }
         val drives = listAllDrives()
@@ -980,12 +979,12 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                             currentRootMountInfo = updated ?: mountInfo.copy(isReadWrite = readWrite),
                         )
                     }
-                    showFeedback("Mounted ${mountInfo.mountPoint} as $label")
+                    showFeedback("Zamontowano ${mountInfo.mountPoint} w trybie $label")
                 }
                 .onFailure { err ->
                     appLogger.logError(AppLogCategory.APP, "Remount ${mountInfo.mountPoint} failed", err)
                     _uiState.update { it.copy(isRemountingRoot = false) }
-                    showFeedback(err.message ?: "Remount failed")
+                    showFeedback(err.message ?: "Nie udało się przemontować partycji")
                 }
         }
     }
@@ -1009,7 +1008,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                         AppLogCategory.FILES,
                         "Updated root permissions (${AppLogSanitizer.describeRootArea(item.path)}): mode=$octalMode$recSuffix",
                     )
-                    showFeedback("Updated permissions on \"${item.name}\" ($octalMode)")
+                    showFeedback("Zaktualizowano uprawnienia dla „${item.name}” ($octalMode)")
                     refreshAll()
                 }
                 .onFailure { err ->
@@ -1018,7 +1017,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                         "chmod/chown failed (${AppLogSanitizer.describeRootArea(item.path)})",
                         err,
                     )
-                    showFeedback(err.message ?: "Failed to update permissions")
+                    showFeedback(err.message ?: "Nie udało się zaktualizować uprawnień")
                 }
         }
     }
@@ -1058,12 +1057,12 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             it.isRemovable && it.isDirectlyAccessible
         } ?: StorageDrive(
             id = drive?.id ?: "saf_${treeUri.hashCode()}",
-            label = drive?.label ?: "USB Drive",
+            label = drive?.label ?: "Dysk USB",
             rootPath = null,
             isInternal = false,
             isRemovable = true,
             isMounted = true,
-            stateLabel = "Mounted",
+            stateLabel = "Zamontowany",
             safTreeUri = treeUri.toString(),
             volumeUuid = drive?.volumeUuid,
         )
@@ -1071,11 +1070,11 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         val updatedDrives = if (drives.any { it.id == matched.id }) drives else drives + matched
         if (_uiState.value.showStorageSpeedTest) {
             _uiState.update { it.copy(drives = updatedDrives, pendingSafGrantDrive = null) }
-            showFeedback("Unlocked \"${matched.label}\" — ready for speed test")
+            showFeedback("Odblokowano „${matched.label}” — gotowy do testu prędkości")
         } else {
             _uiState.update { it.copy(pendingSafGrantDrive = null) }
             openMountedDrive(matched, updatedDrives)
-            showFeedback("Unlocked \"${matched.label}\" inside Folio")
+            showFeedback("Odblokowano „${matched.label}” w Folio")
         }
     }
 
@@ -1099,12 +1098,12 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                     activeDriveId = primaryId,
                     currentDirPath = restoredPath,
                     canNavigateUp = restoredPath != rootCanonical,
-                    breadcrumbs = repository.buildBreadcrumbs(restoredDir, root, primaryDrive?.label ?: "Internal Storage"),
+                    breadcrumbs = repository.buildBreadcrumbs(restoredDir, root, primaryDrive?.label ?: "Pamięć wewnętrzna"),
                     isLoading = true,
                 )
             }
             appLogger.log(AppLogCategory.APP, "All Files Access enabled")
-            showFeedback("Internal Storage access enabled")
+            showFeedback("Włączono dostęp do pamięci wewnętrznej")
             refreshAll(forceMetadata = true)
         } else {
             _uiState.update { it.copy(hasAllFilesAccess = granted) }
@@ -1126,7 +1125,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             val rootCanonical = runCatching { root.canonicalPath }.getOrDefault(root.absolutePath)
             val restoredDir = resolveLocalDirectoryOrNearestAncestor(lastDirByDrive[fallbackId], root)
             val restoredPath = runCatching { restoredDir.canonicalPath }.getOrDefault(restoredDir.absolutePath)
-            val label = fallback?.label ?: "Internal Storage"
+            val label = fallback?.label ?: "Pamięć wewnętrzna"
             _uiState.update {
                 it.copy(
                     drives = drives,
@@ -1143,7 +1142,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         if (notify) {
             val usbCount = drives.count { it.isRemovable }
             appLogger.log(AppLogCategory.USB, "Refreshed drives: ${drives.size} total, $usbCount removable")
-            showFeedback(if (usbCount > 0) "Detected $usbCount USB drive(s)" else "No USB drives detected")
+            showFeedback(if (usbCount > 0) "Wykryte dyski USB: $usbCount" else "Nie wykryto dysków USB")
         }
         refreshAll()
     }
@@ -1166,7 +1165,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 if (matched != null) {
                     appLogger.log(AppLogCategory.USB, "Auto-opened mounted ${AppLogSanitizer.describeDrive(matched)}")
                     openMountedDrive(matched, mountedDrives)
-                    showFeedback("Mounted ${matched.label}")
+                    showFeedback("Zamontowano ${matched.label}")
                     return
                 }
             }
@@ -1181,8 +1180,6 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         }
 
         refreshDrives(notify = false)
-        // Android's vold daemon often finishes mounting a newly attached USB OTG drive
-        // 1-2.5 seconds after ACTION_USB_DEVICE_ATTACHED. Re-check briefly so the drive opens seamlessly.
         usbPollJob?.cancel()
         usbPollJob = viewModelScope.launch {
             delay(1000L)
@@ -1198,7 +1195,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         val mountedUsb = drives.firstOrNull { it.isRemovable && it.isMounted && it.isDirectlyAccessible }
         if (mountedUsb != null) {
             openMountedDrive(mountedUsb, drives)
-            showFeedback("Opened ${mountedUsb.label}")
+            showFeedback("Otwarto ${mountedUsb.label}")
             return
         }
         val needsUnlock = drives.firstOrNull { it.needsSafGrant }
@@ -1207,7 +1204,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             return
         }
         _uiState.update { it.copy(currentTab = AppTab.FILES, drives = drives) }
-        showFeedback("USB drive connected — mounting inside Folio…")
+        showFeedback("Podłączono dysk USB — montowanie w Folio…")
         usbPollJob?.cancel()
         usbPollJob = viewModelScope.launch {
             repeat(6) {
@@ -1216,7 +1213,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 val ready = latest.firstOrNull { it.isRemovable && it.isMounted && it.isDirectlyAccessible }
                 if (ready != null) {
                     openMountedDrive(ready, latest)
-                    showFeedback("Opened ${ready.label}")
+                    showFeedback("Otwarto ${ready.label}")
                     return@launch
                 }
                 val grantable = latest.firstOrNull { it.needsSafGrant }
@@ -1266,7 +1263,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
 
         if (matched != null) {
             openMountedDrive(matched, latestDrives)
-            showFeedback("Opened ${matched.label}")
+            showFeedback("Otwarto ${matched.label}")
         } else {
             val unlockCandidate = latestDrives.firstOrNull { it.needsSafGrant }
             if (unlockCandidate != null) {
@@ -1288,7 +1285,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             if (rootDrive != null) {
                 openMountedDrive(rootDrive, latestDrives)
             } else {
-                showFeedback("Enable Root Mode in Settings to browse /")
+                showFeedback("Włącz tryb Root w Ustawieniach, aby przeglądać /")
             }
             return
         }
@@ -1314,7 +1311,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         }
 
         _uiState.update { it.copy(drives = latestDrives) }
-        showFeedback("Mounting ${resolved.label}…")
+        showFeedback("Montowanie: ${resolved.label}…")
         usbPollJob?.cancel()
         usbPollJob = viewModelScope.launch {
             repeat(4) {
@@ -1333,7 +1330,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 }
                 _uiState.update { it.copy(drives = refreshed) }
             }
-            showFeedback("${resolved.label} is not mounted yet — check the USB connection or tap Refresh")
+            showFeedback("${resolved.label} nie jest jeszcze zamontowany — sprawdź połączenie USB lub dotknij Odśwież")
         }
     }
 
@@ -1342,7 +1339,6 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         latestDrives: List<StorageDrive>,
         forceRoot: Boolean = false,
     ) {
-        // Save the outgoing drive's current folder before switching drives
         val previous = _uiState.value
         if (previous.activeDriveId.isNotBlank() && previous.currentDirPath.isNotBlank()) {
             lastDirByDrive[previous.activeDriveId] = previous.currentDirPath
@@ -1449,17 +1445,13 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 } else {
                     _uiState.update { it.copy(drives = drives) }
                 }
-                showFeedback("Formatted \"${drive.label}\" ($deletedCount item(s) erased)")
+                showFeedback("Sformatowano „${drive.label}” (usunięte elementy: $deletedCount)")
                 refreshAll(forceMetadata = true)
             }.onFailure { err ->
-                showFeedback(err.message ?: "Could not format ${drive.label}")
+                showFeedback(err.message ?: "Nie udało się sformatować ${drive.label}")
             }
         }
     }
-
-    // ============================================================================================
-    // USB Partition Manager & Low-Level Formatter (MBR/GPT · FAT32/exFAT · Quick Format)
-    // ============================================================================================
 
     fun openPartitionManager() {
         appLogger.log(AppLogCategory.USB, "Opened Partition & Format Manager")
@@ -1512,7 +1504,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
         } else {
             _uiState.update {
                 it.copy(
-                    usbPartitionError = "USB Host hardware permission was denied. Grant access to inspect or format USB partitions."
+                    usbPartitionError = "Odmówiono uprawnień hosta USB. Przyznaj dostęp, aby sprawdzić lub sformatować partycje USB."
                 )
             }
         }
@@ -1546,7 +1538,7 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update {
                     it.copy(
                         isInspectingUsb = false,
-                        usbPartitionError = err.message ?: "Could not read USB disk geometry.",
+                        usbPartitionError = err.message ?: "Nie udało się odczytać geometrii dysku USB.",
                     )
                 }
             }
@@ -1565,8 +1557,8 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 usbPartitionError = null,
                 usbFormatCompletedSummary = null,
                 usbFormatProgress = UsbFormatProgress(
-                    stageTitle = "Opening USB Drive…",
-                    detail = "Claiming exclusive USB Mass Storage interface…",
+                    stageTitle = "Otwieranie dysku USB…",
+                    detail = "Przejmowanie wyłącznego dostępu do pamięci masowej USB…",
                     bytesProcessed = 0L,
                     totalBytes = 100L,
                     speedBytesPerSec = 0L,
@@ -1597,10 +1589,10 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                             },
                         )
                         buildString {
-                            append("Formatted \"${dev.deviceInfo.displayName}\" using ${scheme.label} (${mode.label}):\n")
+                            append("Sformatowano „${dev.deviceInfo.displayName}” (${scheme.label} · ${mode.label}):\n")
                             planned.forEach { p ->
                                 val size = formatFileSize(p.sectorCount * dev.blockSize.toLong())
-                                append("• #${p.index} \"${p.label}\" — ${p.filesystem.label} ($size)\n")
+                                append("• #${p.index} „${p.label}” — ${p.filesystem.label} ($size)\n")
                             }
                         }.trimEnd()
                     }
@@ -1617,13 +1609,13 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             } catch (_: CancellationException) {
                 appLogger.log(AppLogCategory.USB, "USB format cancelled by user", AppLogLevel.WARN)
                 _uiState.update { it.copy(usbFormatProgress = null) }
-                showFeedback("USB formatting cancelled")
+                showFeedback("Anulowano formatowanie USB")
             } catch (err: Throwable) {
                 appLogger.logError(AppLogCategory.USB, "USB format failed", err)
                 _uiState.update {
                     it.copy(
                         usbFormatProgress = null,
-                        usbPartitionError = err.message ?: "USB formatting failed.",
+                        usbPartitionError = err.message ?: "Formatowanie USB nie powiodło się.",
                     )
                 }
             }
@@ -1641,1648 +1633,6 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
     fun dismissUsbPartitionError() {
         _uiState.update { it.copy(usbPartitionError = null) }
     }
-
-    fun selectTab(tab: AppTab) {
-        appLogger.log(AppLogCategory.NAV, "Switched tab to ${tab.name}")
-        _uiState.update {
-            it.copy(
-                currentTab = tab,
-                selectedPaths = emptySet(),
-                isSearchActive = false,
-                searchQuery = "",
-            )
-        }
-        refreshAll()
-    }
-
-    fun navigateToDirectory(path: String) {
-        if (_uiState.value.isRootDriveActive && !path.startsWith("content://")) {
-            val norm = rootShell.normalizePath(path)
-            appLogger.log(AppLogCategory.NAV, "Opened root directory (${AppLogSanitizer.describeRootArea(norm)})")
-            rememberDriveLocation(ROOT_DRIVE_ID, norm)
-            _uiState.update {
-                it.copy(
-                    currentTab = AppTab.FILES,
-                    activeDriveId = ROOT_DRIVE_ID,
-                    currentDirPath = norm,
-                    canNavigateUp = norm != "/",
-                    breadcrumbs = rootShell.buildBreadcrumbs(norm),
-                    selectedPaths = emptySet(),
-                    isSearchActive = false,
-                    searchQuery = "",
-                    isLoading = true,
-                )
-            }
-            refreshAll()
-            return
-        }
-
-        if (path.startsWith("content://")) {
-            val drives = _uiState.value.drives.ifEmpty { listAllDrives() }
-            val matchingDrive = drives.firstOrNull { it.id == _uiState.value.activeDriveId && it.isSafDrive }
-                ?: drives.firstOrNull { drive ->
-                    drive.isSafDrive && !drive.volumeUuid.isNullOrBlank() &&
-                        path.contains(drive.volumeUuid, ignoreCase = true)
-                }
-                ?: drives.firstOrNull { it.isSafDrive }
-                ?: return
-            val treeUri = Uri.parse(matchingDrive.safTreeUri!!)
-            val rootUriStr = safUsb.rootDocUriString(treeUri)
-            rememberDriveLocation(matchingDrive.id, path)
-            _uiState.update {
-                it.copy(
-                    currentTab = AppTab.FILES,
-                    activeDriveId = matchingDrive.id,
-                    currentDirPath = path,
-                    canNavigateUp = path != rootUriStr,
-                    breadcrumbs = safUsb.buildBreadcrumbs(treeUri, path, matchingDrive.label),
-                    selectedPaths = emptySet(),
-                    isSearchActive = false,
-                    searchQuery = "",
-                )
-            }
-            refreshAll()
-            return
-        }
-
-        val dir = File(path)
-        if (!dir.exists() || !dir.isDirectory || !repository.isInsideAllowedStorage(dir)) return
-        val canonicalDir = runCatching { dir.canonicalPath }.getOrDefault(dir.absolutePath)
-
-        // Match which drive contains this directory
-        val drives = _uiState.value.drives.ifEmpty { listAllDrives() }
-        val matchingDrive = drives.firstOrNull { drive ->
-            if (drive.isRoot) return@firstOrNull false
-            val rp = drive.rootPath ?: return@firstOrNull false
-            repository.isInsideRoot(dir, File(rp))
-        }
-        val targetDriveId = matchingDrive?.id ?: _uiState.value.activeDriveId
-        val rootDir = File(matchingDrive?.rootPath ?: activeRootPath())
-        val rootPath = runCatching { rootDir.canonicalPath }.getOrDefault(rootDir.absolutePath)
-        val rootLabel = matchingDrive?.label ?: _uiState.value.activeRootLabel
-
-        appLogger.log(AppLogCategory.NAV, "Opened directory (${AppLogSanitizer.describeStorageTier(canonicalDir)})")
-        rememberDriveLocation(targetDriveId, canonicalDir)
-        _uiState.update {
-            it.copy(
-                currentTab = AppTab.FILES,
-                activeDriveId = targetDriveId,
-                currentDirPath = canonicalDir,
-                canNavigateUp = canonicalDir != rootPath,
-                breadcrumbs = repository.buildBreadcrumbs(dir, rootDir, rootLabel),
-                selectedPaths = emptySet(),
-                isSearchActive = false,
-                searchQuery = "",
-            )
-        }
-        refreshAll()
-    }
-
-    fun navigateUp(): Boolean {
-        val currentPath = _uiState.value.currentDirPath
-        if (_uiState.value.isRootDriveActive) {
-            val parent = rootShell.parentPath(currentPath) ?: return false
-            navigateToDirectory(parent)
-            return true
-        }
-        if (currentPath.startsWith("content://")) {
-            val safTree = _uiState.value.activeDrive?.safTreeUri ?: return false
-            val parent = safUsb.parentDocUriString(Uri.parse(safTree), currentPath) ?: return false
-            navigateToDirectory(parent)
-            return true
-        }
-        val rootPath = activeRootPath()
-        val current = File(currentPath)
-        val currentCanonical = runCatching { current.canonicalPath }.getOrDefault(current.absolutePath)
-        if (currentCanonical == rootPath) return false
-        val parent = current.parentFile ?: activeRootFile()
-        navigateToDirectory(parent.absolutePath)
-        return true
-    }
-
-    fun openItem(item: FileItem) {
-        if (item.isDirectory) {
-            navigateToDirectory(item.path)
-            return
-        }
-
-        if (item.isRootItem) {
-            viewModelScope.launch {
-                showFeedback("Opening \"${item.name}\" as root…")
-                rootShell.materializeToCache(item)
-                    .onSuccess { cachedFile ->
-                        val localPreviewItem = item.copy(
-                            path = cachedFile.absolutePath,
-                            sizeBytes = cachedFile.length(),
-                        )
-                        viewingSafOrigin = null
-                        viewingRootOrigin = cachedFile.absolutePath to item.path
-                        notificationAutoDismissJob?.cancel()
-                        appLogger.log(AppLogCategory.VIEWER, "Opened root file (${AppLogSanitizer.describeFile(item)})")
-                        _uiState.update {
-                            it.copy(
-                                viewingFile = localPreviewItem,
-                                viewerSiblingImages = if (item.type == FileType.IMAGE) listOf(localPreviewItem) else emptyList(),
-                                viewerSiblingAudio = if (item.type == FileType.AUDIO) listOf(localPreviewItem) else emptyList(),
-                                activeNotification = null,
-                                feedback = null,
-                            )
-                        }
-                    }
-                    .onFailure { err ->
-                        appLogger.logError(AppLogCategory.VIEWER, "Failed to open root file (${AppLogSanitizer.describeFile(item)})", err)
-                        showFeedback(err.message ?: "Could not open \"${item.name}\" as root")
-                    }
-            }
-            return
-        }
-
-        if (item.isSafUri) {
-            viewModelScope.launch {
-                showFeedback("Opening \"${item.name}\" from USB…")
-                safUsb.materializeToCache(item)
-                    .onSuccess { cachedFile ->
-                        val localPreviewItem = item.copy(
-                            path = cachedFile.absolutePath,
-                            sizeBytes = cachedFile.length(),
-                        )
-                        viewingRootOrigin = null
-                        viewingSafOrigin = cachedFile.absolutePath to item.path
-                        notificationAutoDismissJob?.cancel()
-                        _uiState.update {
-                            it.copy(
-                                viewingFile = localPreviewItem,
-                                viewerSiblingImages = if (item.type == FileType.IMAGE) listOf(localPreviewItem) else emptyList(),
-                                viewerSiblingAudio = if (item.type == FileType.AUDIO) listOf(localPreviewItem) else emptyList(),
-                                activeNotification = null,
-                                feedback = null,
-                            )
-                        }
-                    }
-                    .onFailure { err ->
-                        showFeedback(err.message ?: "Could not open \"${item.name}\" from USB")
-                    }
-            }
-            return
-        }
-
-        viewingSafOrigin = null
-        viewingRootOrigin = null
-        appLogger.log(AppLogCategory.VIEWER, "Opened file (${AppLogSanitizer.describeFile(item)})")
-        // Open viewer IMMEDIATELY on single tap — no async delay, cannot be clobbered by DataStore refresh!
-        val immediateSiblings = if (item.type == FileType.IMAGE) {
-            val fromCurrentList = _uiState.value.items.filter { it.type == FileType.IMAGE }
-            if (fromCurrentList.any { it.path == item.path }) fromCurrentList else listOf(item)
-        } else {
-            emptyList()
-        }
-        val immediateAudioSiblings = if (item.type == FileType.AUDIO) {
-            val fromCurrentList = _uiState.value.items.filter { it.type == FileType.AUDIO }
-            if (fromCurrentList.any { it.path == item.path }) fromCurrentList else listOf(item)
-        } else {
-            emptyList()
-        }
-
-        _uiState.update {
-            it.copy(
-                viewingFile = item,
-                viewerSiblingImages = immediateSiblings,
-                viewerSiblingAudio = immediateAudioSiblings,
-            )
-        }
-
-        viewModelScope.launch {
-            preferences.recordRecentOpen(item.path)
-            if (item.type == FileType.IMAGE || item.type == FileType.AUDIO) {
-                val parent = item.file.parentFile ?: activeRootFile()
-                val matchingRoot = repository.allowedDriveRoots()
-                    .firstOrNull { repository.isInsideRoot(parent, it) }
-                    ?: activeRootFile()
-                val siblings = repository.listDirectory(
-                    directory = parent,
-                    rootDir = matchingRoot,
-                    sortOption = SortOption.NAME_ASC,
-                ).filter { it.type == item.type }
-
-                if (siblings.isNotEmpty()) {
-                    _uiState.update { state ->
-                        if (state.viewingFile?.path == item.path) {
-                            if (item.type == FileType.IMAGE) {
-                                state.copy(viewerSiblingImages = siblings)
-                            } else {
-                                state.copy(viewerSiblingAudio = siblings)
-                            }
-                        } else {
-                            state
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    fun switchViewerFile(item: FileItem) {
-        _uiState.update { it.copy(viewingFile = item) }
-        viewModelScope.launch {
-            preferences.recordRecentOpen(item.path)
-        }
-    }
-
-    fun closeViewer() {
-        _uiState.update { it.copy(viewingFile = null, viewerSiblingImages = emptyList(), viewerSiblingAudio = emptyList()) }
-        refreshAll()
-    }
-
-    fun printFile(context: Context, item: FileItem) {
-        appLogger.log(AppLogCategory.VIEWER, "Print requested (${AppLogSanitizer.describeFile(item)})")
-        viewModelScope.launch {
-            FilePrintService.printFile(context, item, rootShell)
-                .onFailure { err ->
-                    appLogger.logError(AppLogCategory.VIEWER, "Print failed (${AppLogSanitizer.describeFile(item)})", err)
-                    showFeedback(err.message ?: "Unable to print \"${item.name}\"")
-                }
-        }
-    }
-
-    fun printItems(context: Context, items: List<FileItem>) {
-        if (items.isEmpty()) return
-        if (items.size == 1) {
-            printFile(context, items.first())
-            return
-        }
-        appLogger.log(AppLogCategory.VIEWER, "Batch print requested (${items.size} items)")
-        viewModelScope.launch {
-            FilePrintService.printImages(context, items, rootShell)
-                .onFailure { err ->
-                    appLogger.logError(AppLogCategory.VIEWER, "Batch print failed (${items.size} items)", err)
-                    showFeedback(err.message ?: "Unable to print selected files")
-                }
-        }
-    }
-
-    fun stageClipboard(items: List<FileItem>, mode: ClipboardMode) {
-        if (items.isEmpty()) return
-        val verb = if (mode == ClipboardMode.CUT) "Cut" else "Copied"
-        appLogger.log(AppLogCategory.TRANSFER, "$verb ${items.size} item(s) to clipboard")
-        _uiState.update {
-            it.copy(
-                currentTab = AppTab.FILES,
-                clipboard = FileClipboard(items = items, mode = mode),
-                selectedPaths = emptySet(),
-            )
-        }
-    }
-
-    fun clearClipboard() {
-        _uiState.update { it.copy(clipboard = null) }
-    }
-
-    fun pasteClipboardHere() {
-        val clip = _uiState.value.clipboard ?: return
-        if (_uiState.value.currentTab != AppTab.FILES) {
-            _uiState.update { it.copy(currentTab = AppTab.FILES) }
-            return
-        }
-        val destPath = _uiState.value.currentDirPath
-        val destName = _uiState.value.breadcrumbs.lastOrNull()?.name ?: _uiState.value.activeRootLabel
-        pasteClipboardToFolder(destPath, destName)
-    }
-
-    fun pasteClipboardToFolder(targetFolderPath: String, targetFolderName: String) {
-        val clip = _uiState.value.clipboard ?: return
-        val isMove = clip.mode == ClipboardMode.CUT
-        val opLabel = if (isMove) "Moving" else "Copying"
-        executeTransfer(
-            items = clip.items,
-            targetFolderPath = targetFolderPath,
-            targetFolderName = targetFolderName,
-            isMove = isMove,
-            operationLabel = opLabel,
-            clearClipboardOnSuccess = true,
-        )
-    }
-
-    fun resolveConflict(resolution: ConflictResolution) {
-        val deferred = conflictDeferred
-        conflictDeferred = null
-        _uiState.update { it.copy(activeConflict = null) }
-        deferred?.complete(resolution)
-    }
-
-    private suspend fun awaitConflict(conflict: TransferConflict): ConflictResolution {
-        val deferred = CompletableDeferred<ConflictResolution>()
-        conflictDeferred = deferred
-        _uiState.update { it.copy(activeConflict = conflict, isTransferBackgrounded = false) }
-        return try {
-            deferred.await()
-        } finally {
-            if (conflictDeferred === deferred) conflictDeferred = null
-            _uiState.update { it.copy(activeConflict = null) }
-        }
-    }
-
-    fun cancelTransfer() {
-        conflictDeferred?.cancel()
-        conflictDeferred = null
-        transferJob?.cancel()
-        transferJob = null
-        FolioTransferService.stop(getApplication())
-        _uiState.update {
-            it.copy(
-                transferProgress = null,
-                isTransferBackgrounded = false,
-                activeConflict = null,
-            )
-        }
-        showFeedback("Transfer cancelled")
-        refreshAll()
-    }
-
-    fun toggleSelection(path: String) {
-        _uiState.update { state ->
-            val updated = state.selectedPaths.toMutableSet()
-            if (!updated.add(path)) updated.remove(path)
-            state.copy(selectedPaths = updated)
-        }
-    }
-
-    fun clearSelection() {
-        _uiState.update { it.copy(selectedPaths = emptySet()) }
-    }
-
-    fun selectAllInCurrentView() {
-        _uiState.update { state ->
-            val allPaths = state.items.map { it.path }.toSet()
-            val next = if (allPaths.isNotEmpty() && state.selectedPaths.containsAll(allPaths)) {
-                emptySet()
-            } else {
-                allPaths
-            }
-            state.copy(selectedPaths = next)
-        }
-    }
-
-    fun setSearchActive(active: Boolean) {
-        _uiState.update {
-            it.copy(
-                isSearchActive = active,
-                searchQuery = if (active) it.searchQuery else "",
-            )
-        }
-        refreshAll()
-    }
-
-    fun updateSearchQuery(query: String) {
-        _uiState.update { it.copy(searchQuery = query) }
-        refreshAll()
-    }
-
-    fun setRecentFilter(type: FileType?) {
-        _uiState.update { it.copy(recentFilter = type) }
-    }
-
-    fun toggleViewMode() {
-        val next = if (_uiState.value.viewMode == ViewMode.LIST) ViewMode.GRID else ViewMode.LIST
-        setViewMode(next)
-    }
-
-    fun setViewMode(mode: ViewMode) {
-        _uiState.update { it.copy(viewMode = mode) }
-        viewModelScope.launch { preferences.setViewMode(mode) }
-    }
-
-    fun setSortOption(option: SortOption) {
-        viewModelScope.launch { preferences.setSortOption(option) }
-    }
-
-    fun dismissDragTip() {
-        viewModelScope.launch { preferences.dismissDragTip() }
-    }
-
-    fun toggleQuickShelf() {
-        val next = !_uiState.value.showQuickShelf
-        viewModelScope.launch { preferences.setShowQuickShelf(next) }
-    }
-
-    fun onViewerFileModified() {
-        val rootOrigin = viewingRootOrigin
-        if (rootOrigin != null) {
-            val (localCachePath, rootFilePath) = rootOrigin
-            viewModelScope.launch {
-                rootShell.writeCacheBackToRoot(File(localCachePath), rootFilePath)
-                    .onSuccess {
-                        appLogger.log(AppLogCategory.FILES, "Saved root file edits (${AppLogSanitizer.describeRootArea(rootFilePath)})")
-                    }
-                    .onFailure { err ->
-                        appLogger.logError(AppLogCategory.FILES, "Failed to save root edits (${AppLogSanitizer.describeRootArea(rootFilePath)})", err)
-                        showFeedback(err.message ?: "Could not save edits back to root filesystem")
-                    }
-                refreshAll()
-            }
-            return
-        }
-        val origin = viewingSafOrigin
-        if (origin != null) {
-            val (localCachePath, safDocUri) = origin
-            viewModelScope.launch {
-                safUsb.writeLocalFileBackToSaf(File(localCachePath), safDocUri)
-                    .onFailure { err -> showFeedback(err.message ?: "Could not save edits back to USB") }
-                refreshAll()
-            }
-        } else {
-            refreshAll()
-        }
-    }
-
-    fun createFolder(name: String) {
-        viewModelScope.launch {
-            val currentPath = _uiState.value.currentDirPath
-            if (_uiState.value.isRootDriveActive) {
-                rootShell.createDirectory(currentPath, name)
-                    .onSuccess { createdName ->
-                        appLogger.log(AppLogCategory.FILES, "Created folder (root-fs, ${AppLogSanitizer.describeRootArea(currentPath)})")
-                        showFeedback("Created folder \"$createdName\"")
-                        refreshAll()
-                    }
-                    .onFailure { err ->
-                        appLogger.logError(AppLogCategory.FILES, "Create root folder failed", err)
-                        showFeedback(err.message ?: "Could not create folder as root")
-                    }
-                return@launch
-            }
-            val safTree = _uiState.value.activeDrive?.safTreeUri
-            if (currentPath.startsWith("content://") && !safTree.isNullOrBlank()) {
-                safUsb.createFolder(Uri.parse(safTree), currentPath, name)
-                    .onSuccess { createdName ->
-                        appLogger.log(AppLogCategory.FILES, "Created folder (usb-saf)")
-                        showFeedback("Created folder \"$createdName\"")
-                        refreshAll()
-                    }
-                    .onFailure { err ->
-                        appLogger.logError(AppLogCategory.FILES, "Create folder failed (usb-saf)", err)
-                        showFeedback(err.message ?: "Could not create folder")
-                    }
-                return@launch
-            }
-            val dir = File(currentPath)
-            repository.createFolder(dir, name)
-                .onSuccess { created ->
-                    appLogger.log(AppLogCategory.FILES, "Created folder (${AppLogSanitizer.describeStorageTier(currentPath)})")
-                    showFeedback("Created folder \"${created.name}\"")
-                    refreshAll()
-                }
-                .onFailure { err ->
-                    appLogger.logError(AppLogCategory.FILES, "Create folder failed", err)
-                    showFeedback(err.message ?: "Could not create folder")
-                }
-        }
-    }
-
-    fun createTextFile(name: String, content: String) {
-        if (transferJob?.isActive == true) {
-            showFeedback("Another operation is already in progress")
-            return
-        }
-        transferJob = viewModelScope.launch {
-            try {
-                val currentPath = _uiState.value.currentDirPath
-                val contentBytes = content.toByteArray(Charsets.UTF_8).size.toLong()
-                if (_uiState.value.isRootDriveActive) {
-                    val cleanName = rootShell.sanitizeName(name)
-                    if (cleanName.isBlank()) {
-                        showFeedback("File name cannot be empty")
-                        return@launch
-                    }
-                    val targetPath = rootShell.joinPath(currentPath, cleanName)
-                    val existing = rootShell.statPath(targetPath)
-                    if (existing != null) {
-                        val choice = awaitConflict(
-                            TransferConflict(
-                                fileName = cleanName,
-                                sourcePath = cleanName,
-                                destPath = targetPath,
-                                sourceSizeBytes = contentBytes,
-                                destSizeBytes = existing.sizeBytes,
-                                sourceLastModified = System.currentTimeMillis(),
-                                destLastModified = existing.lastModified,
-                                isDirectory = existing.isDirectory,
-                            )
-                        )
-                        if (choice == ConflictResolution.SKIP || choice == ConflictResolution.SKIP_ALL) {
-                            showFeedback("Skipped \"$cleanName\"")
-                            return@launch
-                        }
-                    }
-                    rootShell.createTextFile(currentPath, cleanName, content)
-                        .onSuccess { createdName ->
-                            val verb = if (existing != null) "Replaced" else "Created"
-                            appLogger.log(
-                                AppLogCategory.FILES,
-                                "$verb file (root-fs, ${AppLogSanitizer.describeFileExtension(createdName)}, ${formatFileSize(contentBytes)})",
-                            )
-                            showFeedback("$verb \"$createdName\"")
-                            refreshAll()
-                        }
-                        .onFailure { err ->
-                            appLogger.logError(AppLogCategory.FILES, "Create root file failed", err)
-                            showFeedback(err.message ?: "Could not create file as root")
-                        }
-                    return@launch
-                }
-                val safTree = _uiState.value.activeDrive?.safTreeUri
-                if (currentPath.startsWith("content://") && !safTree.isNullOrBlank()) {
-                    val treeUri = Uri.parse(safTree)
-                    val cleanName = safUsb.sanitizeName(name)
-                    if (cleanName.isBlank()) {
-                        showFeedback("File name cannot be empty")
-                        return@launch
-                    }
-                    val existing = safUsb.findExistingChild(treeUri, currentPath, cleanName)
-                    if (existing != null) {
-                        val choice = awaitConflict(
-                            TransferConflict(
-                                fileName = cleanName,
-                                sourcePath = cleanName,
-                                destPath = existing.path,
-                                sourceSizeBytes = contentBytes,
-                                destSizeBytes = existing.sizeBytes,
-                                sourceLastModified = System.currentTimeMillis(),
-                                destLastModified = existing.lastModified,
-                                isDirectory = existing.isDirectory,
-                            )
-                        )
-                        if (choice == ConflictResolution.SKIP || choice == ConflictResolution.SKIP_ALL) {
-                            showFeedback("Skipped \"$cleanName\"")
-                            return@launch
-                        }
-                    }
-                    safUsb.createTextFile(treeUri, currentPath, name, content, overwriteExistingUri = existing?.path)
-                        .onSuccess { createdName ->
-                            val verb = if (existing != null) "Replaced" else "Created"
-                            appLogger.log(
-                                AppLogCategory.FILES,
-                                "$verb file (usb-saf, ${AppLogSanitizer.describeFileExtension(createdName)}, ${formatFileSize(contentBytes)})",
-                            )
-                            showFeedback("$verb \"$createdName\"")
-                            refreshAll()
-                        }
-                        .onFailure { err ->
-                            appLogger.logError(AppLogCategory.FILES, "Create file failed (usb-saf)", err)
-                            showFeedback(err.message ?: "Could not create file")
-                        }
-                    return@launch
-                }
-                val dir = File(currentPath)
-                val cleanName = repository.sanitizeName(name)
-                if (cleanName.isBlank()) {
-                    showFeedback("File name cannot be empty")
-                    return@launch
-                }
-                val existing = File(dir, cleanName)
-                val existed = existing.exists()
-                if (existed) {
-                    val choice = awaitConflict(
-                        TransferConflict(
-                            fileName = cleanName,
-                            sourcePath = cleanName,
-                            destPath = existing.absolutePath,
-                            sourceSizeBytes = contentBytes,
-                            destSizeBytes = if (existing.isDirectory) 0L else existing.length(),
-                            sourceLastModified = System.currentTimeMillis(),
-                            destLastModified = existing.lastModified(),
-                            isDirectory = existing.isDirectory,
-                        )
-                    )
-                    if (choice == ConflictResolution.SKIP || choice == ConflictResolution.SKIP_ALL) {
-                        showFeedback("Skipped \"$cleanName\"")
-                        return@launch
-                    }
-                }
-                repository.createTextFile(dir, name, content, overwrite = existed)
-                    .onSuccess { created ->
-                        val verb = if (existed) "Replaced" else "Created"
-                        appLogger.log(
-                            AppLogCategory.FILES,
-                            "$verb file (${AppLogSanitizer.describeStorageTier(currentPath)}, ${AppLogSanitizer.describeFileExtension(created.name)}, ${formatFileSize(contentBytes)})",
-                        )
-                        showFeedback("$verb \"${created.name}\"")
-                        refreshAll()
-                    }
-                    .onFailure { err ->
-                        appLogger.logError(AppLogCategory.FILES, "Create file failed", err)
-                        showFeedback(err.message ?: "Could not create file")
-                    }
-            } catch (_: CancellationException) {
-                // Handled by cancelTransfer()
-            } finally {
-                _uiState.update { it.copy(activeConflict = null) }
-            }
-        }
-    }
-
-    fun renameItem(item: FileItem, newName: String) {
-        viewModelScope.launch {
-            if (item.isRootItem) {
-                rootShell.rename(item.path, newName)
-                    .onSuccess {
-                        appLogger.log(
-                            AppLogCategory.FILES,
-                            "Renamed item (root-fs, ${if (item.isDirectory) "folder" else AppLogSanitizer.describeFileExtension(newName)})",
-                        )
-                        showFeedback("Renamed to \"$newName\"")
-                        refreshAll()
-                    }
-                    .onFailure { err ->
-                        appLogger.logError(AppLogCategory.FILES, "Root rename failed", err)
-                        showFeedback(err.message ?: "Rename failed")
-                    }
-                return@launch
-            }
-            if (item.isSafUri) {
-                safUsb.renameItem(item.path, newName)
-                    .onSuccess {
-                        appLogger.log(
-                            AppLogCategory.FILES,
-                            "Renamed item (usb-saf, ${if (item.isDirectory) "folder" else AppLogSanitizer.describeFileExtension(newName)})",
-                        )
-                        showFeedback("Renamed to \"$newName\"")
-                        refreshAll()
-                    }
-                    .onFailure { err ->
-                        appLogger.logError(AppLogCategory.FILES, "Rename failed (usb-saf)", err)
-                        showFeedback(err.message ?: "Rename failed")
-                    }
-                return@launch
-            }
-            repository.renameFile(item.file, newName)
-                .onSuccess { pair ->
-                    preferences.remapPaths(listOf(pair))
-                    appLogger.log(
-                        AppLogCategory.FILES,
-                        "Renamed item (local, ${if (item.isDirectory) "folder" else AppLogSanitizer.describeFileExtension(newName)})",
-                    )
-                    showFeedback("Renamed to \"$newName\"")
-                    refreshAll()
-                }
-                .onFailure { err ->
-                    appLogger.logError(AppLogCategory.FILES, "Rename failed", err)
-                    showFeedback(err.message ?: "Rename failed")
-                }
-        }
-    }
-
-    fun copyItemsToFolder(items: List<FileItem>, targetFolderPath: String, targetFolderName: String) {
-        if (items.isEmpty()) return
-        executeTransfer(
-            items = items,
-            targetFolderPath = targetFolderPath,
-            targetFolderName = targetFolderName,
-            isMove = false,
-            operationLabel = "Copying",
-            clearClipboardOnSuccess = false,
-        )
-    }
-
-    fun cutItemsToFolder(items: List<FileItem>, targetFolderPath: String, targetFolderName: String) {
-        if (items.isEmpty()) return
-        executeTransfer(
-            items = items,
-            targetFolderPath = targetFolderPath,
-            targetFolderName = targetFolderName,
-            isMove = true,
-            operationLabel = "Moving",
-            clearClipboardOnSuccess = false,
-        )
-    }
-
-    fun moveItemsToFolder(
-        items: List<FileItem>,
-        targetFolderPath: String,
-        targetFolderName: String,
-        verb: String = "Moved",
-    ) {
-        if (items.isEmpty()) return
-        executeTransfer(
-            items = items,
-            targetFolderPath = targetFolderPath,
-            targetFolderName = targetFolderName,
-            isMove = true,
-            operationLabel = if (verb.equals("Cut", ignoreCase = true)) "Moving" else "Moving",
-            clearClipboardOnSuccess = false,
-        )
-    }
-
-    private fun executeTransfer(
-        items: List<FileItem>,
-        targetFolderPath: String,
-        targetFolderName: String,
-        isMove: Boolean,
-        operationLabel: String,
-        clearClipboardOnSuccess: Boolean,
-    ) {
-        if (items.isEmpty()) return
-        if (transferJob?.isActive == true) {
-            showFeedback("Another file transfer is already in progress")
-            return
-        }
-
-        _uiState.update { it.copy(selectedPaths = emptySet(), isTransferBackgrounded = false) }
-        val appContext = getApplication<Application>()
-        transferJob = viewModelScope.launch {
-            val targetIsSaf = targetFolderPath.startsWith("content://")
-            val anySourceIsSaf = items.any { it.isSafUri }
-            val anySourceIsRoot = items.any { it.isRootItem }
-            val targetIsRoot = !targetIsSaf && (_uiState.value.isRootDriveActive || !repository.isInsideAllowedStorage(File(targetFolderPath)))
-
-            val reportProgress: (TransferProgressState) -> Unit = { progress ->
-                _uiState.update { it.copy(transferProgress = progress) }
-                if (_uiState.value.backgroundFileOpsEnabled || _uiState.value.isTransferBackgrounded) {
-                    FolioTransferService.startOrUpdate(
-                        context = appContext,
-                        progress = progress,
-                        onCancelRequested = ::cancelTransfer,
-                    )
-                }
-            }
-
-            val result = if (targetIsSaf || anySourceIsSaf) {
-                val targetSafTree = if (targetIsSaf) {
-                    val drives = _uiState.value.drives.ifEmpty { listAllDrives() }
-                    val matched = drives.firstOrNull { it.id == _uiState.value.activeDriveId && it.isSafDrive }
-                        ?: drives.firstOrNull { d ->
-                            d.isSafDrive && !d.volumeUuid.isNullOrBlank() &&
-                                targetFolderPath.contains(d.volumeUuid, ignoreCase = true)
-                        }
-                        ?: drives.firstOrNull { it.isSafDrive }
-                    matched?.safTreeUri?.let { Uri.parse(it) }
-                } else {
-                    null
-                }
-                safUsb.transferCrossStorage(
-                    sources = items,
-                    targetDirPath = targetFolderPath,
-                    targetSafTreeUri = targetSafTree,
-                    isMove = isMove,
-                    operationLabel = operationLabel,
-                    destinationName = targetFolderName,
-                    onProgress = reportProgress,
-                    onConflict = ::awaitConflict,
-                )
-            } else if ((targetIsRoot || anySourceIsRoot) && _uiState.value.rootStatus.isGranted) {
-                rootShell.transferFiles(
-                    sources = items,
-                    targetDirPath = targetFolderPath,
-                    isMove = isMove,
-                    operationLabel = operationLabel,
-                    destinationName = targetFolderName,
-                    onProgress = reportProgress,
-                    onConflict = ::awaitConflict,
-                )
-            } else {
-                val targetDir = File(targetFolderPath)
-                repository.transferFiles(
-                    files = items.map { it.file },
-                    targetDir = targetDir,
-                    isMove = isMove,
-                    operationLabel = operationLabel,
-                    destinationName = targetFolderName,
-                    onProgress = reportProgress,
-                    onConflict = ::awaitConflict,
-                )
-            }
-
-            FolioTransferService.stop(appContext)
-            _uiState.update { state ->
-                state.copy(
-                    transferProgress = null,
-                    isTransferBackgrounded = false,
-                    activeConflict = null,
-                    clipboard = if (clearClipboardOnSuccess && result.isSuccess && result.getOrNull()?.cancelled == false) {
-                        null
-                    } else {
-                        state.clipboard
-                    },
-                )
-            }
-            conflictDeferred = null
-
-            result.onSuccess { summary ->
-                if (summary.cancelled) {
-                    showFeedback("Transfer cancelled")
-                    refreshAll()
-                    return@onSuccess
-                }
-                if (summary.movedAbsolutePairs.isNotEmpty()) {
-                    preferences.remapPaths(summary.movedAbsolutePairs)
-                }
-                val verbPast = if (isMove) "Moved" else "Copied"
-                val message = buildString {
-                    if (summary.completedCount > 0) {
-                        append("$verbPast ${summary.completedCount} item(s) to $targetFolderName")
-                        if (summary.replacedCount > 0) append(" (${summary.replacedCount} replaced)")
-                        if (summary.skippedCount > 0) append(", ${summary.skippedCount} skipped")
-                    } else if (summary.skippedCount > 0) {
-                        append("Skipped ${summary.skippedCount} conflicting item(s)")
-                    } else {
-                        append("Nothing to transfer")
-                    }
-                }
-                appLogger.log(
-                    AppLogCategory.TRANSFER,
-                    "$verbPast ${summary.completedCount} item(s) (replaced=${summary.replacedCount}, skipped=${summary.skippedCount}, dest=${AppLogSanitizer.describeStorageTier(targetFolderPath, isRoot = _uiState.value.isRootDriveActive)})",
-                )
-                val undo = if (isMove && summary.movedAbsolutePairs.isNotEmpty() && summary.replacedCount == 0) {
-                    UndoAction.ReverseMove(summary.movedAbsolutePairs)
-                } else {
-                    null
-                }
-                showFeedback(message, undo)
-                refreshAll()
-            }.onFailure { err ->
-                appLogger.logError(
-                    AppLogCategory.TRANSFER,
-                    "Transfer failed (dest=${AppLogSanitizer.describeStorageTier(targetFolderPath, isRoot = _uiState.value.isRootDriveActive)})",
-                    err,
-                )
-                showFeedback(err.message ?: "File transfer failed")
-                refreshAll()
-            }
-        }
-    }
-
-    fun packItemsToArchive(
-        items: List<FileItem>,
-        baseName: String,
-        format: ArchiveFormat,
-        level: ArchiveCompressionLevel,
-    ) {
-        if (items.isEmpty()) return
-        if (transferJob?.isActive == true) {
-            showFeedback("Another operation is already in progress")
-            return
-        }
-
-        val cleanedBase = baseName.trim()
-            .replace('/', '_')
-            .replace('\\', '_')
-            .removeSuffix(".${format.extension}")
-            .ifBlank { "Archive" }
-
-        val targetDir = if (_uiState.value.currentTab == AppTab.FILES) {
-            File(_uiState.value.currentDirPath)
-        } else {
-            items.first().file.parentFile ?: File(_uiState.value.currentDirPath)
-        }
-
-        val outputFile = File(targetDir, "$cleanedBase.${format.extension}")
-        _uiState.update { it.copy(selectedPaths = emptySet(), isTransferBackgrounded = false) }
-        val appContext = getApplication<Application>()
-
-        transferJob = viewModelScope.launch {
-            try {
-                if (outputFile.exists()) {
-                    val estimatedSourceSize = items.sumOf { it.sizeBytes.coerceAtLeast(0L) }
-                    val choice = awaitConflict(
-                        TransferConflict(
-                            fileName = outputFile.name,
-                            sourcePath = "${items.size} item(s)",
-                            destPath = outputFile.absolutePath,
-                            sourceSizeBytes = estimatedSourceSize,
-                            destSizeBytes = if (outputFile.isDirectory) 0L else outputFile.length(),
-                            sourceLastModified = System.currentTimeMillis(),
-                            destLastModified = outputFile.lastModified(),
-                            isDirectory = outputFile.isDirectory,
-                        )
-                    )
-                    if (choice == ConflictResolution.SKIP || choice == ConflictResolution.SKIP_ALL) {
-                        showFeedback("Skipped \"${outputFile.name}\"")
-                        return@launch
-                    }
-                    if (outputFile.isDirectory) {
-                        withContext(Dispatchers.IO) { outputFile.deleteRecursively() }
-                    }
-                }
-
-                val result = ArchiveManager.packFiles(
-                    sources = items.map { it.file },
-                    outputFile = outputFile,
-                    format = format,
-                    compressionLevel = level,
-                    onProgress = { progress ->
-                        _uiState.update { it.copy(transferProgress = progress) }
-                        if (_uiState.value.backgroundFileOpsEnabled || _uiState.value.isTransferBackgrounded) {
-                            FolioTransferService.startOrUpdate(appContext, progress, ::cancelTransfer)
-                        }
-                    },
-                )
-
-                FolioTransferService.stop(appContext)
-                _uiState.update { it.copy(transferProgress = null, isTransferBackgrounded = false, activeConflict = null) }
-
-                result.onSuccess { created ->
-                    appLogger.log(
-                        AppLogCategory.ARCHIVE,
-                        "Packed ${items.size} item(s) into .${format.extension} (${formatFileSize(created.length())})",
-                    )
-                    showFeedback("Packed \"${created.name}\" (${formatFileSize(created.length())})")
-                    refreshAll()
-                }.onFailure { err ->
-                    appLogger.logError(AppLogCategory.ARCHIVE, "Archive packing failed (.${format.extension})", err)
-                    showFeedback(err.message ?: "Could not create archive")
-                    refreshAll()
-                }
-            } catch (_: CancellationException) {
-                FolioTransferService.stop(appContext)
-                _uiState.update { it.copy(transferProgress = null, isTransferBackgrounded = false, activeConflict = null) }
-            }
-        }
-    }
-
-    fun extractArchive(item: FileItem, extractToSubfolder: Boolean) {
-        if (item.isDirectory || !item.file.exists()) return
-        if (transferJob?.isActive == true) {
-            showFeedback("Another operation is already in progress")
-            return
-        }
-
-        val parentDir = item.file.parentFile ?: File(_uiState.value.currentDirPath)
-        val destDir = if (extractToSubfolder) {
-            val folderName = item.name.substringBeforeLast('.').ifBlank { "${item.name}_extracted" }
-            File(parentDir, folderName)
-        } else {
-            parentDir
-        }
-
-        _uiState.update { it.copy(selectedPaths = emptySet(), isTransferBackgrounded = false) }
-        val appContext = getApplication<Application>()
-
-        transferJob = viewModelScope.launch {
-            val result = ArchiveManager.extractArchive(
-                archiveFile = item.file,
-                destDir = destDir,
-                onProgress = { progress ->
-                    _uiState.update { it.copy(transferProgress = progress) }
-                    if (_uiState.value.backgroundFileOpsEnabled || _uiState.value.isTransferBackgrounded) {
-                        FolioTransferService.startOrUpdate(appContext, progress, ::cancelTransfer)
-                    }
-                },
-                onConflict = ::awaitConflict,
-            )
-
-            FolioTransferService.stop(appContext)
-            _uiState.update { it.copy(transferProgress = null, isTransferBackgrounded = false, activeConflict = null) }
-            conflictDeferred = null
-
-            result.onSuccess { summary ->
-                if (summary.cancelled) {
-                    showFeedback("Extraction cancelled")
-                    refreshAll()
-                    return@onSuccess
-                }
-                val message = buildString {
-                    if (summary.completedCount > 0) {
-                        append("Extracted ${summary.completedCount} item(s) to ${destDir.name}")
-                        if (summary.replacedCount > 0) append(" (${summary.replacedCount} replaced)")
-                        if (summary.skippedCount > 0) append(", ${summary.skippedCount} skipped")
-                    } else if (summary.skippedCount > 0) {
-                        append("Skipped ${summary.skippedCount} existing item(s)")
-                    } else {
-                        append("Archive was empty")
-                    }
-                }
-                val wasViewingThis = _uiState.value.viewingFile?.path == item.path
-                if (wasViewingThis) {
-                    _uiState.update { it.copy(viewingFile = null, viewerSiblingImages = emptyList(), viewerSiblingAudio = emptyList()) }
-                }
-                appLogger.log(
-                    AppLogCategory.ARCHIVE,
-                    "Extracted ${summary.completedCount} item(s) (replaced=${summary.replacedCount}, skipped=${summary.skippedCount}, subfolder=$extractToSubfolder)",
-                )
-                showFeedback(message)
-                if (extractToSubfolder && destDir.exists() && destDir.isDirectory && repository.isInsideAllowedStorage(destDir)) {
-                    navigateToDirectory(destDir.absolutePath)
-                } else {
-                    refreshAll()
-                }
-            }.onFailure { err ->
-                appLogger.logError(AppLogCategory.ARCHIVE, "Archive extraction failed (${AppLogSanitizer.describeFile(item)})", err)
-                showFeedback(err.message ?: "Extraction failed")
-                refreshAll()
-            }
-        }
-    }
-
-    fun moveItemsToParent(items: List<FileItem>) {
-        val currentPath = _uiState.value.currentDirPath
-        val rootLabel = _uiState.value.activeRootLabel
-        if (_uiState.value.isRootDriveActive) {
-            val parent = rootShell.parentPath(currentPath)
-            if (parent == null) {
-                showFeedback("Already at /")
-                return
-            }
-            val parentName = if (parent == "/") "/" else parent.substringAfterLast('/')
-            moveItemsToFolder(items, parent, parentName)
-            return
-        }
-        if (currentPath.startsWith("content://")) {
-            val safTree = _uiState.value.activeDrive?.safTreeUri ?: return
-            val parent = safUsb.parentDocUriString(Uri.parse(safTree), currentPath)
-            if (parent == null) {
-                showFeedback("Already at $rootLabel")
-                return
-            }
-            val parentName = _uiState.value.breadcrumbs.dropLast(1).lastOrNull()?.name ?: rootLabel
-            moveItemsToFolder(items, parent, parentName)
-            return
-        }
-        val rootPath = activeRootPath()
-        val current = File(currentPath)
-        val currentCanonical = runCatching { current.canonicalPath }.getOrDefault(current.absolutePath)
-        if (currentCanonical == rootPath) {
-            showFeedback("Already at $rootLabel")
-            return
-        }
-        val parent = current.parentFile ?: activeRootFile()
-        val parentCanonical = runCatching { parent.canonicalPath }.getOrDefault(parent.absolutePath)
-        val parentName = if (parentCanonical == rootPath) rootLabel else parent.name
-        moveItemsToFolder(items, parent.absolutePath, parentName)
-    }
-
-    fun deleteItems(items: List<FileItem>, forcePermanent: Boolean = false) {
-        if (items.isEmpty()) return
-        val rootItems = items.filter { it.isRootItem }
-        val safItems = items.filter { it.isSafUri && !it.isRootItem }
-        val localItems = items.filterNot { it.isSafUri || it.isRootItem }
-        val useRecycleBin = _uiState.value.recycleBinEnabled && !forcePermanent
-
-        viewModelScope.launch {
-            if (rootItems.isNotEmpty() && localItems.isEmpty() && safItems.isEmpty()) {
-                rootShell.deleteItems(rootItems)
-                    .onSuccess { deleted ->
-                        val label = if (deleted == 1 && rootItems.size == 1) {
-                            "Deleted \"${rootItems.first().name}\" permanently as root"
-                        } else {
-                            "Deleted $deleted item(s) permanently as root"
-                        }
-                        appLogger.log(AppLogCategory.FILES, "Deleted $deleted item(s) permanently (root-fs)")
-                        _uiState.update { state ->
-                            val closeViewer = state.viewingFile?.path in items.map { it.path }
-                            state.copy(
-                                selectedPaths = emptySet(),
-                                viewingFile = if (closeViewer) null else state.viewingFile,
-                            )
-                        }
-                        showFeedback(label)
-                        refreshAll()
-                    }
-                    .onFailure { err ->
-                        appLogger.logError(AppLogCategory.FILES, "Root delete failed", err)
-                        showFeedback(err.message ?: "Could not delete items as root")
-                    }
-                return@launch
-            }
-
-            if (safItems.isNotEmpty() && localItems.isEmpty()) {
-                safUsb.deleteItems(safItems)
-                    .onSuccess { deleted ->
-                        appLogger.log(AppLogCategory.FILES, "Deleted $deleted item(s) permanently (usb-saf)")
-                        _uiState.update { state ->
-                            val closeViewer = state.viewingFile?.path in items.map { it.path }
-                            state.copy(
-                                selectedPaths = emptySet(),
-                                viewingFile = if (closeViewer) null else state.viewingFile,
-                            )
-                        }
-                        showFeedback("Deleted $deleted item(s) from USB drive")
-                        refreshAll()
-                    }
-                    .onFailure { err ->
-                        appLogger.logError(AppLogCategory.FILES, "Delete USB items failed", err)
-                        showFeedback(err.message ?: "Could not delete USB items")
-                    }
-                return@launch
-            }
-
-            if (!useRecycleBin) {
-                repository.deleteFilesPermanently(localItems.map { it.file })
-                    .onSuccess { deleted ->
-                        val safDeleted = if (safItems.isNotEmpty()) {
-                            safUsb.deleteItems(safItems).getOrDefault(0)
-                        } else {
-                            0
-                        }
-                        val totalDeleted = deleted + safDeleted
-                        if (totalDeleted > 0) {
-                            val label = if (totalDeleted == 1 && items.size == 1) {
-                                "Deleted \"${items.first().name}\" permanently"
-                            } else {
-                                "Deleted $totalDeleted item(s) permanently"
-                            }
-                            appLogger.log(AppLogCategory.FILES, "Deleted $totalDeleted item(s) permanently (local)")
-                            _uiState.update { state ->
-                                val closeViewer = state.viewingFile?.path in items.map { it.path }
-                                state.copy(
-                                    selectedPaths = emptySet(),
-                                    viewingFile = if (closeViewer) null else state.viewingFile,
-                                )
-                            }
-                            showFeedback(label)
-                            refreshAll()
-                        }
-                    }
-                    .onFailure { err ->
-                        appLogger.logError(AppLogCategory.FILES, "Permanent delete failed", err)
-                        showFeedback(err.message ?: "Could not delete items")
-                    }
-                return@launch
-            }
-
-            repository.moveToTrash(localItems.map { it.file })
-                .onSuccess { entries ->
-                    if (safItems.isNotEmpty()) {
-                        safUsb.deleteItems(safItems)
-                    }
-                    if (entries.isNotEmpty()) {
-                        val label = if (entries.size == 1) {
-                            "Moved \"${entries.first().displayName}\" to Recycle Bin"
-                        } else {
-                            "Moved ${entries.size} items to Recycle Bin"
-                        }
-                        appLogger.log(AppLogCategory.FILES, "Moved ${entries.size} item(s) to Recycle Bin")
-                        _uiState.update { state ->
-                            val closeViewer = state.viewingFile?.path in items.map { it.path }
-                            state.copy(
-                                selectedPaths = emptySet(),
-                                viewingFile = if (closeViewer) null else state.viewingFile,
-                            )
-                        }
-                        showFeedback(label, UndoAction.RestoreFromTrash(entries))
-                        refreshAll()
-                    }
-                }
-                .onFailure { err ->
-                    appLogger.logError(AppLogCategory.FILES, "Move to Recycle Bin failed", err)
-                    showFeedback(err.message ?: "Could not delete items")
-                }
-        }
-    }
-
-    fun performUndo(action: UndoAction) {
-        when (action) {
-            is UndoAction.RestoreFromTrash -> {
-                restoreTrashEntriesInternal(action.entries)
-            }
-            is UndoAction.ReverseMove -> {
-                if (transferJob?.isActive == true) {
-                    showFeedback("Another operation is already in progress")
-                    return
-                }
-                val appContext = getApplication<Application>()
-                transferJob = viewModelScope.launch {
-                    val grouped = LinkedHashMap<File, MutableList<File>>()
-                    for ((oldAbs, newAbs) in action.movedAbsolutePairs) {
-                        val currentFile = File(newAbs)
-                        val origParent = File(oldAbs).parentFile ?: continue
-                        if (currentFile.exists() && origParent.exists()) {
-                            grouped.getOrPut(origParent) { mutableListOf() }.add(currentFile)
-                        }
-                    }
-                    val reversedPairs = mutableListOf<Pair<String, String>>()
-                    var totalSkipped = 0
-                    var totalReplaced = 0
-                    var wasCancelled = false
-                    var lastError: Throwable? = null
-
-                    for ((origParent, files) in grouped) {
-                        val res = repository.transferFiles(
-                            files = files,
-                            targetDir = origParent,
-                            isMove = true,
-                            operationLabel = "Undoing move",
-                            destinationName = origParent.name,
-                            onProgress = { progress ->
-                                _uiState.update { it.copy(transferProgress = progress) }
-                                if (_uiState.value.backgroundFileOpsEnabled || _uiState.value.isTransferBackgrounded) {
-                                    FolioTransferService.startOrUpdate(appContext, progress, ::cancelTransfer)
-                                }
-                            },
-                            onConflict = ::awaitConflict,
-                        )
-                        res.onSuccess { summary ->
-                            reversedPairs.addAll(summary.movedAbsolutePairs)
-                            totalSkipped += summary.skippedCount
-                            totalReplaced += summary.replacedCount
-                            if (summary.cancelled) wasCancelled = true
-                        }.onFailure { err ->
-                            lastError = err
-                        }
-                        if (wasCancelled) break
-                    }
-
-                    FolioTransferService.stop(appContext)
-                    _uiState.update { it.copy(transferProgress = null, isTransferBackgrounded = false, activeConflict = null) }
-                    conflictDeferred = null
-
-                    if (reversedPairs.isNotEmpty()) {
-                        preferences.remapPaths(reversedPairs)
-                    }
-                    when {
-                        wasCancelled -> showFeedback("Undo cancelled")
-                        reversedPairs.isNotEmpty() -> {
-                            val msg = buildString {
-                                append("Move undone")
-                                if (totalReplaced > 0) append(" ($totalReplaced replaced)")
-                                if (totalSkipped > 0) append(", $totalSkipped skipped")
-                            }
-                            showFeedback(msg)
-                        }
-                        totalSkipped > 0 -> showFeedback("Skipped $totalSkipped conflicting item(s)")
-                        lastError != null -> showFeedback(lastError?.message ?: "Could not undo move")
-                    }
-                    refreshAll()
-                }
-            }
-        }
-    }
-
-    fun restoreTrashEntry(entry: TrashEntry) {
-        restoreTrashEntriesInternal(listOf(entry))
-    }
-
-    fun restoreTrashEntries(entries: List<TrashEntry>) {
-        restoreTrashEntriesInternal(entries)
-    }
-
-    private fun restoreTrashEntriesInternal(entries: List<TrashEntry>) {
-        if (entries.isEmpty()) return
-        if (transferJob?.isActive == true) {
-            showFeedback("Another operation is already in progress")
-            return
-        }
-        transferJob = viewModelScope.launch {
-            val result = repository.restoreFromTrashEntries(
-                entries = entries,
-                onConflict = ::awaitConflict,
-            )
-            _uiState.update { it.copy(activeConflict = null) }
-            conflictDeferred = null
-
-            result.onSuccess { summary ->
-                val message = when {
-                    summary.cancelled -> "Restore cancelled"
-                    summary.completedCount > 0 && entries.size == 1 && summary.skippedCount == 0 -> {
-                        val suffix = if (summary.replacedCount > 0) " (replaced existing)" else ""
-                        "Restored \"${entries.first().displayName}\"$suffix"
-                    }
-                    summary.completedCount > 0 -> buildString {
-                        append("Restored ${summary.completedCount} item(s)")
-                        if (summary.replacedCount > 0) append(" (${summary.replacedCount} replaced)")
-                        if (summary.skippedCount > 0) append(", ${summary.skippedCount} skipped")
-                    }
-                    summary.skippedCount > 0 -> "Skipped ${summary.skippedCount} conflicting item(s)"
-                    else -> "Nothing to restore"
-                }
-                showFeedback(message)
-                refreshAll()
-            }.onFailure { err ->
-                showFeedback(err.message ?: "Restore failed")
-                refreshAll()
-            }
-        }
-    }
-
-    fun deleteTrashEntryPermanently(entry: TrashEntry) {
-        deleteTrashEntriesPermanently(listOf(entry))
-    }
-
-    fun deleteTrashEntriesPermanently(entries: List<TrashEntry>) {
-        if (entries.isEmpty()) return
-        viewModelScope.launch {
-            var deleted = 0
-            entries.forEach { entry ->
-                repository.deletePermanently(entry).onSuccess { deleted++ }
-            }
-            if (deleted > 0) {
-                val msg = if (deleted == 1 && entries.size == 1) {
-                    "Deleted \"${entries.first().displayName}\" permanently"
-                } else {
-                    "Deleted $deleted item(s) permanently"
-                }
-                showFeedback(msg)
-            }
-            refreshAll()
-        }
-    }
-
-    fun emptyTrash() {
-        viewModelScope.launch {
-            repository.emptyTrash()
-                .onSuccess {
-                    showFeedback("Trash emptied")
-                    refreshAll()
-                }
-        }
-    }
-
-    fun importUris(uris: List<Uri>) {
-        if (uris.isEmpty()) return
-        if (transferJob?.isActive == true) {
-            showFeedback("Another operation is already in progress")
-            return
-        }
-        val currentPath = _uiState.value.currentDirPath
-        val destName = _uiState.value.breadcrumbs.lastOrNull()?.name ?: _uiState.value.activeRootLabel
-        val safTree = _uiState.value.activeDrive?.safTreeUri
-        val appContext = getApplication<Application>()
-        _uiState.update { it.copy(isTransferBackgrounded = false) }
-
-        transferJob = viewModelScope.launch {
-            val reportProgress: (TransferProgressState) -> Unit = { progress ->
-                _uiState.update { it.copy(transferProgress = progress) }
-                if (_uiState.value.backgroundFileOpsEnabled || _uiState.value.isTransferBackgrounded) {
-                    FolioTransferService.startOrUpdate(
-                        context = appContext,
-                        progress = progress,
-                        onCancelRequested = ::cancelTransfer,
-                    )
-                }
-            }
-
-            val isSafDest = currentPath.startsWith("content://") && !safTree.isNullOrBlank()
-            val result = if (isSafDest) {
-                safUsb.importFromUris(
-                    treeUri = Uri.parse(safTree!!),
-                    parentDocUriString = currentPath,
-                    uris = uris,
-                    destinationName = destName,
-                    onProgress = reportProgress,
-                    onConflict = ::awaitConflict,
-                )
-            } else {
-                repository.importFromUris(
-                    uris = uris,
-                    targetDir = File(currentPath),
-                    destinationName = destName,
-                    onProgress = reportProgress,
-                    onConflict = ::awaitConflict,
-                )
-            }
-
-            FolioTransferService.stop(appContext)
-            _uiState.update { it.copy(transferProgress = null, isTransferBackgrounded = false, activeConflict = null) }
-            conflictDeferred = null
-
-            result.onSuccess { summary ->
-                if (summary.cancelled) {
-                    showFeedback("Import cancelled")
-                    refreshAll()
-                    return@onSuccess
-                }
-                val suffixDest = if (isSafDest) " to USB drive" else ""
-                val message = buildString {
-                    if (summary.completedCount > 0) {
-                        append("Imported ${summary.completedCount} file(s)$suffixDest")
-                        if (summary.replacedCount > 0) append(" (${summary.replacedCount} replaced)")
-                        if (summary.skippedCount > 0) append(", ${summary.skippedCount} skipped")
-                    } else if (summary.skippedCount > 0) {
-                        append("Skipped ${summary.skippedCount} conflicting file(s)")
-                    } else {
-                        append("No files imported")
-                    }
-                }
-                appLogger.log(AppLogCategory.FILES, message)
-                showFeedback(message)
-                refreshAll()
-            }.onFailure { err ->
-                appLogger.logError(AppLogCategory.FILES, "Import failed", err)
-                showFeedback(err.message ?: "Import failed")
-                refreshAll()
-            }
-        }
-    }
-
-    fun exportFile(item: FileItem, destinationUri: Uri) {
-        viewModelScope.launch {
-            if (item.isSafUri) {
-                val app = getApplication<Application>()
-                val res = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val resolver = app.contentResolver
-                        resolver.openInputStream(Uri.parse(item.path))?.use { input ->
-                            resolver.openOutputStream(destinationUri, "w")?.use { output ->
-                                input.copyTo(output, bufferSize = 64 * 1024)
-                            } ?: error("Cannot open export destination")
-                        } ?: error("Cannot read source USB file")
-                    }
-                }
-                res.onSuccess { showFeedback("Exported \"${item.name}\"") }
-                    .onFailure { err -> showFeedback(err.message ?: "Export failed") }
-                return@launch
-            }
-            repository.exportToUri(item.file, destinationUri)
-                .onSuccess { showFeedback("Exported \"${item.name}\"") }
-                .onFailure { err -> showFeedback(err.message ?: "Export failed") }
-        }
-    }
-
-    fun clearFeedback() {
-        notificationAutoDismissJob?.cancel()
-        _uiState.update { it.copy(feedback = null, activeNotification = null) }
-    }
-
-    fun dismissActiveNotification() {
-        notificationAutoDismissJob?.cancel()
-        _uiState.update { it.copy(activeNotification = null, feedback = null) }
-    }
-
-    fun markAllNotificationsRead() {
-        _uiState.update { state ->
-            state.copy(notifications = state.notifications.map { it.copy(isRead = true) })
-        }
-    }
-
-    fun dismissNotification(id: Long) {
-        notificationUndoActions.remove(id)
-        if (_uiState.value.activeNotification?.id == id) {
-            notificationAutoDismissJob?.cancel()
-        }
-        _uiState.update { state ->
-            state.copy(
-                activeNotification = if (state.activeNotification?.id == id) null else state.activeNotification,
-                notifications = state.notifications.filterNot { it.id == id },
-            )
-        }
-    }
-
-    fun clearAllNotifications() {
-        notificationAutoDismissJob?.cancel()
-        notificationUndoActions.clear()
-        _uiState.update { it.copy(activeNotification = null, notifications = emptyList(), feedback = null) }
-    }
-
-    fun performNotificationUndo(id: Long) {
-        val action = notificationUndoActions.remove(id) ?: return
-        _uiState.update { state ->
-            state.copy(
-                activeNotification = if (state.activeNotification?.id == id) null else state.activeNotification,
-                notifications = state.notifications.map { item ->
-                    if (item.id == id) item.copy(isUndoable = false, actionLabel = null, isRead = true) else item
-                },
-            )
-        }
-        performUndo(action)
-    }
-
-    fun refreshAll(forceMetadata: Boolean = false) {
-        refreshJob?.cancel()
-        folderSizeJob?.cancel()
-        refreshJob = viewModelScope.launch {
-            val snapshot = _uiState.value
-            val sort = latestPrefs.sortOption
-            val showHidden = latestPrefs.showHiddenFiles
-            val showFolderSizes = latestPrefs.showFolderSizes
-            val pinnedPaths = latestPrefs.pinnedFolderPaths
-            val allFilesGranted = repository.hasAllFilesAccess()
-            val drives = listAllDrives(snapshot.rootModeEnabled, snapshot.rootStatus)
-
-            val activeDrive = drives.firstOrNull { it.id == snapshot.activeDriveId && it.isMounted && it.isDirectlyAccessible }
-                ?: drives.firstOrNull()
-            val rootLabel = activeDrive?.label ?: "Internal Storage"
-
-            val resolvedCurrentPath: String
-            val resolvedCanNavigateUp: Boolean
-            val resolvedBreadcrumbs: List<BreadcrumbSegment>
-            val dirItems: List<FileItem>
-            val topFolders: List<FileItem>
-            val activeRootForPins: File
-            var resolvedMountInfo: RootMountInfo? = null
-
-            if (activeDrive?.isRoot == true) {
-                activeRootForPins = repository.internalStorageRoot
-                val currentRootPath = if (snapshot.currentDirPath.startsWith("/") && !snapshot.currentDirPath.startsWith("content://")) {
-                    rootShell.normalizePath(snapshot.currentDirPath)
-                } else {
-                    lastDirByDrive[ROOT_DRIVE_ID]?.takeIf { it.startsWith("/") } ?: "/"
-                }
-                resolvedCurrentPath = currentRootPath
-                resolvedCanNavigateUp = currentRootPath != "/"
-                resolvedBreadcrumbs = rootShell.buildBreadcrumbs(currentRootPath)
-                resolvedMountInfo = rootShell.getMountInfo(currentRootPath)
-                dirItems = if (snapshot.isSearchActive && snapshot.searchQuery.isNotBlank()) {
-                    rootShell.searchDirectory(currentRootPath, snapshot.searchQuery, sort, showHiddenFiles = true)
-                } else {
-                    rootShell.listDirectory(currentRootPath, sort, showHiddenFiles = showHidden || currentRootPath == "/")
-                }
-                topFolders = listOf(
-                    "/data",
-                    "/system",
-                    "/vendor",
-                    "/etc",
-                    "/sdcard",
-                    "/mnt",
-                ).map { quickPath ->
-                    FileItem(
-                        path = quickPath,
-                        relativePath = quickPath.trimStart('/'),
-                        name = quickPath.substringAfterLast('/'),
-                        isDirectory = true,
-                        sizeBytes = 0L,
-                        lastModified = 0L,
-                        type = FileType.FOLDER,
-                        isRootItem = true,
-                    )
-                }
-            } else if (activeDrive?.isSafDrive == true && !activeDrive.safTreeUri.isNullOrBlank()) {
-                activeRootForPins = repository.internalStorageRoot
-                val treeUri = Uri.parse(activeDrive.safTreeUri)
-                val rootUriStr = safUsb.rootDocUriString(treeUri)
-                val currentUriStr = if (snapshot.currentDirPath.startsWith("content://")) {
-                    snapshot.currentDirPath
-                } else {
-                    lastDirByDrive[activeDrive.id]?.takeIf { it.startsWith("content://") } ?: rootUriStr
-                }
-                resolvedCurrentPath = currentUriStr
-                resolvedCanNavigateUp = currentUriStr != rootUriStr
-                resolvedBreadcrumbs = safUsb.buildBreadcrumbs(treeUri, currentUriStr, rootLabel)
-                dirItems = if (snapshot.isSearchActive && snapshot.searchQuery.isNotBlank()) {
-                    safUsb.searchDirectory(treeUri, snapshot.searchQuery, sort, showHiddenFiles = showHidden)
-                } else {
-                    safUsb.listDirectory(treeUri, currentUriStr, sort, showHiddenFiles = showHidden)
-                }
-                topFolders = safUsb.listTopFolders(treeUri, showHiddenFiles = showHidden)
-            } else {
-                val root = File(activeDrive?.rootPath ?: repository.internalStorageRoot.absolutePath)
-                activeRootForPins = root
-                val rootCanonical = runCatching { root.canonicalPath }.getOrDefault(root.absolutePath)
-                val currentDir = if (allFilesGranted) {
-                    resolveLocalDirectoryOrNearestAncestor(snapshot.currentDirPath, root)
-                } else {
-                    root
-                }
-                val currentCanonical = runCatching { currentDir.canonicalPath }.getOrDefault(currentDir.absolutePath)
-
-                resolvedCurrentPath = currentCanonical
-                resolvedCanNavigateUp = allFilesGranted && currentCanonical != rootCanonical
-                resolvedBreadcrumbs = repository.buildBreadcrumbs(currentDir, root, rootLabel)
-                dirItems = if (!allFilesGranted) {
-                    emptyList()
-                } else if (snapshot.isSearchActive && snapshot.searchQuery.isNotBlank()) {
-                    repository.searchDirectory(root, snapshot.searchQuery, sort, showHiddenFiles = showHidden)
-                } else {
-                    repository.listDirectory(currentDir, root, sort, showHiddenFiles = showHidden)
-                }
-                topFolders = if (allFilesGranted) {
-                    repository.listTopFolders(root, showHiddenFiles = showHidden)
-                } else {
-                    emptyList()
-                }
-            }
-
-            val resolvedDriveId = activeDrive?.id ?: snapshot.activeDriveId
-            if (resolvedDriveId.isNotBlank() && resolvedCurrentPath.isNotBlank()) {
-                lastDirByDrive[resolvedDriveId] = resolvedCurrentPath
-            }
-
-            // Stage 1: Publish directory listing immediately so navigation (especially in Root Explorer) is instant
-            _uiState.update { current ->
-                val updatedViewing = current.viewingFile?.let { viewing ->
-                    if (viewing.isRootItem || viewing.file.exists()) {
-                        dirItems.firstOrNull { it.path == viewing.path } ?: viewing
-                    } else {
-                        null
-                    }
-                }
-                val updatedCleanerReport = current.cleanerReport?.let { rep ->
-                    rep.copy(
-                        duplicateGroups = rep.duplicateGroups.mapNotNull { grp ->
-                            val existing = grp.files.filter { it.file.exists() }
-                            if (existing.size >= 2) grp.copy(files = existing) else null
-                        },
-                        largeFiles = rep.largeFiles.filter { it.file.exists() },
-                        emptyFolders = rep.emptyFolders.filter { it.file.exists() },
-                    )
-                }
-                val foldersFirst = latestPrefs.filesTabConfig.foldersFirst
-                val orderedDirItems = applySortOrder(dirItems, sort, foldersFirst)
-                current.copy(
-                    hasAllFilesAccess = allFilesGranted,
-                    drives = drives,
-                    activeDriveId = resolvedDriveId,
-                    currentDirPath = resolvedCurrentPath,
-                    canNavigateUp = resolvedCanNavigateUp,
-                    breadcrumbs = resolvedBreadcrumbs,
-                    currentRootMountInfo = resolvedMountInfo,
-                    items = orderedDirItems,
-                    allFolders = topFolders,
-                    viewingFile = updatedViewing,
-                    cleanerReport = updatedCleanerReport,
-                    isLoading = false,
-                )
-            }
-
-            // Stage 2: Refresh secondary metadata (pinned folders, recent files, trash, storage breakdown)
-            // asynchronously without blocking directory navigation.
             val nowMs = System.currentTimeMillis()
             val needsSecondary = forceMetadata ||
                 lastSecondaryRefreshMs == 0L ||
@@ -3333,7 +1683,6 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
                 }
             }
 
-            // Asynchronously populate inline recursive folder sizes when enabled
             if (showFolderSizes && allFilesGranted && activeDrive?.isRoot != true) {
                 val localFolders = dirItems.filter { it.isDirectory && !it.isSafUri && !it.isRootItem }
                 if (localFolders.isNotEmpty()) {
