@@ -2358,6 +2358,305 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             clearClipboardOnSuccess = false,
         )
     }
+    private fun executeTransfer(
+        items: List<FileItem>,
+        targetFolderPath: String,
+        targetFolderName: String,
+        isMove: Boolean,
+        operationLabel: String,
+        clearClipboardOnSuccess: Boolean,
+    ) {
+        if (items.isEmpty()) return
+        if (transferJob?.isActive == true) {
+            showFeedback("Trwa już inny transfer plików")
+            return
+        }
+
+        _uiState.update { it.copy(selectedPaths = emptySet(), isTransferBackgrounded = false) }
+        val appContext = getApplication<Application>()
+        transferJob = viewModelScope.launch {
+            val targetIsSaf = targetFolderPath.startsWith("content://")
+            val anySourceIsSaf = items.any { it.isSafUri }
+            val anySourceIsRoot = items.any { it.isRootItem }
+            val targetIsRoot = !targetIsSaf && (_uiState.value.isRootDriveActive || !repository.isInsideAllowedStorage(File(targetFolderPath)))
+
+            val reportProgress: (TransferProgressState) -> Unit = { progress ->
+                _uiState.update { it.copy(transferProgress = progress) }
+                if (_uiState.value.backgroundFileOpsEnabled || _uiState.value.isTransferBackgrounded) {
+                    FolioTransferService.startOrUpdate(
+                        context = appContext,
+                        progress = progress,
+                        onCancelRequested = ::cancelTransfer,
+                    )
+                }
+            }
+
+            val result = if (targetIsSaf || anySourceIsSaf) {
+                val targetSafTree = if (targetIsSaf) {
+                    val drives = _uiState.value.drives.ifEmpty { listAllDrives() }
+                    val matched = drives.firstOrNull { it.id == _uiState.value.activeDriveId && it.isSafDrive }
+                        ?: drives.firstOrNull { d ->
+                            d.isSafDrive && !d.volumeUuid.isNullOrBlank() &&
+                                targetFolderPath.contains(d.volumeUuid, ignoreCase = true)
+                        }
+                        ?: drives.firstOrNull { it.isSafDrive }
+                    matched?.safTreeUri?.let { Uri.parse(it) }
+                } else {
+                    null
+                }
+                safUsb.transferCrossStorage(
+                    sources = items,
+                    targetDirPath = targetFolderPath,
+                    targetSafTreeUri = targetSafTree,
+                    isMove = isMove,
+                    operationLabel = operationLabel,
+                    destinationName = targetFolderName,
+                    onProgress = reportProgress,
+                    onConflict = ::awaitConflict,
+                )
+            } else if ((targetIsRoot || anySourceIsRoot) && _uiState.value.rootStatus.isGranted) {
+                rootShell.transferFiles(
+                    sources = items,
+                    targetDirPath = targetFolderPath,
+                    isMove = isMove,
+                    operationLabel = operationLabel,
+                    destinationName = targetFolderName,
+                    onProgress = reportProgress,
+                    onConflict = ::awaitConflict,
+                )
+            } else {
+                val targetDir = File(targetFolderPath)
+                repository.transferFiles(
+                    files = items.map { it.file },
+                    targetDir = targetDir,
+                    isMove = isMove,
+                    operationLabel = operationLabel,
+                    destinationName = targetFolderName,
+                    onProgress = reportProgress,
+                    onConflict = ::awaitConflict,
+                )
+            }
+
+            FolioTransferService.stop(appContext)
+            _uiState.update { state ->
+                state.copy(
+                    transferProgress = null,
+                    isTransferBackgrounded = false,
+                    activeConflict = null,
+                    clipboard = if (clearClipboardOnSuccess && result.isSuccess && result.getOrNull()?.cancelled == false) {
+                        null
+                    } else {
+                        state.clipboard
+                    },
+                )
+            }
+            conflictDeferred = null
+
+            result.onSuccess { summary ->
+                if (summary.cancelled) {
+                    showFeedback("Anulowano transfer")
+                    refreshAll()
+                    return@onSuccess
+                }
+                if (summary.movedAbsolutePairs.isNotEmpty()) {
+                    preferences.remapPaths(summary.movedAbsolutePairs)
+                }
+                val verbPast = if (isMove) "Przeniesiono" else "Skopiowano"
+                val message = buildString {
+                    if (summary.completedCount > 0) {
+                        append("$verbPast elementy (${summary.completedCount}) do: $targetFolderName")
+                        if (summary.replacedCount > 0) append(" (zastąpiono: ${summary.replacedCount})")
+                        if (summary.skippedCount > 0) append(", pominięto: ${summary.skippedCount}")
+                    } else if (summary.skippedCount > 0) {
+                        append("Pominięto konfliktujące elementy: ${summary.skippedCount}")
+                    } else {
+                        append("Brak elementów do przesłania")
+                    }
+                }
+                appLogger.log(
+                    AppLogCategory.TRANSFER,
+                    "$verbPast ${summary.completedCount} item(s) (replaced=${summary.replacedCount}, skipped=${summary.skippedCount}, dest=${AppLogSanitizer.describeStorageTier(targetFolderPath, isRoot = _uiState.value.isRootDriveActive)})",
+                )
+                val undo = if (isMove && summary.movedAbsolutePairs.isNotEmpty() && summary.replacedCount == 0) {
+                    UndoAction.ReverseMove(summary.movedAbsolutePairs)
+                } else {
+                    null
+                }
+                showFeedback(message, undo)
+                refreshAll()
+            }.onFailure { err ->
+                appLogger.logError(
+                    AppLogCategory.TRANSFER,
+                    "Transfer failed (dest=${AppLogSanitizer.describeStorageTier(targetFolderPath, isRoot = _uiState.value.isRootDriveActive)})",
+                    err,
+                )
+                showFeedback(err.message ?: "Transfer plików nie powiódł się")
+                refreshAll()
+            }
+        }
+    }
+
+    fun packItemsToArchive(
+        items: List<FileItem>,
+        baseName: String,
+        format: ArchiveFormat,
+        level: ArchiveCompressionLevel,
+    ) {
+        if (items.isEmpty()) return
+        if (transferJob?.isActive == true) {
+            showFeedback("Trwa już inna operacja")
+            return
+        }
+
+        val cleanedBase = baseName.trim()
+            .replace('/', '_')
+            .replace('\\', '_')
+            .removeSuffix(".${format.extension}")
+            .ifBlank { "Archiwum" }
+
+        val targetDir = if (_uiState.value.currentTab == AppTab.FILES) {
+            File(_uiState.value.currentDirPath)
+        } else {
+            items.first().file.parentFile ?: File(_uiState.value.currentDirPath)
+        }
+
+        val outputFile = File(targetDir, "$cleanedBase.${format.extension}")
+        _uiState.update { it.copy(selectedPaths = emptySet(), isTransferBackgrounded = false) }
+        val appContext = getApplication<Application>()
+
+        transferJob = viewModelScope.launch {
+            try {
+                if (outputFile.exists()) {
+                    val estimatedSourceSize = items.sumOf { it.sizeBytes.coerceAtLeast(0L) }
+                    val choice = awaitConflict(
+                        TransferConflict(
+                            fileName = outputFile.name,
+                            sourcePath = "Elementy: ${items.size}",
+                            destPath = outputFile.absolutePath,
+                            sourceSizeBytes = estimatedSourceSize,
+                            destSizeBytes = if (outputFile.isDirectory) 0L else outputFile.length(),
+                            sourceLastModified = System.currentTimeMillis(),
+                            destLastModified = outputFile.lastModified(),
+                            isDirectory = outputFile.isDirectory,
+                        )
+                    )
+                    if (choice == ConflictResolution.SKIP || choice == ConflictResolution.SKIP_ALL) {
+                        showFeedback("Pominięto „${outputFile.name}”")
+                        return@launch
+                    }
+                    if (outputFile.isDirectory) {
+                        withContext(Dispatchers.IO) { outputFile.deleteRecursively() }
+                    }
+                }
+
+                val result = ArchiveManager.packFiles(
+                    sources = items.map { it.file },
+                    outputFile = outputFile,
+                    format = format,
+                    compressionLevel = level,
+                    onProgress = { progress ->
+                        _uiState.update { it.copy(transferProgress = progress) }
+                        if (_uiState.value.backgroundFileOpsEnabled || _uiState.value.isTransferBackgrounded) {
+                            FolioTransferService.startOrUpdate(appContext, progress, ::cancelTransfer)
+                        }
+                    },
+                )
+
+                FolioTransferService.stop(appContext)
+                _uiState.update { it.copy(transferProgress = null, isTransferBackgrounded = false, activeConflict = null) }
+
+                result.onSuccess { created ->
+                    appLogger.log(
+                        AppLogCategory.ARCHIVE,
+                        "Packed ${items.size} item(s) into .${format.extension} (${formatFileSize(created.length())})",
+                    )
+                    showFeedback("Spakowano „${created.name}” (${formatFileSize(created.length())})")
+                    refreshAll()
+                }.onFailure { err ->
+                    appLogger.logError(AppLogCategory.ARCHIVE, "Archive packing failed (.${format.extension})", err)
+                    showFeedback(err.message ?: "Nie udało się utworzyć archiwum")
+                    refreshAll()
+                }
+            } catch (_: CancellationException) {
+                FolioTransferService.stop(appContext)
+                _uiState.update { it.copy(transferProgress = null, isTransferBackgrounded = false, activeConflict = null) }
+            }
+        }
+    }
+
+    fun extractArchive(item: FileItem, extractToSubfolder: Boolean) {
+        if (item.isDirectory || !item.file.exists()) return
+        if (transferJob?.isActive == true) {
+            showFeedback("Trwa już inna operacja")
+            return
+        }
+
+        val parentDir = item.file.parentFile ?: File(_uiState.value.currentDirPath)
+        val destDir = if (extractToSubfolder) {
+            val folderName = item.name.substringBeforeLast('.').ifBlank { "${item.name}_wypakowane" }
+            File(parentDir, folderName)
+        } else {
+            parentDir
+        }
+
+        _uiState.update { it.copy(selectedPaths = emptySet(), isTransferBackgrounded = false) }
+        val appContext = getApplication<Application>()
+
+        transferJob = viewModelScope.launch {
+            val result = ArchiveManager.extractArchive(
+                archiveFile = item.file,
+                destDir = destDir,
+                onProgress = { progress ->
+                    _uiState.update { it.copy(transferProgress = progress) }
+                    if (_uiState.value.backgroundFileOpsEnabled || _uiState.value.isTransferBackgrounded) {
+                        FolioTransferService.startOrUpdate(appContext, progress, ::cancelTransfer)
+                    }
+                },
+                onConflict = ::awaitConflict,
+            )
+
+            FolioTransferService.stop(appContext)
+            _uiState.update { it.copy(transferProgress = null, isTransferBackgrounded = false, activeConflict = null) }
+            conflictDeferred = null
+
+            result.onSuccess { summary ->
+                if (summary.cancelled) {
+                    showFeedback("Anulowano wypakowywanie")
+                    refreshAll()
+                    return@onSuccess
+                }
+                val message = buildString {
+                    if (summary.completedCount > 0) {
+                        append("Wypakowano elementy (${summary.completedCount}) do: ${destDir.name}")
+                        if (summary.replacedCount > 0) append(" (zastąpiono: ${summary.replacedCount})")
+                        if (summary.skippedCount > 0) append(", pominięto: ${summary.skippedCount}")
+                    } else if (summary.skippedCount > 0) {
+                        append("Pominięto istniejące elementy: ${summary.skippedCount}")
+                    } else {
+                        append("Archiwum było puste")
+                    }
+                }
+                val wasViewingThis = _uiState.value.viewingFile?.path == item.path
+                if (wasViewingThis) {
+                    _uiState.update { it.copy(viewingFile = null, viewerSiblingImages = emptyList(), viewerSiblingAudio = emptyList()) }
+                }
+                appLogger.log(
+                    AppLogCategory.ARCHIVE,
+                    "Extracted ${summary.completedCount} item(s) (replaced=${summary.replacedCount}, skipped=${summary.skippedCount}, subfolder=$extractToSubfolder)",
+                )
+                showFeedback(message)
+                if (extractToSubfolder && destDir.exists() && destDir.isDirectory && repository.isInsideAllowedStorage(destDir)) {
+                    navigateToDirectory(destDir.absolutePath)
+                } else {
+                    refreshAll()
+                }
+            }.onFailure { err ->
+                appLogger.logError(AppLogCategory.ARCHIVE, "Archive extraction failed (${AppLogSanitizer.describeFile(item)})", err)
+                showFeedback(err.message ?: "Wypakowywanie nie powiodło się")
+                refreshAll()
+            }
+        }
+    }
 
 
     
