@@ -2082,6 +2082,282 @@ class FileManagerViewModel(application: Application) : AndroidViewModel(applicat
             refreshAll()
         }
     }
+    fun createFolder(name: String) {
+        viewModelScope.launch {
+            val currentPath = _uiState.value.currentDirPath
+            if (_uiState.value.isRootDriveActive) {
+                rootShell.createDirectory(currentPath, name)
+                    .onSuccess { createdName ->
+                        appLogger.log(AppLogCategory.FILES, "Created folder (root-fs, ${AppLogSanitizer.describeRootArea(currentPath)})")
+                        showFeedback("Utworzono folder „$createdName”")
+                        refreshAll()
+                    }
+                    .onFailure { err ->
+                        appLogger.logError(AppLogCategory.FILES, "Create root folder failed", err)
+                        showFeedback(err.message ?: "Nie udało się utworzyć folderu jako root")
+                    }
+                return@launch
+            }
+            val safTree = _uiState.value.activeDrive?.safTreeUri
+            if (currentPath.startsWith("content://") && !safTree.isNullOrBlank()) {
+                safUsb.createFolder(Uri.parse(safTree), currentPath, name)
+                    .onSuccess { createdName ->
+                        appLogger.log(AppLogCategory.FILES, "Created folder (usb-saf)")
+                        showFeedback("Utworzono folder „$createdName”")
+                        refreshAll()
+                    }
+                    .onFailure { err ->
+                        appLogger.logError(AppLogCategory.FILES, "Create folder failed (usb-saf)", err)
+                        showFeedback(err.message ?: "Nie udało się utworzyć folderu")
+                    }
+                return@launch
+            }
+            val dir = File(currentPath)
+            repository.createFolder(dir, name)
+                .onSuccess { created ->
+                    appLogger.log(AppLogCategory.FILES, "Created folder (${AppLogSanitizer.describeStorageTier(currentPath)})")
+                    showFeedback("Utworzono folder „${created.name}”")
+                    refreshAll()
+                }
+                .onFailure { err ->
+                    appLogger.logError(AppLogCategory.FILES, "Create folder failed", err)
+                    showFeedback(err.message ?: "Nie udało się utworzyć folderu")
+                }
+        }
+    }
+
+    fun createTextFile(name: String, content: String) {
+        if (transferJob?.isActive == true) {
+            showFeedback("Trwa już inna operacja")
+            return
+        }
+        transferJob = viewModelScope.launch {
+            try {
+                val currentPath = _uiState.value.currentDirPath
+                val contentBytes = content.toByteArray(Charsets.UTF_8).size.toLong()
+                if (_uiState.value.isRootDriveActive) {
+                    val cleanName = rootShell.sanitizeName(name)
+                    if (cleanName.isBlank()) {
+                        showFeedback("Nazwa pliku nie może być pusta")
+                        return@launch
+                    }
+                    val targetPath = rootShell.joinPath(currentPath, cleanName)
+                    val existing = rootShell.statPath(targetPath)
+                    if (existing != null) {
+                        val choice = awaitConflict(
+                            TransferConflict(
+                                fileName = cleanName,
+                                sourcePath = cleanName,
+                                destPath = targetPath,
+                                sourceSizeBytes = contentBytes,
+                                destSizeBytes = existing.sizeBytes,
+                                sourceLastModified = System.currentTimeMillis(),
+                                destLastModified = existing.lastModified,
+                                isDirectory = existing.isDirectory,
+                            )
+                        )
+                        if (choice == ConflictResolution.SKIP || choice == ConflictResolution.SKIP_ALL) {
+                            showFeedback("Pominięto „$cleanName”")
+                            return@launch
+                        }
+                    }
+                    rootShell.createTextFile(currentPath, cleanName, content)
+                        .onSuccess { createdName ->
+                            val verb = if (existing != null) "Zastąpiono" else "Utworzono"
+                            appLogger.log(
+                                AppLogCategory.FILES,
+                                "$verb file (root-fs, ${AppLogSanitizer.describeFileExtension(createdName)}, ${formatFileSize(contentBytes)})",
+                            )
+                            showFeedback("$verb „$createdName”")
+                            refreshAll()
+                        }
+                        .onFailure { err ->
+                            appLogger.logError(AppLogCategory.FILES, "Create root file failed", err)
+                            showFeedback(err.message ?: "Nie udało się utworzyć pliku jako root")
+                        }
+                    return@launch
+                }
+                val safTree = _uiState.value.activeDrive?.safTreeUri
+                if (currentPath.startsWith("content://") && !safTree.isNullOrBlank()) {
+                    val treeUri = Uri.parse(safTree)
+                    val cleanName = safUsb.sanitizeName(name)
+                    if (cleanName.isBlank()) {
+                        showFeedback("Nazwa pliku nie może być pusta")
+                        return@launch
+                    }
+                    val existing = safUsb.findExistingChild(treeUri, currentPath, cleanName)
+                    if (existing != null) {
+                        val choice = awaitConflict(
+                            TransferConflict(
+                                fileName = cleanName,
+                                sourcePath = cleanName,
+                                destPath = existing.path,
+                                sourceSizeBytes = contentBytes,
+                                destSizeBytes = existing.sizeBytes,
+                                sourceLastModified = System.currentTimeMillis(),
+                                destLastModified = existing.lastModified,
+                                isDirectory = existing.isDirectory,
+                            )
+                        )
+                        if (choice == ConflictResolution.SKIP || choice == ConflictResolution.SKIP_ALL) {
+                            showFeedback("Pominięto „$cleanName”")
+                            return@launch
+                        }
+                    }
+                    safUsb.createTextFile(treeUri, currentPath, name, content, overwriteExistingUri = existing?.path)
+                        .onSuccess { createdName ->
+                            val verb = if (existing != null) "Zastąpiono" else "Utworzono"
+                            appLogger.log(
+                                AppLogCategory.FILES,
+                                "$verb file (usb-saf, ${AppLogSanitizer.describeFileExtension(createdName)}, ${formatFileSize(contentBytes)})",
+                            )
+                            showFeedback("$verb „$createdName”")
+                            refreshAll()
+                        }
+                        .onFailure { err ->
+                            appLogger.logError(AppLogCategory.FILES, "Create file failed (usb-saf)", err)
+                            showFeedback(err.message ?: "Nie udało się utworzyć pliku")
+                        }
+                    return@launch
+                }
+                val dir = File(currentPath)
+                val cleanName = repository.sanitizeName(name)
+                if (cleanName.isBlank()) {
+                    showFeedback("Nazwa pliku nie może być pusta")
+                    return@launch
+                }
+                val existing = File(dir, cleanName)
+                val existed = existing.exists()
+                if (existed) {
+                    val choice = awaitConflict(
+                        TransferConflict(
+                            fileName = cleanName,
+                            sourcePath = cleanName,
+                            destPath = existing.absolutePath,
+                            sourceSizeBytes = contentBytes,
+                            destSizeBytes = if (existing.isDirectory) 0L else existing.length(),
+                            sourceLastModified = System.currentTimeMillis(),
+                            destLastModified = existing.lastModified(),
+                            isDirectory = existing.isDirectory,
+                        )
+                    )
+                    if (choice == ConflictResolution.SKIP || choice == ConflictResolution.SKIP_ALL) {
+                        showFeedback("Pominięto „$cleanName”")
+                        return@launch
+                    }
+                }
+                repository.createTextFile(dir, name, content, overwrite = existed)
+                    .onSuccess { created ->
+                        val verb = if (existed) "Zastąpiono" else "Utworzono"
+                        appLogger.log(
+                            AppLogCategory.FILES,
+                            "$verb file (${AppLogSanitizer.describeStorageTier(currentPath)}, ${AppLogSanitizer.describeFileExtension(created.name)}, ${formatFileSize(contentBytes)})",
+                        )
+                        showFeedback("$verb „${created.name}”")
+                        refreshAll()
+                    }
+                    .onFailure { err ->
+                        appLogger.logError(AppLogCategory.FILES, "Create file failed", err)
+                        showFeedback(err.message ?: "Nie udało się utworzyć pliku")
+                    }
+            } catch (_: CancellationException) {
+            } finally {
+                _uiState.update { it.copy(activeConflict = null) }
+            }
+        }
+    }
+
+    fun renameItem(item: FileItem, newName: String) {
+        viewModelScope.launch {
+            if (item.isRootItem) {
+                rootShell.rename(item.path, newName)
+                    .onSuccess {
+                        appLogger.log(
+                            AppLogCategory.FILES,
+                            "Renamed item (root-fs, ${if (item.isDirectory) "folder" else AppLogSanitizer.describeFileExtension(newName)})",
+                        )
+                        showFeedback("Zmieniono nazwę na „$newName”")
+                        refreshAll()
+                    }
+                    .onFailure { err ->
+                        appLogger.logError(AppLogCategory.FILES, "Root rename failed", err)
+                        showFeedback(err.message ?: "Zmiana nazwy nie powiodła się")
+                    }
+                return@launch
+            }
+            if (item.isSafUri) {
+                safUsb.renameItem(item.path, newName)
+                    .onSuccess {
+                        appLogger.log(
+                            AppLogCategory.FILES,
+                            "Renamed item (usb-saf, ${if (item.isDirectory) "folder" else AppLogSanitizer.describeFileExtension(newName)})",
+                        )
+                        showFeedback("Zmieniono nazwę na „$newName”")
+                        refreshAll()
+                    }
+                    .onFailure { err ->
+                        appLogger.logError(AppLogCategory.FILES, "Rename failed (usb-saf)", err)
+                        showFeedback(err.message ?: "Zmiana nazwy nie powiodła się")
+                    }
+                return@launch
+            }
+            repository.renameFile(item.file, newName)
+                .onSuccess { pair ->
+                    preferences.remapPaths(listOf(pair))
+                    appLogger.log(
+                        AppLogCategory.FILES,
+                        "Renamed item (local, ${if (item.isDirectory) "folder" else AppLogSanitizer.describeFileExtension(newName)})",
+                    )
+                    showFeedback("Zmieniono nazwę na „$newName”")
+                    refreshAll()
+                }
+                .onFailure { err ->
+                    appLogger.logError(AppLogCategory.FILES, "Rename failed", err)
+                    showFeedback(err.message ?: "Zmiana nazwy nie powiodła się")
+                }
+        }
+    }
+
+    fun copyItemsToFolder(items: List<FileItem>, targetFolderPath: String, targetFolderName: String) {
+        if (items.isEmpty()) return
+        executeTransfer(
+            items = items,
+            targetFolderPath = targetFolderPath,
+            targetFolderName = targetFolderName,
+            isMove = false,
+            operationLabel = "Kopiowanie",
+            clearClipboardOnSuccess = false,
+        )
+    }
+
+    fun cutItemsToFolder(items: List<FileItem>, targetFolderPath: String, targetFolderName: String) {
+        if (items.isEmpty()) return
+        executeTransfer(
+            items = items,
+            targetFolderPath = targetFolderPath,
+            targetFolderName = targetFolderName,
+            isMove = true,
+            operationLabel = "Przenoszenie",
+            clearClipboardOnSuccess = false,
+        )
+    }
+
+    fun moveItemsToFolder(
+        items: List<FileItem>,
+        targetFolderPath: String,
+        targetFolderName: String,
+        verb: String = "Przeniesiono",
+    ) {
+        if (items.isEmpty()) return
+        executeTransfer(
+            items = items,
+            targetFolderPath = targetFolderPath,
+            targetFolderName = targetFolderName,
+            isMove = true,
+            operationLabel = if (verb.equals("Cut", ignoreCase = true)) "Przenoszenie" else "Przenoszenie",
+            clearClipboardOnSuccess = false,
+        )
+    }
 
 
     
