@@ -269,7 +269,7 @@ fun ThroughputSparklineChart(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "Throughput Stability",
+                text = "Stabilność transferu",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -277,8 +277,8 @@ fun ThroughputSparklineChart(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LegendDot(color = writeColor, label = "Write")
-                LegendDot(color = readColor, label = "Read")
+                LegendDot(color = writeColor, label = "Zapis")
+                LegendDot(color = readColor, label = "Odczyt")
             }
         }
 
@@ -359,7 +359,7 @@ fun ThroughputSparklineChart(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "Peak ${formatSpeedMBps(maxVal)}",
+                text = "Maks. ${formatSpeedMBps(maxVal)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
