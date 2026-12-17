@@ -75,13 +75,12 @@ data class DriveClipboard(
 }
 
 data class GoogleDriveUiState(
-    // Online Storage Disk state (Google Drive REST API v3 via OAuth)
     val isConnected: Boolean = false,
     val isConnecting: Boolean = false,
     val account: DriveAccountInfo = DriveAccountInfo(),
     val quota: DriveStorageQuota = DriveStorageQuota(),
     val activeSection: DriveSection = DriveSection.MY_DRIVE,
-    val breadcrumbs: List<DriveBreadcrumb> = listOf(DriveBreadcrumb("root", "My Drive")),
+    val breadcrumbs: List<DriveBreadcrumb> = listOf(DriveBreadcrumb("root", "Mój dysk")),
     val entries: List<DriveDiskEntry> = emptyList(),
     val selectedEntryIds: Set<String> = emptySet(),
     val clipboard: DriveClipboard? = null,
@@ -94,7 +93,6 @@ data class GoogleDriveUiState(
     val activeConflict: TransferConflict? = null,
     val pendingConsentRequest: IntentSenderRequest? = null,
     val previewReadyItem: Pair<Long, FileItem>? = null,
-    // Shared busy/transfer/status fields
     val isDriveAppInstalled: Boolean = true,
     val isBusy: Boolean = false,
     val busyLabel: String? = null,
@@ -122,10 +120,6 @@ data class GoogleDriveUiState(
         get() = entries.filter { it.id in selectedEntryIds }
 }
 
-/**
- * Manages Folio's mounted Google Drive Online Storage Disk (OAuth 2.0 + Drive REST API v3)
- * alongside optional Google Drive app handoff & SAF quick-import fallbacks.
- */
 class GoogleDriveViewModel(application: Application) : AndroidViewModel(application) {
 
     private val appContext = application.applicationContext
@@ -201,7 +195,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
             progress = current,
             onCancelRequested = ::cancelActiveTransfer,
         )
-        notify("Transfer running in background")
+        notify("Transfer działa w tle")
     }
 
     fun expandBackgroundTransfer() {
@@ -223,10 +217,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    // -------------------------------------------------------------------------
-    // 1. OAUTH MOUNT / DISCONNECT
-    // -------------------------------------------------------------------------
-
     private fun trySilentReconnect() {
         viewModelScope.launch {
             _uiState.update { it.copy(isConnecting = true) }
@@ -235,7 +225,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     onAuthorizedTokenReady(outcome.accessToken, silent = true)
                 }
                 else -> {
-                    // Wait for explicit user tap before launching interactive consent dialog
                     _uiState.update { it.copy(isConnecting = false, isConnected = false) }
                 }
             }
@@ -341,12 +330,12 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 "Mounted Google Drive online disk (${formatFileSize(quota.freeBytes)} free, entries=${entries.size})",
             )
             if (!silent) {
-                notify("Google Drive mounted as online disk")
+                notify("Zamontowano Dysk Google jako dysk sieciowy")
             }
         } catch (ce: CancellationException) {
             throw ce
         } catch (err: Exception) {
-            val msg = err.localizedMessage ?: "Connected to Google, but failed to load Drive files."
+            val msg = err.localizedMessage ?: "Połączono z Google, ale nie udało się wczytać plików z Dysku."
             appLogger.log(AppLogCategory.DRIVE, "Drive mount load failed: $msg", level = AppLogLevel.ERROR)
             _uiState.update {
                 it.copy(
@@ -383,7 +372,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 account = DriveAccountInfo(),
                 quota = DriveStorageQuota(),
                 activeSection = DriveSection.MY_DRIVE,
-                breadcrumbs = listOf(DriveBreadcrumb("root", "My Drive")),
+                breadcrumbs = listOf(DriveBreadcrumb("root", "Mój dysk")),
                 entries = emptyList(),
                 selectedEntryIds = emptySet(),
                 clipboard = null,
@@ -399,12 +388,8 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
             runCatching { drivePreviewCacheDir().deleteRecursively() }
         }
         appLogger.log(AppLogCategory.DRIVE, "Disconnected Google Drive online disk")
-        notify("Google Drive disk disconnected")
+        notify("Odłączono Dysk Google")
     }
-
-    // -------------------------------------------------------------------------
-    // 2. ONLINE DISK BROWSING, SEARCH & SORT
-    // -------------------------------------------------------------------------
 
     fun refreshCurrentFolder(refreshQuota: Boolean = true) {
         if (!_uiState.value.isConnected) return
@@ -509,10 +494,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         refreshCurrentFolder(refreshQuota = false)
     }
 
-    // -------------------------------------------------------------------------
-    // 2B. SELECTION & CROSS-STORAGE CLIPBOARD (DRIVE <-> LOCAL & DRIVE <-> DRIVE)
-    // -------------------------------------------------------------------------
-
     fun toggleEntrySelection(entryId: String) {
         _uiState.update { st ->
             val next = st.selectedEntryIds.toMutableSet()
@@ -542,9 +523,9 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 selectedEntryIds = emptySet(),
             )
         }
-        val verb = if (mode == ClipboardMode.CUT) "Cut" else "Copied"
-        val label = if (valid.size == 1) "\"${valid.first().name}\"" else "${valid.size} items"
-        notify("$verb $label from Google Drive — open any local or Drive folder and tap Paste")
+        val verb = if (mode == ClipboardMode.CUT) "Wycięto" else "Skopiowano"
+        val label = if (valid.size == 1) "„${valid.first().name}”" else "elementy (${valid.size})"
+        notify("$verb $label z Dysku Google — otwórz dowolny folder lokalny lub na Dysku i dotknij Wklej")
     }
 
     fun clearDriveClipboard() {
@@ -598,7 +579,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         val clip = _uiState.value.clipboard ?: return
         if (!_uiState.value.isConnected || _uiState.value.isBusy) return
         if (_uiState.value.activeSection == DriveSection.TRASH) {
-            notify("Cannot paste into Google Drive Trash")
+            notify("Nie można wkleić do Kosza Dysku Google")
             return
         }
         val targetFolderId = resolveUploadParentId()
@@ -621,14 +602,14 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
     ) {
         val valid = entries.filterNot { it.trashed }
         if (valid.isEmpty() || !_uiState.value.isConnected || _uiState.value.isBusy) return
-        val opLabel = if (isMove) "Moving" else "Copying"
+        val opLabel = if (isMove) "Przenoszenie" else "Kopiowanie"
 
         activeTransferJob = viewModelScope.launch {
             try {
                 _uiState.update {
                     it.copy(
                         isBusy = true,
-                        busyLabel = "$opLabel ${valid.size} item(s) to $targetFolderLabel…",
+                        busyLabel = "$opLabel elementów (${valid.size}) do: $targetFolderLabel…",
                         transferProgress = null,
                         activeTransfer = TransferProgressState(
                             operationLabel = opLabel,
@@ -676,7 +657,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
 
                     suspend fun transferNodeInDrive(entry: DriveDiskEntry, destParentId: String): Boolean {
                         if (entry.isFolder && entry.id == destParentId) {
-                            error("Cannot ${if (isMove) "move" else "copy"} folder \"${entry.name}\" into itself.")
+                            error("Nie można przenieść ani skopiować folderu „${entry.name}” do niego samego.")
                         }
                         val destChildren = getChildren(destParentId)
                         val existing = destChildren.firstOrNull {
@@ -685,12 +666,11 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
 
                         if (entry.isFolder) {
                             if (existing != null && existing.id == entry.id) {
-                                // Same folder in same parent
                                 val replace = conflictSession.shouldReplace(
                                     TransferConflict(
                                         fileName = entry.name,
-                                        sourcePath = "Google Drive/${entry.name}",
-                                        destPath = "Google Drive/$targetFolderLabel/${entry.name}",
+                                        sourcePath = "Dysk Google/${entry.name}",
+                                        destPath = "Dysk Google/$targetFolderLabel/${entry.name}",
                                         sourceSizeBytes = entry.sizeBytes,
                                         destSizeBytes = existing.sizeBytes,
                                         sourceLastModified = entry.modifiedTimeMs,
@@ -708,8 +688,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                             }
 
                             if (existing != null && existing.isFolder) {
-                                // Merge into existing folder and check every child for conflicts
-                                _uiState.update { it.copy(busyLabel = "Merging folder \"${entry.name}\"…") }
+                                _uiState.update { it.copy(busyLabel = "Scalanie folderu „${entry.name}”…") }
                                 val children = diskClient.listFolderChildren(token, entry.id)
                                 var allChildrenDone = true
                                 for (child in children) {
@@ -727,8 +706,8 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                 val replace = conflictSession.shouldReplace(
                                     TransferConflict(
                                         fileName = entry.name,
-                                        sourcePath = "Google Drive/${entry.name}",
-                                        destPath = "Google Drive/$targetFolderLabel/${entry.name}",
+                                        sourcePath = "Dysk Google/${entry.name}",
+                                        destPath = "Dysk Google/$targetFolderLabel/${entry.name}",
                                         sourceSizeBytes = entry.sizeBytes,
                                         destSizeBytes = existing.sizeBytes,
                                         sourceLastModified = entry.modifiedTimeMs,
@@ -746,13 +725,13 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                             }
 
                             if (isMove) {
-                                _uiState.update { it.copy(busyLabel = "Moving \"${entry.name}\"…") }
+                                _uiState.update { it.copy(busyLabel = "Przenoszenie „${entry.name}”…") }
                                 val moved = diskClient.moveFile(token, entry.id, entry.parentId, destParentId)
                                 destChildren.add(moved)
                                 processedCount++
                                 return true
                             } else {
-                                _uiState.update { it.copy(busyLabel = "Creating folder \"${entry.name}\"…") }
+                                _uiState.update { it.copy(busyLabel = "Tworzenie folderu „${entry.name}”…") }
                                 val created = diskClient.createFolder(token, destParentId, entry.name)
                                 destChildren.add(created)
                                 processedCount++
@@ -768,8 +747,8 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                 val replace = conflictSession.shouldReplace(
                                     TransferConflict(
                                         fileName = entry.name,
-                                        sourcePath = "Google Drive/${entry.name}",
-                                        destPath = "Google Drive/$targetFolderLabel/${entry.name}",
+                                        sourcePath = "Dysk Google/${entry.name}",
+                                        destPath = "Dysk Google/$targetFolderLabel/${entry.name}",
                                         sourceSizeBytes = entry.sizeBytes,
                                         destSizeBytes = existing.sizeBytes,
                                         sourceLastModified = entry.modifiedTimeMs,
@@ -782,7 +761,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                     return false
                                 }
                                 if (existing.id == entry.id) {
-                                    // Same exact Drive item in same folder — treat Replace as keep in place
                                     replacedCount++
                                     processedCount++
                                     return true
@@ -793,11 +771,11 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                             }
 
                             if (isMove) {
-                                _uiState.update { it.copy(busyLabel = "Moving \"${entry.name}\"…") }
+                                _uiState.update { it.copy(busyLabel = "Przenoszenie „${entry.name}”…") }
                                 val moved = diskClient.moveFile(token, entry.id, entry.parentId, destParentId)
                                 destChildren.add(moved)
                             } else {
-                                _uiState.update { it.copy(busyLabel = "Copying \"${entry.name}\"…") }
+                                _uiState.update { it.copy(busyLabel = "Kopiowanie „${entry.name}”…") }
                                 val copied = diskClient.copyFile(token, entry.id, destParentId)
                                 destChildren.add(copied)
                             }
@@ -810,20 +788,20 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                         transferNodeInDrive(entry, targetFolderId)
                     }
 
-                    val verbPast = if (isMove) "Moved" else "Copied"
+                    val verbPast = if (isMove) "Przeniesiono" else "Skopiowano"
                     val summary = buildString {
                         if (processedCount > 0) {
                             if (valid.size == 1 && processedCount == 1 && skippedCount == 0) {
-                                append("$verbPast \"${valid.first().name}\" to $targetFolderLabel")
+                                append("$verbPast „${valid.first().name}” do: $targetFolderLabel")
                             } else {
-                                append("$verbPast $processedCount item(s) to $targetFolderLabel")
+                                append("$verbPast elementy ($processedCount) do: $targetFolderLabel")
                             }
-                            if (replacedCount > 0) append(" ($replacedCount replaced)")
-                            if (skippedCount > 0) append(", $skippedCount skipped")
+                            if (replacedCount > 0) append(" (zastąpiono: $replacedCount)")
+                            if (skippedCount > 0) append(", pominięto: $skippedCount")
                         } else if (skippedCount > 0) {
-                            append("Skipped $skippedCount conflicting item(s)")
+                            append("Pominięto konfliktujące elementy: $skippedCount")
                         } else {
-                            append("Nothing to transfer")
+                            append("Brak elementów do przesłania")
                         }
                     }
                     appLogger.log(
@@ -862,11 +840,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
             }
         }
     }
-
-    // -------------------------------------------------------------------------
-    // 3. ONLINE DISK FILE OPERATIONS (CREATE, UPLOAD, DOWNLOAD, PREVIEW, EDIT)
-    // -------------------------------------------------------------------------
-
     fun cancelActiveTransfer() {
         conflictDeferred?.cancel()
         conflictDeferred = null
@@ -885,7 +858,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
             )
         }
         appLogger.log(AppLogCategory.DRIVE, "Cancelled Google Drive transfer")
-        notify("Google Drive transfer cancelled")
+        notify("Anulowano transfer Dysku Google")
     }
 
     fun createFolder(folderName: String) {
@@ -894,7 +867,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         val parentId = resolveUploadParentId()
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isBusy = true, busyLabel = "Creating folder \"$trimmed\"…", transferProgress = null, error = null) }
+            _uiState.update { it.copy(isBusy = true, busyLabel = "Tworzenie folderu „$trimmed”…", transferProgress = null, error = null) }
             runWithToken(
                 onError = { msg ->
                     _uiState.update { it.copy(isBusy = false, busyLabel = null, error = msg) }
@@ -904,7 +877,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 diskClient.createFolder(token, parentId, trimmed)
                 appLogger.log(AppLogCategory.DRIVE, "Created Google Drive folder")
                 _uiState.update { it.copy(isBusy = false, busyLabel = null) }
-                notify("Created folder \"$trimmed\" on Google Drive")
+                notify("Utworzono folder „$trimmed” na Dysku Google")
                 refreshCurrentFolder(refreshQuota = false)
             }
         }
@@ -922,7 +895,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
 
         activeTransferJob = viewModelScope.launch {
             try {
-                _uiState.update { it.copy(isBusy = true, busyLabel = "Creating \"$trimmed\"…", transferProgress = null, error = null) }
+                _uiState.update { it.copy(isBusy = true, busyLabel = "Tworzenie „$trimmed”…", transferProgress = null, error = null) }
                 runWithToken(
                     onError = { msg ->
                         _uiState.update { it.copy(isBusy = false, busyLabel = null, activeConflict = null, error = msg) }
@@ -938,7 +911,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                             TransferConflict(
                                 fileName = trimmed,
                                 sourcePath = trimmed,
-                                destPath = "Google Drive/$targetFolderLabel/$trimmed",
+                                destPath = "Dysk Google/$targetFolderLabel/$trimmed",
                                 sourceSizeBytes = payload.size.toLong(),
                                 destSizeBytes = existing.sizeBytes,
                                 sourceLastModified = System.currentTimeMillis(),
@@ -948,7 +921,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                         )
                         if (!shouldReplace) {
                             _uiState.update { it.copy(isBusy = false, busyLabel = null, activeConflict = null) }
-                            notify("Skipped \"$trimmed\"")
+                            notify("Pominięto „$trimmed”")
                             return@runWithToken
                         }
                         if (!existing.isFolder && !existing.isGoogleWorkspaceDoc) {
@@ -969,13 +942,13 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                             existingFileId = existingIdForOverwrite,
                         )
                     }
-                    val verb = if (existing != null) "Replaced" else "Created"
+                    val verb = if (existing != null) "Zastąpiono" else "Utworzono"
                     appLogger.log(
                         AppLogCategory.DRIVE,
                         "$verb Google Drive file (${AppLogSanitizer.describeFileExtension(trimmed)}, ${formatFileSize(payload.size.toLong())})",
                     )
                     _uiState.update { it.copy(isBusy = false, busyLabel = null, activeConflict = null) }
-                    notify("$verb \"$trimmed\" on Google Drive")
+                    notify("$verb „$trimmed” na Dysku Google")
                     refreshCurrentFolder(refreshQuota = true)
                 }
             } catch (_: CancellationException) {
@@ -986,18 +959,14 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    /**
-     * Copies a single SAF-picked Google Drive file into Folio's preview cache with live progress,
-     * dynamic speed, background notification, and cancel support, then opens it in Folio's viewer.
-     */
     fun openPickedDriveFileInViewer(uri: Uri) {
         if (_uiState.value.isBusy) return
         activeTransferJob = viewModelScope.launch {
             try {
                 val prepProgress = TransferProgressState(
-                    operationLabel = "Opening",
-                    destinationName = "Folio Viewer",
-                    currentFileName = "Preparing Google Drive file…",
+                    operationLabel = "Otwieranie",
+                    destinationName = "Podgląd Folio",
+                    currentFileName = "Przygotowywanie pliku z Dysku Google…",
                     completedFiles = 0,
                     totalFiles = 1,
                     bytesTransferred = 0L,
@@ -1008,7 +977,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update {
                     it.copy(
                         isBusy = true,
-                        busyLabel = "Opening file from Google Drive…",
+                        busyLabel = "Otwieranie pliku z Dysku Google…",
                         transferProgress = 0f,
                         activeTransfer = prepProgress,
                         isTransferBackgrounded = false,
@@ -1020,13 +989,13 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 }
 
                 val (safeName, srcSize, lastMod) = withContext(Dispatchers.IO) {
-                    val rawName = queryDisplayName(uri) ?: "drive_file_${System.currentTimeMillis()}"
-                    val clean = rawName.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "drive_file" }
+                    val rawName = queryDisplayName(uri) ?: "plik_dysku_${System.currentTimeMillis()}"
+                    val clean = rawName.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "plik_dysku" }
                     Triple(clean, queryFileSize(uri).coerceAtLeast(0L), queryLastModified(uri))
                 }
                 val meter = DriveTransferMeter(
-                    operationLabel = "Opening",
-                    destinationName = "Folio Viewer",
+                    operationLabel = "Otwieranie",
+                    destinationName = "Podgląd Folio",
                     totalFiles = 1,
                     totalBytes = srcSize,
                 )
@@ -1054,7 +1023,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                     meter.onBytes(safeName, copiedBytes)
                                 }
                             }
-                        } ?: error("Unable to open the selected Google Drive file")
+                        } ?: error("Nie można otworzyć wybranego pliku z Dysku Google")
                         ctx.ensureActive()
                         if (!tempOut.renameTo(cachedFile)) {
                             tempOut.copyTo(cachedFile, overwrite = true)
@@ -1068,7 +1037,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     meter.onFileCompleted(safeName, maxOf(srcSize, cachedFile.length()))
                     FileItem(
                         path = cachedFile.absolutePath,
-                        relativePath = "Google Drive/$safeName",
+                        relativePath = "Dysk Google/$safeName",
                         name = safeName,
                         isDirectory = false,
                         sizeBytes = cachedFile.length(),
@@ -1082,8 +1051,8 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     "Opened SAF Google Drive file in viewer (${fileItem.type.label}, ${AppLogSanitizer.describeFileExtension(fileItem.name)}, ${formatFileSize(fileItem.sizeBytes)})",
                 )
                 recordTransfer(
-                    title = "Opened \"${fileItem.name}\"",
-                    subtitle = "Viewed in Folio (${formatFileSize(fileItem.sizeBytes)})",
+                    title = "Otwarto „${fileItem.name}”",
+                    subtitle = "Podgląd w Folio (${formatFileSize(fileItem.sizeBytes)})",
                     direction = DriveTransferDirection.IMPORTED,
                 )
                 _uiState.update {
@@ -1107,7 +1076,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     )
                 }
             } catch (err: Exception) {
-                val msg = err.localizedMessage ?: "Could not open file from Google Drive"
+                val msg = err.localizedMessage ?: "Nie udało się otworzyć pliku z Dysku Google"
                 appLogger.log(AppLogCategory.DRIVE, "SAF Drive preview failed: $msg", level = AppLogLevel.ERROR)
                 _uiState.update {
                     it.copy(
@@ -1137,12 +1106,12 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update {
                     it.copy(
                         isBusy = true,
-                        busyLabel = "Preparing ${uris.size} file${if (uris.size == 1) "" else "s"} for Google Drive…",
+                        busyLabel = "Przygotowywanie plików (${uris.size}) na Dysk Google…",
                         transferProgress = 0f,
                         activeTransfer = TransferProgressState(
-                            operationLabel = "Uploading",
+                            operationLabel = "Wysyłanie",
                             destinationName = targetFolderLabel,
-                            currentFileName = "Preparing upload…",
+                            currentFileName = "Przygotowywanie wysyłania…",
                             completedFiles = 0,
                             totalFiles = uris.size,
                             bytesTransferred = 0L,
@@ -1173,7 +1142,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     data class PickedMeta(val uri: Uri, val name: String, val size: Long, val mime: String, val modifiedMs: Long)
                     val planned = withContext(Dispatchers.IO) {
                         uris.map { uri ->
-                            val name = queryDisplayName(uri) ?: "upload_${System.currentTimeMillis()}"
+                            val name = queryDisplayName(uri) ?: "plik_${System.currentTimeMillis()}"
                             val size = queryFileSize(uri)
                             val mime = appContext.contentResolver.getType(uri) ?: guessMimeType(name)
                             val mod = queryLastModified(uri)
@@ -1182,7 +1151,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     }
                     val totalBytes = planned.sumOf { it.size.coerceAtLeast(0L) }
                     val meter = DriveTransferMeter(
-                        operationLabel = "Uploading",
+                        operationLabel = "Wysyłanie",
                         destinationName = targetFolderLabel,
                         totalFiles = planned.size,
                         totalBytes = totalBytes,
@@ -1207,7 +1176,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                 TransferConflict(
                                     fileName = item.name,
                                     sourcePath = item.uri.toString(),
-                                    destPath = "Google Drive/$targetFolderLabel/${item.name}",
+                                    destPath = "Dysk Google/$targetFolderLabel/${item.name}",
                                     sourceSizeBytes = item.size.coerceAtLeast(0L),
                                     destSizeBytes = existing.sizeBytes,
                                     sourceLastModified = item.modifiedMs,
@@ -1233,7 +1202,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                         meter.onFileStarted(item.name, committedBytes)
                         var lastFileBytes = 0L
                         val input = appContext.contentResolver.openInputStream(item.uri)
-                            ?: error("Could not read \"${item.name}\"")
+                            ?: error("Nie można odczytać „${item.name}”")
                         val uploadedEntry = input.use { stream ->
                             diskClient.uploadFile(
                                 accessToken = token,
@@ -1259,23 +1228,23 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     val summary = buildString {
                         when {
                             uploadedNames.isEmpty() && skippedCount > 0 ->
-                                append("Skipped $skippedCount conflicting file(s)")
+                                append("Pominięto konfliktujące pliki: $skippedCount")
                             uploadedNames.size == 1 -> {
-                                append("Uploaded \"${uploadedNames.first()}\" to $targetFolderLabel")
-                                if (replacedCount > 0) append(" (replaced)")
-                                if (skippedCount > 0) append(", $skippedCount skipped")
+                                append("Wysłano „${uploadedNames.first()}” do: $targetFolderLabel")
+                                if (replacedCount > 0) append(" (zastąpiono)")
+                                if (skippedCount > 0) append(", pominięto: $skippedCount")
                             }
                             else -> {
-                                append("Uploaded ${uploadedNames.size} files to $targetFolderLabel")
-                                if (replacedCount > 0) append(" ($replacedCount replaced)")
-                                if (skippedCount > 0) append(", $skippedCount skipped")
+                                append("Wysłano pliki (${uploadedNames.size}) do: $targetFolderLabel")
+                                if (replacedCount > 0) append(" (zastąpiono: $replacedCount)")
+                                if (skippedCount > 0) append(", pominięto: $skippedCount")
                             }
                         }
                     }
                     if (uploadedNames.isNotEmpty()) {
                         recordTransfer(
-                            title = if (uploadedNames.size == 1) "Uploaded \"${uploadedNames.first()}\"" else "Uploaded ${uploadedNames.size} files",
-                            subtitle = "Saved to Drive · $targetFolderLabel",
+                            title = if (uploadedNames.size == 1) "Wysłano „${uploadedNames.first()}”" else "Wysłano pliki (${uploadedNames.size})",
+                            subtitle = "Zapisano na Dysku · $targetFolderLabel",
                             direction = DriveTransferDirection.SENT,
                         )
                     }
@@ -1430,12 +1399,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         )
     }
 
-    /**
-     * Uploads (or moves, when [deleteLocalAfterUpload] is true) local files/folders from Internal
-     * Storage OR USB Storage (both POSIX mounts and SAF `content://` volumes) straight into the
-     * mounted Google Drive online disk using 8 MB chunked resumable uploads with live progress,
-     * speed metering, and automatic retry on transient network drops.
-     */
     fun uploadLocalFileItemsToDisk(
         items: List<FileItem>,
         deleteLocalAfterUpload: Boolean = false,
@@ -1449,12 +1412,12 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         }
         if (validItems.isEmpty() || _uiState.value.isBusy) return
         if (!_uiState.value.isConnected) {
-            notify("Connect Google Drive first to transfer files to your cloud disk.")
+            notify("Najpierw połącz Dysk Google, aby przesyłać pliki do chmury.")
             return
         }
         val targetFolderId = targetDriveFolderId ?: resolveUploadParentId()
         val targetFolderLabel = targetDriveFolderName ?: _uiState.value.currentFolderName
-        val opLabel = if (deleteLocalAfterUpload) "Moving" else "Uploading"
+        val opLabel = if (deleteLocalAfterUpload) "Przenoszenie" else "Wysyłanie"
 
         activeTransferJob = viewModelScope.launch {
             try {
@@ -1472,7 +1435,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update {
                     it.copy(
                         isBusy = true,
-                        busyLabel = "Preparing $opLabel to $targetFolderLabel…",
+                        busyLabel = "Przygotowywanie transferu do: $targetFolderLabel…",
                         transferProgress = 0f,
                         activeTransfer = prepProgress,
                         isTransferBackgrounded = false,
@@ -1594,7 +1557,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                         TransferConflict(
                                             fileName = file.name,
                                             sourcePath = file.absolutePath,
-                                            destPath = "Google Drive/$targetFolderLabel/${file.name}",
+                                            destPath = "Dysk Google/$targetFolderLabel/${file.name}",
                                             sourceSizeBytes = 0L,
                                             destSizeBytes = existing.sizeBytes,
                                             sourceLastModified = file.lastModified(),
@@ -1610,7 +1573,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                     destChildren.removeAll { it.id == existing.id }
                                     replacedCount++
                                 }
-                                meter.onStatusOnly("Creating folder \"${file.name}\"…", committedBytes)
+                                meter.onStatusOnly("Tworzenie folderu „${file.name}”…", committedBytes)
                                 val created = diskClient.createFolder(token, parentDriveId, file.name)
                                 destChildren.add(created)
                                 createdFolderCount++
@@ -1640,7 +1603,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                     TransferConflict(
                                         fileName = file.name,
                                         sourcePath = file.absolutePath,
-                                        destPath = "Google Drive/$targetFolderLabel/${file.name}",
+                                        destPath = "Dysk Google/$targetFolderLabel/${file.name}",
                                         sourceSizeBytes = fileLen,
                                         destSizeBytes = existing.sizeBytes,
                                         sourceLastModified = file.lastModified(),
@@ -1703,7 +1666,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                         TransferConflict(
                                             fileName = node.name,
                                             sourcePath = node.uri.toString(),
-                                            destPath = "Google Drive/$targetFolderLabel/${node.name}",
+                                            destPath = "Dysk Google/$targetFolderLabel/${node.name}",
                                             sourceSizeBytes = 0L,
                                             destSizeBytes = existing.sizeBytes,
                                             sourceLastModified = node.lastModified,
@@ -1719,7 +1682,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                     destChildren.removeAll { it.id == existing.id }
                                     replacedCount++
                                 }
-                                meter.onStatusOnly("Creating folder \"${node.name}\"…", committedBytes)
+                                meter.onStatusOnly("Tworzenie folderu „${node.name}”…", committedBytes)
                                 val created = diskClient.createFolder(token, parentDriveId, node.name)
                                 destChildren.add(created)
                                 createdFolderCount++
@@ -1747,7 +1710,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                     TransferConflict(
                                         fileName = node.name,
                                         sourcePath = node.uri.toString(),
-                                        destPath = "Google Drive/$targetFolderLabel/${node.name}",
+                                        destPath = "Dysk Google/$targetFolderLabel/${node.name}",
                                         sourceSizeBytes = node.sizeBytes.coerceAtLeast(0L),
                                         destSizeBytes = existing.sizeBytes,
                                         sourceLastModified = node.lastModified,
@@ -1774,7 +1737,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                             var lastBytes = 0L
                             val mime = node.mimeType.ifBlank { guessMimeType(node.name) }
                             val input = appContext.contentResolver.openInputStream(node.uri)
-                                ?: error("Unable to read \"${node.name}\" from USB storage.")
+                                ?: error("Nie można odczytać „${node.name}” z pamięci USB.")
                             val uploaded = input.use { stream ->
                                 diskClient.uploadFile(
                                     accessToken = token,
@@ -1816,24 +1779,24 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                         }
                     }
 
-                    val verb = if (deleteLocalAfterUpload) "Moved" else "Uploaded"
+                    val verb = if (deleteLocalAfterUpload) "Przeniesiono" else "Wysłano"
                     val summary = buildString {
                         when {
                             uploadedFileCount == 0 && createdFolderCount == 0 && skippedCount > 0 ->
-                                append("Skipped $skippedCount conflicting item(s)")
+                                append("Pominięto konfliktujące elementy: $skippedCount")
                             createdFolderCount > 0 -> {
-                                append("$verb $uploadedFileCount file(s) & $createdFolderCount folder(s) to $targetFolderLabel")
-                                if (replacedCount > 0) append(" ($replacedCount replaced)")
-                                if (skippedCount > 0) append(", $skippedCount skipped")
+                                append("$verb pliki ($uploadedFileCount) i foldery ($createdFolderCount) do: $targetFolderLabel")
+                                if (replacedCount > 0) append(" (zastąpiono: $replacedCount)")
+                                if (skippedCount > 0) append(", pominięto: $skippedCount")
                             }
                             uploadedFileCount == 1 && skippedCount == 0 -> {
-                                append("$verb \"${validItems.first().name}\" to $targetFolderLabel")
-                                if (replacedCount > 0) append(" (replaced)")
+                                append("$verb „${validItems.first().name}” do: $targetFolderLabel")
+                                if (replacedCount > 0) append(" (zastąpiono)")
                             }
                             else -> {
-                                append("$verb $uploadedFileCount file(s) to $targetFolderLabel")
-                                if (replacedCount > 0) append(" ($replacedCount replaced)")
-                                if (skippedCount > 0) append(", $skippedCount skipped")
+                                append("$verb pliki ($uploadedFileCount) do: $targetFolderLabel")
+                                if (replacedCount > 0) append(" (zastąpiono: $replacedCount)")
+                                if (skippedCount > 0) append(", pominięto: $skippedCount")
                             }
                         }
                     }
@@ -1841,9 +1804,9 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                         recordTransfer(
                             title = summary,
                             subtitle = if (deleteLocalAfterUpload) {
-                                "Moved to Google Drive"
+                                "Przeniesiono na Dysk Google"
                             } else {
-                                "Direct upload to mounted Google Drive disk"
+                                "Bezpośrednie wysłanie na zamontowany Dysk Google"
                             },
                             direction = DriveTransferDirection.SENT,
                         )
@@ -1884,7 +1847,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
             }
         }
     }
-
     fun downloadEntryToLocal(
         entry: DriveDiskEntry,
         destinationDirPath: String,
@@ -1907,11 +1869,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         data class FolderNode(val entry: DriveDiskEntry, val children: List<PlannedDownloadNode>) : PlannedDownloadNode
     }
 
-    /**
-     * Downloads (or moves, when [moveFromDrive] is true) one or more Google Drive files or entire
-     * folder trees into Internal Storage OR USB Storage (both POSIX directories and SAF `content://`
-     * USB trees) with Range-resumable streaming and live size/speed progress tracking.
-     */
     fun downloadEntriesToLocal(
         entries: List<DriveDiskEntry>,
         destinationDirPath: String,
@@ -1922,7 +1879,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
     ) {
         val valid = entries.filterNot { it.trashed }
         if (valid.isEmpty() || _uiState.value.isBusy) return
-        val opLabel = if (moveFromDrive) "Moving" else "Downloading"
+        val opLabel = if (moveFromDrive) "Przenoszenie" else "Pobieranie"
         val destIsSaf = destinationDirPath.startsWith("content://") && !destinationSafTreeUri.isNullOrBlank()
 
         activeTransferJob = viewModelScope.launch {
@@ -1933,12 +1890,12 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     null
                 }
                 val destLabel = destinationLabelOverride?.takeIf { it.isNotBlank() } ?: when {
-                    destIsSaf -> "USB Storage"
+                    destIsSaf -> "Pamięć USB"
                     destDir != null -> when (destDir.absolutePath.trimEnd('/')) {
-                        "/storage/emulated/0", "/sdcard" -> "Internal Storage"
-                        else -> destDir.name.ifBlank { "Internal Storage" }
+                        "/storage/emulated/0", "/sdcard" -> "Pamięć wewnętrzna"
+                        else -> destDir.name.ifBlank { "Pamięć wewnętrzna" }
                     }
-                    else -> "Internal Storage"
+                    else -> "Pamięć wewnętrzna"
                 }
                 val prepProgress = TransferProgressState(
                     operationLabel = opLabel,
@@ -1954,7 +1911,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update {
                     it.copy(
                         isBusy = true,
-                        busyLabel = "Preparing $opLabel to $destLabel…",
+                        busyLabel = "Przygotowywanie transferu do: $destLabel…",
                         transferProgress = 0f,
                         activeTransfer = prepProgress,
                         isTransferBackgrounded = false,
@@ -2016,13 +1973,13 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     suspend fun executePosixNode(node: PlannedDownloadNode, targetLocalDir: File): Boolean {
                         return when (node) {
                             is PlannedDownloadNode.FolderNode -> {
-                                val safeName = node.entry.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "Drive Folder" }
+                                val safeName = node.entry.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "Folder Dysku" }
                                 val subDir = File(targetLocalDir, safeName)
                                 if (subDir.exists() && !subDir.isDirectory) {
                                     val shouldReplace = conflictSession.shouldReplace(
                                         TransferConflict(
                                             fileName = safeName,
-                                            sourcePath = "Google Drive/${node.entry.name}",
+                                            sourcePath = "Dysk Google/${node.entry.name}",
                                             destPath = subDir.absolutePath,
                                             sourceSizeBytes = 0L,
                                             destSizeBytes = subDir.length(),
@@ -2045,7 +2002,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                 }
                                 lastSavedName = subDir.name
                                 meter.onStatusOnly(
-                                    if (newlyCreated) "Creating folder \"${node.entry.name}\"…" else "Merging folder \"${node.entry.name}\"…",
+                                    if (newlyCreated) "Tworzenie folderu „${node.entry.name}”…" else "Scalanie folderu „${node.entry.name}”…",
                                     committedBytes,
                                 )
                                 var allChildrenDone = true
@@ -2069,7 +2026,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                     val shouldReplace = conflictSession.shouldReplace(
                                         TransferConflict(
                                             fileName = resolvedName,
-                                            sourcePath = "Google Drive/${entry.name}",
+                                            sourcePath = "Dysk Google/${entry.name}",
                                             destPath = existingTarget.absolutePath,
                                             sourceSizeBytes = entry.sizeBytes.coerceAtLeast(0L),
                                             destSizeBytes = if (existingTarget.isDirectory) 0L else existingTarget.length().coerceAtLeast(0L),
@@ -2114,19 +2071,19 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     suspend fun executeSafNode(node: PlannedDownloadNode, treeUri: Uri, parentDocId: String): Boolean {
                         return when (node) {
                             is PlannedDownloadNode.FolderNode -> {
-                                val safeName = node.entry.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "Drive Folder" }
+                                val safeName = node.entry.name.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "Folder Dysku" }
                                 val existing = withContext(Dispatchers.IO) {
                                     findExistingSafChild(treeUri, parentDocId, safeName)
                                 }
                                 val targetFolderDocId = if (existing != null && existing.isDirectory) {
-                                    meter.onStatusOnly("Merging folder \"${node.entry.name}\"…", committedBytes)
+                                    meter.onStatusOnly("Scalanie folderu „${node.entry.name}”…", committedBytes)
                                     existing.docId
                                 } else {
                                     if (existing != null) {
                                         val shouldReplace = conflictSession.shouldReplace(
                                             TransferConflict(
                                                 fileName = safeName,
-                                                sourcePath = "Google Drive/${node.entry.name}",
+                                                sourcePath = "Dysk Google/${node.entry.name}",
                                                 destPath = existing.uri.toString(),
                                                 sourceSizeBytes = 0L,
                                                 destSizeBytes = existing.sizeBytes,
@@ -2144,7 +2101,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                         }
                                         replacedCount++
                                     }
-                                    meter.onStatusOnly("Creating folder \"${node.entry.name}\"…", committedBytes)
+                                    meter.onStatusOnly("Tworzenie folderu „${node.entry.name}”…", committedBytes)
                                     val createdId = withContext(Dispatchers.IO) {
                                         val parentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, parentDocId)
                                         val createdUri = DocumentsContract.createDocument(
@@ -2152,7 +2109,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                             parentUri,
                                             DocumentsContract.Document.MIME_TYPE_DIR,
                                             safeName,
-                                        ) ?: error("Unable to create folder \"$safeName\" on USB storage.")
+                                        ) ?: error("Nie można utworzyć folderu „$safeName” w pamięci USB.")
                                         DocumentsContract.getDocumentId(createdUri)
                                     }
                                     createdFolderCount++
@@ -2182,7 +2139,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                     val shouldReplace = conflictSession.shouldReplace(
                                         TransferConflict(
                                             fileName = resolvedName,
-                                            sourcePath = "Google Drive/${entry.name}",
+                                            sourcePath = "Dysk Google/${entry.name}",
                                             destPath = existing.uri.toString(),
                                             sourceSizeBytes = entry.sizeBytes.coerceAtLeast(0L),
                                             destSizeBytes = existing.sizeBytes,
@@ -2244,31 +2201,31 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                         }
                     }
 
-                    val verb = if (moveFromDrive) "Moved" else "Downloaded"
+                    val verb = if (moveFromDrive) "Przeniesiono" else "Pobrano"
                     val summary = buildString {
                         when {
                             downloadedFileCount == 0 && createdFolderCount == 0 && skippedCount > 0 ->
-                                append("Skipped $skippedCount conflicting item(s)")
+                                append("Pominięto konfliktujące elementy: $skippedCount")
                             createdFolderCount > 0 -> {
-                                append("$verb $downloadedFileCount file(s) & $createdFolderCount folder(s) to $destLabel")
-                                if (replacedCount > 0) append(" ($replacedCount replaced)")
-                                if (skippedCount > 0) append(", $skippedCount skipped")
+                                append("$verb pliki ($downloadedFileCount) i foldery ($createdFolderCount) do: $destLabel")
+                                if (replacedCount > 0) append(" (zastąpiono: $replacedCount)")
+                                if (skippedCount > 0) append(", pominięto: $skippedCount")
                             }
                             downloadedFileCount == 1 && skippedCount == 0 -> {
-                                append("$verb \"$lastSavedName\" to $destLabel")
-                                if (replacedCount > 0) append(" (replaced)")
+                                append("$verb „$lastSavedName” do: $destLabel")
+                                if (replacedCount > 0) append(" (zastąpiono)")
                             }
                             else -> {
-                                append("$verb $downloadedFileCount file(s) to $destLabel")
-                                if (replacedCount > 0) append(" ($replacedCount replaced)")
-                                if (skippedCount > 0) append(", $skippedCount skipped")
+                                append("$verb pliki ($downloadedFileCount) do: $destLabel")
+                                if (replacedCount > 0) append(" (zastąpiono: $replacedCount)")
+                                if (skippedCount > 0) append(", pominięto: $skippedCount")
                             }
                         }
                     }
                     if (downloadedFileCount > 0 || createdFolderCount > 0) {
                         recordTransfer(
                             title = summary,
-                            subtitle = if (moveFromDrive) "Moved from Drive to $destLabel" else "Saved to $destLabel",
+                            subtitle = if (moveFromDrive) "Przeniesiono z Dysku do: $destLabel" else "Zapisano w: $destLabel",
                             direction = DriveTransferDirection.IMPORTED,
                         )
                     }
@@ -2316,10 +2273,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    /**
-     * Streams a file from Google Drive into Folio's secure preview cache and triggers Folio's
-     * built-in file viewer so users can view images, PDFs, code, audio, video, or archives on demand.
-     */
     fun openEntryInFolioViewer(entry: DriveDiskEntry) {
         if (entry.isFolder) {
             openFolder(entry)
@@ -2329,15 +2282,15 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         activeTransferJob = viewModelScope.launch {
             try {
                 val meter = DriveTransferMeter(
-                    operationLabel = "Opening",
-                    destinationName = "Folio Viewer",
+                    operationLabel = "Otwieranie",
+                    destinationName = "Podgląd Folio",
                     totalFiles = 1,
                     totalBytes = entry.sizeBytes.coerceAtLeast(0L),
                 )
                 _uiState.update {
                     it.copy(
                         isBusy = true,
-                        busyLabel = "Opening \"${entry.name}\" from Google Drive…",
+                        busyLabel = "Otwieranie „${entry.name}” z Dysku Google…",
                         transferProgress = 0f,
                         isTransferBackgrounded = false,
                         error = null,
@@ -2372,7 +2325,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     meter.onFileCompleted(entry.name, maxOf(entry.sizeBytes, cachedFile.length()))
                     val fileItem = FileItem(
                         path = cachedFile.absolutePath,
-                        relativePath = "Google Drive/${cachedFile.name}",
+                        relativePath = "Dysk Google/${cachedFile.name}",
                         name = cachedFile.name,
                         isDirectory = false,
                         sizeBytes = cachedFile.length(),
@@ -2491,7 +2444,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
             )
             _uiState.update {
                 it.copy(
-                    busyLabel = "$operationLabel \"$fileName\"…",
+                    busyLabel = "$operationLabel „$fileName”…",
                     transferProgress = progressState.progressFraction,
                     activeTransfer = progressState,
                 )
@@ -2514,7 +2467,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         val trimmed = newName.trim()
         if (trimmed.isEmpty() || trimmed == entry.name || _uiState.value.isBusy) return
         viewModelScope.launch {
-            _uiState.update { it.copy(isBusy = true, busyLabel = "Renaming to \"$trimmed\"…", error = null) }
+            _uiState.update { it.copy(isBusy = true, busyLabel = "Zmiana nazwy na „$trimmed”…", error = null) }
             runWithToken(
                 onError = { msg ->
                     _uiState.update { it.copy(isBusy = false, busyLabel = null, error = msg) }
@@ -2527,7 +2480,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     "Renamed Google Drive ${if (entry.isFolder) "folder" else "file"} (${AppLogSanitizer.describeFileExtension(trimmed)})",
                 )
                 _uiState.update { it.copy(isBusy = false, busyLabel = null) }
-                notify("Renamed to \"$trimmed\"")
+                notify("Zmieniono nazwę na „$trimmed”")
                 refreshCurrentFolder(refreshQuota = false)
             }
         }
@@ -2548,7 +2501,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     }
                     st.copy(entries = updated)
                 }
-                notify(if (targetStar) "Starred \"${entry.name}\"" else "Removed star from \"${entry.name}\"")
+                notify(if (targetStar) "Oznaczono gwiazdką „${entry.name}”" else "Usunięto gwiazdkę z „${entry.name}”")
             }
         }
     }
@@ -2559,9 +2512,9 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
 
     fun trashEntries(entries: List<DriveDiskEntry>) {
         if (entries.isEmpty() || _uiState.value.isBusy) return
-        val label = if (entries.size == 1) "\"${entries.first().name}\"" else "${entries.size} items"
+        val label = if (entries.size == 1) "„${entries.first().name}”" else "elementy (${entries.size})"
         viewModelScope.launch {
-            _uiState.update { it.copy(isBusy = true, busyLabel = "Moving $label to Drive Trash…", error = null) }
+            _uiState.update { it.copy(isBusy = true, busyLabel = "Przenoszenie $label do Kosza Dysku…", error = null) }
             runWithToken(
                 onError = { msg ->
                     _uiState.update { it.copy(isBusy = false, busyLabel = null, error = msg) }
@@ -2573,7 +2526,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 }
                 appLogger.log(AppLogCategory.DRIVE, "Moved ${entries.size} item(s) to Google Drive Trash")
                 _uiState.update { it.copy(isBusy = false, busyLabel = null, selectedEntryIds = emptySet()) }
-                notify("Moved $label to Drive Trash")
+                notify("Przeniesiono $label do Kosza Dysku")
                 refreshCurrentFolder(refreshQuota = true)
             }
         }
@@ -2585,9 +2538,9 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
 
     fun restoreEntries(entries: List<DriveDiskEntry>) {
         if (entries.isEmpty() || _uiState.value.isBusy) return
-        val label = if (entries.size == 1) "\"${entries.first().name}\"" else "${entries.size} items"
+        val label = if (entries.size == 1) "„${entries.first().name}”" else "elementy (${entries.size})"
         viewModelScope.launch {
-            _uiState.update { it.copy(isBusy = true, busyLabel = "Restoring $label…", error = null) }
+            _uiState.update { it.copy(isBusy = true, busyLabel = "Przywracanie: $label…", error = null) }
             runWithToken(
                 onError = { msg ->
                     _uiState.update { it.copy(isBusy = false, busyLabel = null, error = msg) }
@@ -2599,7 +2552,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 }
                 appLogger.log(AppLogCategory.DRIVE, "Restored ${entries.size} item(s) from Google Drive Trash")
                 _uiState.update { it.copy(isBusy = false, busyLabel = null, selectedEntryIds = emptySet()) }
-                notify("Restored $label")
+                notify("Przywrócono $label")
                 refreshCurrentFolder(refreshQuota = true)
             }
         }
@@ -2611,9 +2564,9 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
 
     fun deleteEntriesPermanently(entries: List<DriveDiskEntry>) {
         if (entries.isEmpty() || _uiState.value.isBusy) return
-        val label = if (entries.size == 1) "\"${entries.first().name}\"" else "${entries.size} items"
+        val label = if (entries.size == 1) "„${entries.first().name}”" else "elementy (${entries.size})"
         viewModelScope.launch {
-            _uiState.update { it.copy(isBusy = true, busyLabel = "Deleting $label forever…", error = null) }
+            _uiState.update { it.copy(isBusy = true, busyLabel = "Trwałe usuwanie: $label…", error = null) }
             runWithToken(
                 onError = { msg ->
                     _uiState.update { it.copy(isBusy = false, busyLabel = null, error = msg) }
@@ -2625,15 +2578,11 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 }
                 appLogger.log(AppLogCategory.DRIVE, "Permanently deleted ${entries.size} item(s) from Google Drive")
                 _uiState.update { it.copy(isBusy = false, busyLabel = null, selectedEntryIds = emptySet()) }
-                notify("Deleted $label permanently")
+                notify("Trwale usunięto $label")
                 refreshCurrentFolder(refreshQuota = true)
             }
         }
     }
-
-    // -------------------------------------------------------------------------
-    // 4. GOOGLE DRIVE APP / SAF QUICK-TRANSFER HELPERS
-    // -------------------------------------------------------------------------
 
     fun refreshDriveAppStatus() {
         _uiState.update {
@@ -2657,7 +2606,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         GoogleDriveShareHelper.openGoogleDriveApp(appContext)
             .onSuccess { notify(it) }
             .onFailure { err ->
-                val msg = err.localizedMessage ?: "Google Drive app is not installed"
+                val msg = err.localizedMessage ?: "Aplikacja Dysk Google nie jest zainstalowana"
                 _uiState.update { it.copy(error = msg) }
                 notify(msg)
             }
@@ -2668,15 +2617,15 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         GoogleDriveShareHelper.sendUrisViaDriveApp(appContext, uris)
             .onSuccess { msg ->
                 recordTransfer(
-                    title = if (uris.size == 1) "Sent 1 file to Google Drive" else "Sent ${uris.size} files to Google Drive",
-                    subtitle = "Handed off to Google Drive app",
+                    title = if (uris.size == 1) "Wysłano 1 plik na Dysk Google" else "Wysłano pliki (${uris.size}) na Dysk Google",
+                    subtitle = "Przekazano do aplikacji Dysk Google",
                     direction = DriveTransferDirection.SENT,
                 )
                 _uiState.update { it.copy(error = null) }
                 notify(msg)
             }
             .onFailure { err ->
-                val msg = err.localizedMessage ?: "Could not open Google Drive"
+                val msg = err.localizedMessage ?: "Nie udało się otworzyć Dysku Google"
                 appLogger.log(AppLogCategory.DRIVE, "Send URIs failed: $msg", level = AppLogLevel.ERROR)
                 _uiState.update { it.copy(error = msg) }
                 notify(msg)
@@ -2690,9 +2639,9 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
     ) {
         GoogleDriveShareHelper.sendFilesViaDriveApp(appContext, targets, getShareUri)
             .onSuccess { msg ->
-                val label = if (targets.size == 1) targets.first().name else "${targets.size} items"
+                val label = if (targets.size == 1) targets.first().name else "elementy (${targets.size})"
                 recordTransfer(
-                    title = "Sent \"$label\" to Google Drive",
+                    title = "Wysłano „$label” na Dysk Google",
                     subtitle = msg,
                     direction = DriveTransferDirection.SENT,
                 )
@@ -2701,7 +2650,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 onFinished?.invoke()
             }
             .onFailure { err ->
-                val msg = err.localizedMessage ?: "No files found to send to Google Drive"
+                val msg = err.localizedMessage ?: "Nie znaleziono plików do wysłania na Dysk Google"
                 appLogger.log(AppLogCategory.DRIVE, "Send local files failed: $msg", level = AppLogLevel.ERROR)
                 _uiState.update { it.copy(error = msg) }
                 notify(msg)
@@ -2714,13 +2663,13 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         onFinished: (() -> Unit)? = null,
     ) {
         if (_uiState.value.isBusy) return
-        val label = if (targets.size == 1) targets.first().name else "${targets.size} items"
+        val label = if (targets.size == 1) targets.first().name else "elementy (${targets.size})"
         activeTransferJob = viewModelScope.launch {
             try {
                 val prepProgress = TransferProgressState(
-                    operationLabel = "Packing ZIP",
-                    destinationName = "Google Drive",
-                    currentFileName = "Scanning \"$label\"…",
+                    operationLabel = "Pakowanie ZIP",
+                    destinationName = "Dysk Google",
+                    currentFileName = "Skanowanie „$label”…",
                     completedFiles = 0,
                     totalFiles = targets.size,
                     bytesTransferred = 0L,
@@ -2731,7 +2680,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update {
                     it.copy(
                         isBusy = true,
-                        busyLabel = "Packing \"$label\" as ZIP…",
+                        busyLabel = "Pakowanie „$label” jako ZIP…",
                         transferProgress = 0f,
                         activeTransfer = prepProgress,
                         isTransferBackgrounded = false,
@@ -2749,8 +2698,8 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     getShareUri = getShareUri,
                     onTotalPlanned = { totalFiles, totalBytes ->
                         meter = DriveTransferMeter(
-                            operationLabel = "Packing ZIP",
-                            destinationName = "Google Drive",
+                            operationLabel = "Pakowanie ZIP",
+                            destinationName = "Dysk Google",
                             totalFiles = totalFiles,
                             totalBytes = totalBytes,
                         )
@@ -2761,8 +2710,8 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 )
                     .onSuccess { msg ->
                         recordTransfer(
-                            title = "Sent \"$label.zip\" to Google Drive",
-                            subtitle = "Full folder tree preserved as ZIP",
+                            title = "Wysłano „$label.zip” na Dysk Google",
+                            subtitle = "Pełna struktura folderów zachowana jako ZIP",
                             direction = DriveTransferDirection.SENT,
                         )
                         _uiState.update {
@@ -2778,7 +2727,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                         onFinished?.invoke()
                     }
                     .onFailure { err ->
-                        val msg = err.localizedMessage ?: "Failed to pack folder for Google Drive"
+                        val msg = err.localizedMessage ?: "Nie udało się spakować folderu na Dysk Google"
                         appLogger.log(AppLogCategory.DRIVE, "Pack ZIP failed: $msg", level = AppLogLevel.ERROR)
                         _uiState.update {
                             it.copy(
@@ -2831,7 +2780,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
     ) {
         val localTargets = items.filterNot { it.isSafUri }.map { File(it.path) }
         if (localTargets.isEmpty()) {
-            notify("Select individual files from USB storage to send to Google Drive.")
+            notify("Wybierz pojedyncze pliki z pamięci USB, aby wysłać je na Dysk Google.")
             return
         }
         sendLocalTargetsAsZip(localTargets, getShareUri, onFinished)
@@ -2843,13 +2792,13 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
             try {
                 val destDir = withContext(Dispatchers.IO) { resolveWritableDestinationDir(destinationDirPath) }
                 val destLabel = when (destDir.absolutePath.trimEnd('/')) {
-                    "/storage/emulated/0", "/sdcard" -> "Internal Storage"
-                    else -> destDir.name.ifBlank { "Internal Storage" }
+                    "/storage/emulated/0", "/sdcard" -> "Pamięć wewnętrzna"
+                    else -> destDir.name.ifBlank { "Pamięć wewnętrzna" }
                 }
                 val prepProgress = TransferProgressState(
-                    operationLabel = "Importing",
+                    operationLabel = "Importowanie",
                     destinationName = destLabel,
-                    currentFileName = "Preparing ${uris.size} file${if (uris.size == 1) "" else "s"}…",
+                    currentFileName = "Przygotowywanie plików (${uris.size})…",
                     completedFiles = 0,
                     totalFiles = uris.size,
                     bytesTransferred = 0L,
@@ -2860,7 +2809,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 _uiState.update {
                     it.copy(
                         isBusy = true,
-                        busyLabel = "Importing ${uris.size} file${if (uris.size == 1) "" else "s"} from Google Drive…",
+                        busyLabel = "Importowanie plików (${uris.size}) z Dysku Google…",
                         transferProgress = 0f,
                         activeTransfer = prepProgress,
                         isTransferBackgrounded = false,
@@ -2874,14 +2823,14 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 data class PlannedImport(val uri: Uri, val safeName: String, val size: Long, val lastMod: Long)
                 val planned = withContext(Dispatchers.IO) {
                     uris.map { uri ->
-                        val rawName = queryDisplayName(uri) ?: "drive_file_${System.currentTimeMillis()}"
-                        val clean = rawName.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "drive_file" }
+                        val rawName = queryDisplayName(uri) ?: "plik_dysku_${System.currentTimeMillis()}"
+                        val clean = rawName.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "plik_dysku" }
                         PlannedImport(uri, clean, queryFileSize(uri).coerceAtLeast(0L), queryLastModified(uri))
                     }
                 }
                 val totalBytes = planned.sumOf { it.size }
                 val meter = DriveTransferMeter(
-                    operationLabel = "Importing",
+                    operationLabel = "Importowanie",
                     destinationName = destLabel,
                     totalFiles = planned.size,
                     totalBytes = totalBytes,
@@ -2939,7 +2888,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                                         meter.onBytes(safeName, committedBytes + fileBytes)
                                     }
                                 }
-                            } ?: error("Unable to read selected Drive file \"$safeName\"")
+                            } ?: error("Nie można odczytać wybranego pliku z Dysku „$safeName”")
                             ctx.ensureActive()
                             if (target.exists()) {
                                 if (target.isDirectory) target.deleteRecursively() else target.delete()
@@ -2962,16 +2911,16 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 val count = importedNames.size
                 val summary = buildString {
                     when {
-                        count == 0 && skippedCount > 0 -> append("Skipped $skippedCount conflicting file(s)")
+                        count == 0 && skippedCount > 0 -> append("Pominięto konfliktujące pliki: $skippedCount")
                         count == 1 -> {
-                            append("Imported \"${importedNames.first()}\" into $destLabel")
-                            if (replacedCount > 0) append(" (overwritten)")
-                            if (skippedCount > 0) append(", $skippedCount skipped")
+                            append("Zaimportowano „${importedNames.first()}” do: $destLabel")
+                            if (replacedCount > 0) append(" (nadpisano)")
+                            if (skippedCount > 0) append(", pominięto: $skippedCount")
                         }
                         else -> {
-                            append("Imported $count files into $destLabel")
-                            if (replacedCount > 0) append(" ($replacedCount overwritten)")
-                            if (skippedCount > 0) append(", $skippedCount skipped")
+                            append("Zaimportowano pliki ($count) do: $destLabel")
+                            if (replacedCount > 0) append(" (nadpisano: $replacedCount)")
+                            if (skippedCount > 0) append(", pominięto: $skippedCount")
                         }
                     }
                 }
@@ -2981,8 +2930,8 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 )
                 if (count > 0) {
                     recordTransfer(
-                        title = if (count == 1) "Imported \"${importedNames.first()}\"" else "Imported $count files from Drive",
-                        subtitle = "Saved to $destLabel",
+                        title = if (count == 1) "Zaimportowano „${importedNames.first()}”" else "Zaimportowano pliki ($count) z Dysku",
+                        subtitle = "Zapisano w: $destLabel",
                         direction = DriveTransferDirection.IMPORTED,
                     )
                 }
@@ -3010,7 +2959,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     )
                 }
             } catch (err: Exception) {
-                val msg = err.localizedMessage ?: "Failed to import from Google Drive"
+                val msg = err.localizedMessage ?: "Nie udało się zaimportować z Dysku Google"
                 appLogger.log(AppLogCategory.DRIVE, "Drive import failed: $msg", level = AppLogLevel.ERROR)
                 _uiState.update {
                     it.copy(
@@ -3030,10 +2979,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
             }
         }
     }
-
-    // -------------------------------------------------------------------------
-    // INTERNAL HELPERS
-    // -------------------------------------------------------------------------
 
     private suspend fun runWithToken(
         onError: (String) -> Unit,
@@ -3065,7 +3010,6 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
         } catch (ce: CancellationException) {
             throw ce
         } catch (_: DriveUnauthorizedException) {
-            // Silently refresh short-lived access token once and retry
             when (val refreshed = authManager.requestAuthorization()) {
                 is DriveAuthOutcome.Authorized -> {
                     try {
@@ -3073,7 +3017,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                     } catch (ce: CancellationException) {
                         throw ce
                     } catch (err: Exception) {
-                        val msg = err.localizedMessage ?: "Google Drive operation failed."
+                        val msg = err.localizedMessage ?: "Operacja Dysku Google nie powiodła się."
                         appLogger.log(AppLogCategory.DRIVE, "Drive retry failed: $msg", level = AppLogLevel.ERROR)
                         onError(msg)
                     }
@@ -3095,7 +3039,7 @@ class GoogleDriveViewModel(application: Application) : AndroidViewModel(applicat
                 }
             }
         } catch (err: Exception) {
-            val msg = err.localizedMessage ?: "Google Drive operation failed."
+            val msg = err.localizedMessage ?: "Operacja Dysku Google nie powiodła się."
             appLogger.log(AppLogCategory.DRIVE, "Drive operation failed: $msg", level = AppLogLevel.ERROR)
             onError(msg)
         }
