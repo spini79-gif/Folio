@@ -54,10 +54,8 @@ import java.util.UUID
 data class NetworkUiState(
     val activeToolTab: NetworkToolTab = NetworkToolTab.WIFI_TRANSFER,
     val detectedLocalIp: String = "",
-    // Local Wi-Fi Transfer
     val wifiConfig: WifiTransferConfig = WifiTransferConfig(),
     val wifiTransfer: WifiTransferState = WifiTransferState(),
-    // FTP Manager
     val ftpProfiles: List<FtpServerProfile> = emptyList(),
     val connectedFtpProfile: FtpServerProfile? = null,
     val ftpCurrentPath: String = "/",
@@ -65,7 +63,6 @@ data class NetworkUiState(
     val isFtpBusy: Boolean = false,
     val ftpError: String? = null,
     val prefillFtpHost: String? = null,
-    // Microsoft Network (SMB)
     val smbProfiles: List<SmbServerProfile> = emptyList(),
     val connectedSmbProfile: SmbServerProfile? = null,
     val smbCurrentPath: String = "",
@@ -75,7 +72,6 @@ data class NetworkUiState(
     val isScanningLan: Boolean = false,
     val discoveredHosts: List<DiscoveredLanHost> = emptyList(),
     val prefillSmbHost: DiscoveredLanHost? = null,
-    // Advanced Wi-Fi Analyzer
     val hasLocationPermission: Boolean = false,
     val wifiSnapshot: WifiConnectionSnapshot = WifiConnectionSnapshot(),
     val rssiHistory: List<Int> = emptyList(),
@@ -88,7 +84,6 @@ data class NetworkUiState(
     val lastWifiScanMs: Long = 0L,
     val pingResult: PingProbeResult? = null,
     val isPinging: Boolean = false,
-    // Cross-tab signals
     val activeTransfer: TransferProgressState? = null,
     val isTransferBackgrounded: Boolean = false,
     val activeConflict: TransferConflict? = null,
@@ -217,7 +212,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
             progress = current,
             onCancelRequested = ::cancelConflictTransfer,
         )
-        emitFeedback("Transfer running in background")
+        emitFeedback("Transfer działa w tle")
     }
 
     fun expandBackgroundTransfer() {
@@ -246,7 +241,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 isSmbBusy = false,
             )
         }
-        emitFeedback("Transfer cancelled")
+        emitFeedback("Anulowano transfer")
     }
 
     private inner class NetworkTransferMeter(
@@ -398,10 +393,6 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { it.copy(feedbackMessage = System.nanoTime() to message) }
     }
 
-    // -------------------------------------------------------------------------
-    // 1. LOCAL WI-FI TRANSFER (HTTP/1.1 LAN SERVER)
-    // -------------------------------------------------------------------------
-
     fun refreshLocalIp() {
         viewModelScope.launch(Dispatchers.IO) {
             val ip = LocalWifiHttpServer.detectLocalWifiIpv4().orEmpty()
@@ -462,9 +453,9 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                     AppLogCategory.NETWORK,
                     "Wi-Fi Transfer started (port=${cfg.port}, readOnly=${cfg.readOnly}, pinProtected=${cfg.pinCode.isNotBlank()})",
                 )
-                emitFeedback("Wi-Fi Transfer active at $url")
+                emitFeedback("Transfer Wi-Fi aktywny pod adresem $url")
             }.onFailure { err ->
-                val msg = err.message ?: "Could not start local Wi-Fi server"
+                val msg = err.message ?: "Nie udało się uruchomić lokalnego serwera Wi-Fi"
                 appLogger.logError(AppLogCategory.NETWORK, "Wi-Fi Transfer failed to start", err)
                 _uiState.update { st ->
                     st.copy(
@@ -493,7 +484,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                     )
                 )
             }
-            emitFeedback("Wi-Fi Transfer server stopped")
+            emitFeedback("Zatrzymano serwer transferu Wi-Fi")
         }
     }
 
@@ -503,14 +494,10 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    // -------------------------------------------------------------------------
-    // 2. FTP / FTPS MANAGER
-    // -------------------------------------------------------------------------
-
     fun saveFtpProfile(profile: FtpServerProfile) {
         viewModelScope.launch {
             profileStore.saveFtpProfile(profile)
-            emitFeedback("Saved FTP server \"${profile.name}\"")
+            emitFeedback("Zapisano serwer FTP „${profile.name}”")
         }
     }
 
@@ -523,7 +510,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
             profileStore.deleteFtpProfile(profileId)
-            emitFeedback("Removed FTP server")
+            emitFeedback("Usunięto serwer FTP")
         }
     }
 
@@ -558,16 +545,16 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                         )
                     }
                     appLogger.log(AppLogCategory.NETWORK, "FTP connected (protocol=${profile.protocol.name}, entries=${entries.size})")
-                    emitFeedback("Connected to ${profile.name}")
+                    emitFeedback("Połączono z: ${profile.name}")
                 }.onFailure { err ->
                     ftpManager.disconnect()
-                    val msg = err.message ?: "Failed to list FTP directory"
+                    val msg = err.message ?: "Nie udało się pobrać listy plików FTP"
                     appLogger.logError(AppLogCategory.NETWORK, "FTP list failed", err)
                     _uiState.update { it.copy(isFtpBusy = false, ftpError = msg) }
                     emitFeedback(msg)
                 }
             }.onFailure { err ->
-                val msg = err.message ?: "FTP connection failed"
+                val msg = err.message ?: "Połączenie FTP nie powiodło się"
                 appLogger.logError(AppLogCategory.NETWORK, "FTP connect failed (protocol=${profile.protocol.name}, port=${profile.port})", err)
                 _uiState.update { it.copy(isFtpBusy = false, ftpError = msg) }
                 emitFeedback(msg)
@@ -592,7 +579,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                     activeConflict = null,
                 )
             }
-            emitFeedback("Disconnected from FTP")
+            emitFeedback("Rozłączono z serwerem FTP")
         }
     }
 
@@ -608,7 +595,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                     )
                 }
             }.onFailure { err ->
-                val msg = err.message ?: "Could not open remote folder"
+                val msg = err.message ?: "Nie udało się otworzyć zdalnego folderu"
                 _uiState.update { it.copy(isFtpBusy = false, ftpError = msg) }
                 emitFeedback(msg)
             }
@@ -626,7 +613,6 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
         if (_uiState.value.connectedFtpProfile == null) return
         navigateFtp(_uiState.value.ftpCurrentPath)
     }
-
     fun downloadFtpFile(entry: RemoteFileEntry) {
         downloadFtpFiles(listOf(entry))
     }
@@ -634,18 +620,18 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
     fun downloadFtpFiles(entries: List<RemoteFileEntry>) {
         val files = entries.filterNot { it.isDirectory }
         if (files.isEmpty()) {
-            emitFeedback("Select at least one file to download")
+            emitFeedback("Wybierz co najmniej jeden plik do pobrania")
             return
         }
         if (activeTransferJob?.isActive == true) {
-            emitFeedback("Another network transfer is already in progress")
+            emitFeedback("Trwa już inny transfer sieciowy")
             return
         }
         activeTransferJob = viewModelScope.launch {
             val totalBytes = files.sumOf { it.sizeBytes.coerceAtLeast(0L) }
             val prepProgress = TransferProgressState(
-                operationLabel = "Downloading",
-                destinationName = "Folio Downloads",
+                operationLabel = "Pobieranie",
+                destinationName = "Pobrane Folio",
                 currentFileName = files.first().name,
                 completedFiles = 0,
                 totalFiles = files.size,
@@ -666,8 +652,8 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 FolioTransferService.startOrUpdate(appContext, prepProgress, ::cancelConflictTransfer)
             }
             val meter = NetworkTransferMeter(
-                operationLabel = "Downloading",
-                destinationName = "Folio Downloads",
+                operationLabel = "Pobieranie",
+                destinationName = "Pobrane Folio",
                 totalFiles = files.size,
                 totalBytes = totalBytes,
             )
@@ -732,7 +718,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                         if (wasReplaced) replacedCount++
                     }.onFailure { err ->
                         withContext(Dispatchers.IO) { runCatching { tempFile.delete() } }
-                        lastError = err.message ?: "Download failed"
+                        lastError = err.message ?: "Pobieranie nie powiodło się"
                     }
                 }
                 _uiState.update {
@@ -746,15 +732,15 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 }
                 val msg = when {
                     downloadedCount == 1 && files.size == 1 && skippedCount == 0 -> {
-                        val suffix = if (replacedCount > 0) " (overwritten)" else ""
-                        "Downloaded \"${files.first().name}\" to Folio Downloads$suffix"
+                        val suffix = if (replacedCount > 0) " (nadpisano)" else ""
+                        "Pobrano „${files.first().name}” do folderu Pobrane Folio$suffix"
                     }
                     downloadedCount > 0 -> buildString {
-                        append("Downloaded $downloadedCount file${if (downloadedCount == 1) "" else "s"} to Folio Downloads")
-                        if (replacedCount > 0) append(" ($replacedCount overwritten)")
-                        if (skippedCount > 0) append(", $skippedCount skipped")
+                        append("Pobrano pliki ($downloadedCount) do folderu Pobrane Folio")
+                        if (replacedCount > 0) append(" (nadpisano: $replacedCount)")
+                        if (skippedCount > 0) append(", pominięto: $skippedCount")
                     }
-                    skippedCount > 0 -> "Skipped $skippedCount conflicting file(s)"
+                    skippedCount > 0 -> "Pominięto konfliktujące pliki: $skippedCount"
                     lastError != null -> lastError
                     else -> null
                 }
@@ -778,16 +764,16 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
     fun uploadFtpUris(uris: List<Uri>) {
         if (uris.isEmpty() || _uiState.value.connectedFtpProfile == null) return
         if (activeTransferJob?.isActive == true) {
-            emitFeedback("Another network transfer is already in progress")
+            emitFeedback("Trwa już inny transfer sieciowy")
             return
         }
         val remoteDir = _uiState.value.ftpCurrentPath
-        val serverLabel = _uiState.value.connectedFtpProfile?.name?.ifBlank { "FTP Server" } ?: "FTP Server"
+        val serverLabel = _uiState.value.connectedFtpProfile?.name?.ifBlank { "Serwer FTP" } ?: "Serwer FTP"
         activeTransferJob = viewModelScope.launch {
             val prepProgress = TransferProgressState(
-                operationLabel = "Uploading",
+                operationLabel = "Wysyłanie",
                 destinationName = serverLabel,
-                currentFileName = "Preparing ${uris.size} file${if (uris.size == 1) "" else "s"}…",
+                currentFileName = "Przygotowywanie plików (${uris.size})…",
                 completedFiles = 0,
                 totalFiles = uris.size,
                 bytesTransferred = 0L,
@@ -820,7 +806,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 }
                 val totalBytes = planned.sumOf { it.size }
                 val meter = NetworkTransferMeter(
-                    operationLabel = "Uploading",
+                    operationLabel = "Wysyłanie",
                     destinationName = serverLabel,
                     totalFiles = planned.size,
                     totalBytes = totalBytes,
@@ -867,7 +853,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                         runCatching { appContext.contentResolver.openInputStream(item.uri) }.getOrNull()
                     }
                     if (stream == null) {
-                        lastError = "Could not read $fileName"
+                        lastError = "Nie można odczytać: $fileName"
                         continue
                     }
                     var lastFileBytes = 0L
@@ -889,11 +875,11 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 }
                 val msg = when {
                     uploaded > 0 -> buildString {
-                        append("Uploaded $uploaded file${if (uploaded == 1) "" else "s"} to FTP")
-                        if (replaced > 0) append(" ($replaced overwritten)")
-                        if (skipped > 0) append(", $skipped skipped")
+                        append("Wysłano pliki ($uploaded) na serwer FTP")
+                        if (replaced > 0) append(" (nadpisano: $replaced)")
+                        if (skipped > 0) append(", pominięto: $skipped")
                     }
-                    skipped > 0 -> "Skipped $skipped conflicting file(s)"
+                    skipped > 0 -> "Pominięto konfliktujące pliki: $skipped"
                     lastError != null -> lastError
                     else -> null
                 }
@@ -930,10 +916,10 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             _uiState.update { it.copy(isFtpBusy = true, ftpError = null) }
             ftpManager.createDirectory(parent, clean).onSuccess {
-                emitFeedback("Created folder \"$clean\"")
+                emitFeedback("Utworzono folder „$clean”")
                 refreshFtp()
             }.onFailure { err ->
-                val msg = err.message ?: "Could not create folder"
+                val msg = err.message ?: "Nie udało się utworzyć folderu"
                 _uiState.update { it.copy(isFtpBusy = false, ftpError = msg) }
                 emitFeedback(msg)
             }
@@ -946,10 +932,10 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             _uiState.update { it.copy(isFtpBusy = true, ftpError = null) }
             ftpManager.renameEntry(entry, clean).onSuccess {
-                emitFeedback("Renamed to \"$clean\"")
+                emitFeedback("Zmieniono nazwę na „$clean”")
                 refreshFtp()
             }.onFailure { err ->
-                val msg = err.message ?: "Rename failed"
+                val msg = err.message ?: "Zmiana nazwy nie powiodła się"
                 _uiState.update { it.copy(isFtpBusy = false, ftpError = msg) }
                 emitFeedback(msg)
             }
@@ -968,33 +954,29 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
             var lastError: String? = null
             entries.forEach { entry ->
                 ftpManager.deleteEntry(entry).onSuccess { deleted++ }.onFailure { err ->
-                    lastError = err.message ?: "Delete failed"
+                    lastError = err.message ?: "Usuwanie nie powiodło się"
                 }
             }
             if (deleted > 0) {
                 val msg = if (deleted == 1 && entries.size == 1) {
-                    "Deleted \"${entries.first().name}\""
+                    "Usunięto „${entries.first().name}”"
                 } else {
-                    "Deleted $deleted item(s)"
+                    "Usunięto elementy ($deleted)"
                 }
                 emitFeedback(msg)
                 refreshFtp()
             } else {
-                val msg = lastError ?: "Delete failed"
+                val msg = lastError ?: "Usuwanie nie powiodło się"
                 _uiState.update { it.copy(isFtpBusy = false, ftpError = msg) }
                 emitFeedback(msg)
             }
         }
     }
 
-    // -------------------------------------------------------------------------
-    // 3. MICROSOFT NETWORK MANAGER (SMB2 / SMB3) + LAN SCANNER
-    // -------------------------------------------------------------------------
-
     fun saveSmbProfile(profile: SmbServerProfile) {
         viewModelScope.launch {
             profileStore.saveSmbProfile(profile)
-            emitFeedback("Saved SMB share \"${profile.name}\"")
+            emitFeedback("Zapisano udział SMB „${profile.name}”")
         }
     }
 
@@ -1007,7 +989,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
             profileStore.deleteSmbProfile(profileId)
-            emitFeedback("Removed SMB share")
+            emitFeedback("Usunięto udział SMB")
         }
     }
 
@@ -1030,7 +1012,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
             val ip = withContext(Dispatchers.IO) { LocalWifiHttpServer.detectLocalWifiIpv4() }
             if (ip.isNullOrBlank()) {
                 appLogger.log(AppLogCategory.NETWORK, "LAN scan skipped: no Wi-Fi IPv4 address")
-                emitFeedback("Connect to Wi-Fi to scan your local network")
+                emitFeedback("Połącz się z Wi-Fi, aby przeskanować sieć lokalną")
                 return@launch
             }
             appLogger.log(AppLogCategory.NETWORK, "Started LAN SMB/FTP subnet scan")
@@ -1060,9 +1042,9 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
             appLogger.log(AppLogCategory.NETWORK, "LAN scan completed: ${allFound.size} host(s) found")
             emitFeedback(
                 if (allFound.isEmpty()) {
-                    "LAN scan finished — no SMB or FTP servers detected"
+                    "Skanowanie LAN zakończone — nie wykryto serwerów SMB ani FTP"
                 } else {
-                    "Found ${allFound.size} network server${if (allFound.size == 1) "" else "s"} on your Wi-Fi"
+                    "Wykryte serwery w sieci Wi-Fi: ${allFound.size}"
                 }
             )
         }
@@ -1091,7 +1073,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                         )
                     }
                     appLogger.log(AppLogCategory.NETWORK, "SMB connected (entries=${entries.size})")
-                    emitFeedback("Connected to \\\\${profile.host}\\${profile.shareName}")
+                    emitFeedback("Połączono z \\\\${profile.host}\\${profile.shareName}")
                 }.onFailure { err ->
                     smbManager.disconnect()
                     val msg = SmbClientManager.formatSmbError(err, profile)
@@ -1125,7 +1107,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                     activeConflict = null,
                 )
             }
-            emitFeedback("Disconnected from SMB share")
+            emitFeedback("Rozłączono z udziałem SMB")
         }
     }
 
@@ -1141,7 +1123,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                     )
                 }
             }.onFailure { err ->
-                val msg = err.message ?: "Could not open SMB folder"
+                val msg = err.message ?: "Nie udało się otworzyć folderu SMB"
                 _uiState.update { it.copy(isSmbBusy = false, smbError = msg) }
                 emitFeedback(msg)
             }
@@ -1167,18 +1149,18 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
     fun downloadSmbFiles(entries: List<RemoteFileEntry>) {
         val files = entries.filterNot { it.isDirectory }
         if (files.isEmpty()) {
-            emitFeedback("Select at least one file to download")
+            emitFeedback("Wybierz co najmniej jeden plik do pobrania")
             return
         }
         if (activeTransferJob?.isActive == true) {
-            emitFeedback("Another network transfer is already in progress")
+            emitFeedback("Trwa już inny transfer sieciowy")
             return
         }
         activeTransferJob = viewModelScope.launch {
             val totalBytes = files.sumOf { it.sizeBytes.coerceAtLeast(0L) }
             val prepProgress = TransferProgressState(
-                operationLabel = "Downloading",
-                destinationName = "Folio Downloads",
+                operationLabel = "Pobieranie",
+                destinationName = "Pobrane Folio",
                 currentFileName = files.first().name,
                 completedFiles = 0,
                 totalFiles = files.size,
@@ -1199,8 +1181,8 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 FolioTransferService.startOrUpdate(appContext, prepProgress, ::cancelConflictTransfer)
             }
             val meter = NetworkTransferMeter(
-                operationLabel = "Downloading",
-                destinationName = "Folio Downloads",
+                operationLabel = "Pobieranie",
+                destinationName = "Pobrane Folio",
                 totalFiles = files.size,
                 totalBytes = totalBytes,
             )
@@ -1265,7 +1247,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                         if (wasReplaced) replacedCount++
                     }.onFailure { err ->
                         withContext(Dispatchers.IO) { runCatching { tempFile.delete() } }
-                        lastError = err.message ?: "SMB download failed"
+                        lastError = err.message ?: "Pobieranie SMB nie powiodło się"
                     }
                 }
                 _uiState.update {
@@ -1279,15 +1261,15 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 }
                 val msg = when {
                     downloadedCount == 1 && files.size == 1 && skippedCount == 0 -> {
-                        val suffix = if (replacedCount > 0) " (overwritten)" else ""
-                        "Downloaded \"${files.first().name}\" to Folio Downloads$suffix"
+                        val suffix = if (replacedCount > 0) " (nadpisano)" else ""
+                        "Pobrano „${files.first().name}” do folderu Pobrane Folio$suffix"
                     }
                     downloadedCount > 0 -> buildString {
-                        append("Downloaded $downloadedCount file${if (downloadedCount == 1) "" else "s"} to Folio Downloads")
-                        if (replacedCount > 0) append(" ($replacedCount overwritten)")
-                        if (skippedCount > 0) append(", $skippedCount skipped")
+                        append("Pobrano pliki ($downloadedCount) do folderu Pobrane Folio")
+                        if (replacedCount > 0) append(" (nadpisano: $replacedCount)")
+                        if (skippedCount > 0) append(", pominięto: $skippedCount")
                     }
-                    skippedCount > 0 -> "Skipped $skippedCount conflicting file(s)"
+                    skippedCount > 0 -> "Pominięto konfliktujące pliki: $skippedCount"
                     lastError != null -> lastError
                     else -> null
                 }
@@ -1311,16 +1293,16 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
     fun uploadSmbUris(uris: List<Uri>) {
         if (uris.isEmpty() || _uiState.value.connectedSmbProfile == null) return
         if (activeTransferJob?.isActive == true) {
-            emitFeedback("Another network transfer is already in progress")
+            emitFeedback("Trwa już inny transfer sieciowy")
             return
         }
         val remoteDir = _uiState.value.smbCurrentPath
-        val shareLabel = _uiState.value.connectedSmbProfile?.name?.ifBlank { "SMB Share" } ?: "SMB Share"
+        val shareLabel = _uiState.value.connectedSmbProfile?.name?.ifBlank { "Udział SMB" } ?: "Udział SMB"
         activeTransferJob = viewModelScope.launch {
             val prepProgress = TransferProgressState(
-                operationLabel = "Uploading",
+                operationLabel = "Wysyłanie",
                 destinationName = shareLabel,
-                currentFileName = "Preparing ${uris.size} file${if (uris.size == 1) "" else "s"}…",
+                currentFileName = "Przygotowywanie plików (${uris.size})…",
                 completedFiles = 0,
                 totalFiles = uris.size,
                 bytesTransferred = 0L,
@@ -1353,7 +1335,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 }
                 val totalBytes = planned.sumOf { it.size }
                 val meter = NetworkTransferMeter(
-                    operationLabel = "Uploading",
+                    operationLabel = "Wysyłanie",
                     destinationName = shareLabel,
                     totalFiles = planned.size,
                     totalBytes = totalBytes,
@@ -1400,7 +1382,7 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                         runCatching { appContext.contentResolver.openInputStream(item.uri) }.getOrNull()
                     }
                     if (stream == null) {
-                        lastError = "Could not read $fileName"
+                        lastError = "Nie można odczytać: $fileName"
                         continue
                     }
                     var lastFileBytes = 0L
@@ -1422,11 +1404,11 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 }
                 val msg = when {
                     uploaded > 0 -> buildString {
-                        append("Uploaded $uploaded file${if (uploaded == 1) "" else "s"} to SMB share")
-                        if (replaced > 0) append(" ($replaced overwritten)")
-                        if (skipped > 0) append(", $skipped skipped")
+                        append("Wysłano pliki ($uploaded) na udział SMB")
+                        if (replaced > 0) append(" (nadpisano: $replaced)")
+                        if (skipped > 0) append(", pominięto: $skipped")
                     }
-                    skipped > 0 -> "Skipped $skipped conflicting file(s)"
+                    skipped > 0 -> "Pominięto konfliktujące pliki: $skipped"
                     lastError != null -> lastError
                     else -> null
                 }
@@ -1463,10 +1445,10 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             _uiState.update { it.copy(isSmbBusy = true, smbError = null) }
             smbManager.createDirectory(parent, clean).onSuccess {
-                emitFeedback("Created folder \"$clean\"")
+                emitFeedback("Utworzono folder „$clean”")
                 refreshSmb()
             }.onFailure { err ->
-                val msg = err.message ?: "Could not create SMB folder"
+                val msg = err.message ?: "Nie udało się utworzyć folderu SMB"
                 _uiState.update { it.copy(isSmbBusy = false, smbError = msg) }
                 emitFeedback(msg)
             }
@@ -1479,10 +1461,10 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             _uiState.update { it.copy(isSmbBusy = true, smbError = null) }
             smbManager.renameEntry(entry, clean).onSuccess {
-                emitFeedback("Renamed to \"$clean\"")
+                emitFeedback("Zmieniono nazwę na „$clean”")
                 refreshSmb()
             }.onFailure { err ->
-                val msg = err.message ?: "SMB rename failed"
+                val msg = err.message ?: "Zmiana nazwy SMB nie powiodła się"
                 _uiState.update { it.copy(isSmbBusy = false, smbError = msg) }
                 emitFeedback(msg)
             }
@@ -1501,28 +1483,24 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
             var lastError: String? = null
             entries.forEach { entry ->
                 smbManager.deleteEntry(entry).onSuccess { deleted++ }.onFailure { err ->
-                    lastError = err.message ?: "SMB delete failed"
+                    lastError = err.message ?: "Usuwanie SMB nie powiodło się"
                 }
             }
             if (deleted > 0) {
                 val msg = if (deleted == 1 && entries.size == 1) {
-                    "Deleted \"${entries.first().name}\""
+                    "Usunięto „${entries.first().name}”"
                 } else {
-                    "Deleted $deleted item(s)"
+                    "Usunięto elementy ($deleted)"
                 }
                 emitFeedback(msg)
                 refreshSmb()
             } else {
-                val msg = lastError ?: "SMB delete failed"
+                val msg = lastError ?: "Usuwanie SMB nie powiodło się"
                 _uiState.update { it.copy(isSmbBusy = false, smbError = msg) }
                 emitFeedback(msg)
             }
         }
     }
-
-    // -------------------------------------------------------------------------
-    // 4. ADVANCED WI-FI ANALYZER
-    // -------------------------------------------------------------------------
 
     fun refreshLocationPermission() {
         val granted = wifiAnalyzer.hasLocationPermission()
@@ -1639,10 +1617,6 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
         WifiApSortMode.NAME -> list.sortedBy { it.ssid.lowercase(Locale.ROOT) }
     }
 
-    // -------------------------------------------------------------------------
-    // HELPERS
-    // -------------------------------------------------------------------------
-
     private fun resolveDownloadsDir(): File {
         val baseDir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
@@ -1661,8 +1635,8 @@ class NetworkViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
         }
-        return uri.lastPathSegment?.substringAfterLast('/')?.ifBlank { "upload_${System.currentTimeMillis()}" }
-            ?: "upload_${System.currentTimeMillis()}"
+        return uri.lastPathSegment?.substringAfterLast('/')?.ifBlank { "plik_${System.currentTimeMillis()}" }
+            ?: "plik_${System.currentTimeMillis()}"
     }
 
     private fun resolveUriSize(uri: Uri): Long {
