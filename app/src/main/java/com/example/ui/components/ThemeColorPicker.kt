@@ -268,7 +268,7 @@ fun StudioColorPicker(
                     if (isSelected) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
-                            contentDescription = "Selected swatch",
+                            contentDescription = "Wybrana próbka",
                             tint = if (swatchColor.luminance() > 0.45f) Color.Black else Color.White,
                             modifier = Modifier.size(16.dp),
                         )
@@ -325,7 +325,7 @@ fun StudioColorPicker(
                         MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     else -> Triple(
-                        String.format(Locale.US, "%.1f:1 Low", ratio),
+                        String.format(Locale.US, "%.1f:1 Niski", ratio),
                         MaterialTheme.colorScheme.errorContainer,
                         MaterialTheme.colorScheme.onErrorContainer,
                     )
