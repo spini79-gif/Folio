@@ -137,7 +137,7 @@ fun FileThumbnailBadge(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = "Selected ${item.name}",
+                    contentDescription = "Zaznaczono ${item.name}",
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(size * 0.56f),
                 )
@@ -165,7 +165,7 @@ fun FileThumbnailBadge(
                 .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 .clip(RoundedCornerShape(cornerRadius + 2.dp))
                 .clickable(
-                    onClickLabel = if (isSelected) "Deselect ${item.name}" else "Select ${item.name}",
+                    onClickLabel = if (isSelected) "Odznacz ${item.name}" else "Zaznacz ${item.name}",
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onIconClick()
