@@ -295,7 +295,7 @@ fun DraggableFileListRow(
                     if (isPinned) {
                         Icon(
                             imageVector = Icons.Rounded.PushPin,
-                            contentDescription = "Pinned folder",
+                            contentDescription = "Przypięty folder",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(14.dp),
                         )
@@ -311,7 +311,7 @@ fun DraggableFileListRow(
                         if (showTimestamp && item.lastModified > 0L) add(formatTimestamp(item.lastModified))
                     }.joinToString(" · ")
                 } else if (item.isDirectory) {
-                    val countText = if (item.childCount == 1) "1 item" else "${item.childCount} items"
+                    val countText = if (item.childCount == 1) "1 element" else "Elementy: ${item.childCount}"
                     val sizePart = if (filesTabConfig.showFileSizes) {
                         when {
                             item.sizeBytes > 0L -> formatFileSize(item.sizeBytes)
@@ -359,14 +359,13 @@ fun DraggableFileListRow(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.MoreVert,
-                    contentDescription = "Options for ${item.name}",
+                    contentDescription = "Opcje dla ${item.name}",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
     }
 }
-
 @Composable
 fun DraggableFileGridCard(
     item: FileItem,
@@ -511,7 +510,7 @@ fun DraggableFileGridCard(
                             .clip(RoundedCornerShape(16.dp))
                             .background(gridIconBg)
                             .clickable(
-                                onClickLabel = if (isSelected) "Deselect ${item.name}" else "Select ${item.name}",
+                                onClickLabel = if (isSelected) "Odznacz ${item.name}" else "Zaznacz ${item.name}",
                                 onClick = {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     onToggleSelect()
@@ -522,7 +521,7 @@ fun DraggableFileGridCard(
                     ) {
                         Icon(
                             imageVector = if (isSelected) Icons.Rounded.CheckCircle else fileTypeIcon(item.type),
-                            contentDescription = if (isSelected) "Selected ${item.name}" else item.type.label,
+                            contentDescription = if (isSelected) "Zaznaczono ${item.name}" else item.type.label,
                             tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else fileTypeAccent(item.type),
                             modifier = Modifier.size(34.dp),
                         )
@@ -537,7 +536,7 @@ fun DraggableFileGridCard(
                             .size(48.dp)
                             .clip(CircleShape)
                             .clickable(
-                                onClickLabel = if (isSelected) "Deselect ${item.name}" else "Select ${item.name}",
+                                onClickLabel = if (isSelected) "Odznacz ${item.name}" else "Zaznacz ${item.name}",
                                 onClick = {
                                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     onToggleSelect()
@@ -561,7 +560,7 @@ fun DraggableFileGridCard(
                         ) {
                             Icon(
                                 imageVector = if (isSelected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                                contentDescription = if (isSelected) "Deselect ${item.name}" else "Select ${item.name}",
+                                contentDescription = if (isSelected) "Odznacz ${item.name}" else "Zaznacz ${item.name}",
                                 tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -608,7 +607,7 @@ fun DraggableFileGridCard(
                         if (isPinned) {
                             Icon(
                                 imageVector = Icons.Rounded.PushPin,
-                                contentDescription = "Pinned folder",
+                                contentDescription = "Przypięty folder",
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(13.dp),
                             )
@@ -616,7 +615,7 @@ fun DraggableFileGridCard(
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     val meta = if (item.isDirectory) {
-                        val countText = if (item.childCount == 1) "1 item" else "${item.childCount} items"
+                        val countText = if (item.childCount == 1) "1 element" else "Elementy: ${item.childCount}"
                         val sizePart = if (filesTabConfig.showFileSizes) {
                             when {
                                 item.sizeBytes > 0L -> formatFileSize(item.sizeBytes)
@@ -657,7 +656,7 @@ fun DraggableFileGridCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.MoreVert,
-                        contentDescription = "Options for ${item.name}",
+                        contentDescription = "Opcje dla ${item.name}",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
