@@ -84,7 +84,6 @@ class StorageSpeedTestViewModel(application: Application) : AndroidViewModel(app
 
     fun updateSizeInput(rawInput: String) {
         if (_uiState.value.isRunning) return
-        // Allow digits and at most one decimal point (useful for e.g. 1.5 GB)
         val filtered = buildString {
             var hasDot = false
             for (ch in rawInput) {
@@ -103,7 +102,6 @@ class StorageSpeedTestViewModel(application: Application) : AndroidViewModel(app
         if (_uiState.value.isRunning) return
         val current = _uiState.value
         if (current.sizeUnit == unit) return
-        // Cleanly convert existing valid value when switching units so user doesn't accidentally jump from 128 MB to 128 GB
         val convertedText = when {
             current.sizeUnit == SpeedTestSizeUnit.MB && unit == SpeedTestSizeUnit.GB -> {
                 val mb = current.sizeInputText.toDoubleOrNull()
@@ -166,7 +164,7 @@ class StorageSpeedTestViewModel(application: Application) : AndroidViewModel(app
         val snapshot = _uiState.value
         val testBytes = snapshot.resolvedTestSizeBytes
         if (testBytes == null) {
-            _uiState.update { it.copy(lastError = snapshot.sizeValidationError ?: "Enter a valid test file size.") }
+            _uiState.update { it.copy(lastError = snapshot.sizeValidationError ?: "Wpisz poprawny rozmiar pliku testowego.") }
             return
         }
 
@@ -214,16 +212,16 @@ class StorageSpeedTestViewModel(application: Application) : AndroidViewModel(app
                         "${if (result.readCacheAffected) " (RAM-cached)" else ""} · ${result.ioMethodDetail}",
                 )
                 val readSummary = if (result.readCacheAffected) {
-                    "read cached by OS"
+                    "odczyt z pamięci podręcznej systemu"
                 } else {
-                    "${formatSpeedMBps(result.seqReadMBps)} read"
+                    "odczyt ${formatSpeedMBps(result.seqReadMBps)}"
                 }
-                onNotify("${result.driveLabel}: ${formatSpeedMBps(result.seqWriteMBps)} write · $readSummary")
+                onNotify("${result.driveLabel}: zapis ${formatSpeedMBps(result.seqWriteMBps)} · $readSummary")
             } catch (ce: CancellationException) {
                 _uiState.update { it.copy(isRunning = false, isBatchRun = false, progress = null) }
                 throw ce
             } catch (err: Throwable) {
-                val msg = err.message ?: "Speed test failed on ${drive.label}"
+                val msg = err.message ?: "Test prędkości nie powiódł się dla: ${drive.label}"
                 appLogger.logError(AppLogCategory.STORAGE, "Speed test failed ($safeDriveLabel)", err)
                 _uiState.update {
                     it.copy(
@@ -245,17 +243,18 @@ class StorageSpeedTestViewModel(application: Application) : AndroidViewModel(app
         val snapshot = _uiState.value
         val testBytes = snapshot.resolvedTestSizeBytes
         if (testBytes == null) {
-            _uiState.update { it.copy(lastError = snapshot.sizeValidationError ?: "Enter a valid test file size.") }
+            _uiState.update { it.copy(lastError = snapshot.sizeValidationError ?: "Wpisz poprawny rozmiar pliku testowego.") }
             return
         }
 
         val testable = drives.filter { drive ->
             drive.isMounted &&
                 !drive.stateLabel.equals("Read-only", ignoreCase = true) &&
+                !drive.stateLabel.equals("Tylko do odczytu", ignoreCase = true) &&
                 (drive.isInternal || drive.isDirectlyAccessible)
         }
         if (testable.isEmpty()) {
-            _uiState.update { it.copy(lastError = "No writable storage drives are ready to test.") }
+            _uiState.update { it.copy(lastError = "Brak nośników z prawem zapisu gotowych do testu.") }
             return
         }
 
@@ -304,7 +303,7 @@ class StorageSpeedTestViewModel(application: Application) : AndroidViewModel(app
                     } catch (ce: CancellationException) {
                         throw ce
                     } catch (err: Throwable) {
-                        val msg = "${drive.label}: ${err.message ?: "Failed"}"
+                        val msg = "${drive.label}: ${err.message ?: "Błąd"}"
                         errors.add(msg)
                         appLogger.logError(AppLogCategory.STORAGE, "Batch speed test error ($safeDriveLabel)", err)
                     }
@@ -318,7 +317,7 @@ class StorageSpeedTestViewModel(application: Application) : AndroidViewModel(app
                     )
                 }
                 if (completed > 0) {
-                    onNotify("Completed speed test on $completed of ${testable.size} drive(s)")
+                    onNotify("Ukończono test prędkości na $completed z ${testable.size} nośników")
                 }
             } catch (ce: CancellationException) {
                 _uiState.update { it.copy(isRunning = false, isBatchRun = false, progress = null) }
@@ -338,27 +337,27 @@ class StorageSpeedTestViewModel(application: Application) : AndroidViewModel(app
             )
         }
         appLogger.log(AppLogCategory.STORAGE, "Storage speed test cancelled by user")
-        onNotify("Speed test cancelled")
+        onNotify("Anulowano test prędkości")
     }
 
     fun buildSummaryText(result: StorageSpeedTestResult): String {
         return buildString {
-            appendLine("Folio Storage Speed Test — ${result.driveLabel}")
-            appendLine("Mode: ${result.accessModeLabel} · Size: ${formatFileSize(result.testSizeBytes)} · fsync: ${if (result.flushWriteCache) "On" else "Off"}")
+            appendLine("Test prędkości pamięci Folio — ${result.driveLabel}")
+            appendLine("Tryb: ${result.accessModeLabel} · Rozmiar: ${formatFileSize(result.testSizeBytes)} · fsync: ${if (result.flushWriteCache) "Wł." else "Wył."}")
             if (result.ioMethodDetail.isNotBlank()) {
-                appendLine("I/O Path: ${result.ioMethodDetail}")
+                appendLine("Ścieżka I/O: ${result.ioMethodDetail}")
             }
-            appendLine("Sequential Write: ${formatSpeedMBps(result.seqWriteMBps)}")
+            appendLine("Zapis sekwencyjny: ${formatSpeedMBps(result.seqWriteMBps)}")
             appendLine(
-                "Sequential Read:  ${formatSpeedMBps(result.seqReadMBps)}" +
-                    if (result.readCacheAffected) " (OS RAM cache)" else "",
+                "Odczyt sekwencyjny: ${formatSpeedMBps(result.seqReadMBps)}" +
+                    if (result.readCacheAffected) " (pamięć podręczna RAM systemu)" else "",
             )
             if (result.random4kWriteMBps != null && result.random4kReadMBps != null) {
-                appendLine("Random 4K Write:  ${formatSpeedMBps(result.random4kWriteMBps)} (${formatIops(result.random4kWriteIops)})")
-                appendLine("Random 4K Read:   ${formatSpeedMBps(result.random4kReadMBps)} (${formatIops(result.random4kReadIops)})")
-                appendLine("Avg 4K Latency:   ${formatLatencyMs(result.avgRandomLatencyMs)}")
+                appendLine("Losowy zapis 4K:  ${formatSpeedMBps(result.random4kWriteMBps)} (${formatIops(result.random4kWriteIops)})")
+                appendLine("Losowy odczyt 4K: ${formatSpeedMBps(result.random4kReadMBps)} (${formatIops(result.random4kReadIops)})")
+                appendLine("Śr. opóźnienie 4K: ${formatLatencyMs(result.avgRandomLatencyMs)}")
             }
-            append("Rating: ${result.speedTier.title}")
+            append("Ocena: ${result.speedTier.title}")
         }
     }
 
