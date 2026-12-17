@@ -76,7 +76,7 @@ fun RootPermissionsDialog(
                 isLoading = false
             }
             .onFailure { err ->
-                loadError = err.message ?: "Unable to read current permissions"
+                loadError = err.message ?: "Nie udało się odczytać bieżących uprawnień"
                 isLoading = false
             }
     }
@@ -142,14 +142,14 @@ fun RootPermissionsDialog(
 
     FolioOperationDialog(
         onDismissRequest = onDismiss,
-        title = "Permissions & Owner",
-        categoryLabel = "Superuser (chmod / chown)",
+        title = "Uprawnienia i właściciel",
+        categoryLabel = "Superużytkownik (chmod / chown)",
         subtitle = item.path,
         icon = Icons.Rounded.AdminPanelSettings,
         accent = MaterialTheme.colorScheme.error,
         footer = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Anuluj")
             }
             Button(
                 onClick = {
@@ -160,7 +160,7 @@ fun RootPermissionsDialog(
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.testTag("root_permissions_apply_button"),
             ) {
-                Text("Apply ($octalString)")
+                Text("Zastosuj ($octalString)")
             }
         },
     ) {
@@ -176,7 +176,7 @@ fun RootPermissionsDialog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                    Text("Reading mode via su…", style = MaterialTheme.typography.bodyMedium)
+                    Text("Odczytywanie uprawnień przez su…", style = MaterialTheme.typography.bodyMedium)
                 }
             }
         } else {
@@ -253,7 +253,7 @@ fun RootPermissionsDialog(
 
                 // Quick presets
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FolioSectionLabel("Quick Presets")
+                    FolioSectionLabel("Szybkie szablony")
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -286,18 +286,18 @@ fun RootPermissionsDialog(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Scope",
+                                text = "Zakres",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1.2f),
                             )
-                            Text("Read", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-                            Text("Write", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-                            Text("Exec", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+                            Text("Odczyt", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+                            Text("Zapis", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+                            Text("Wykon.", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         PermissionMatrixRow(
-                            label = "Owner",
+                            label = "Właściciel",
                             read = (modeBits and 0x100) != 0,
                             write = (modeBits and 0x080) != 0,
                             exec = (modeBits and 0x040) != 0,
@@ -306,7 +306,7 @@ fun RootPermissionsDialog(
                             onToggleExec = { toggleBit(0x040) },
                         )
                         PermissionMatrixRow(
-                            label = "Group",
+                            label = "Grupa",
                             read = (modeBits and 0x020) != 0,
                             write = (modeBits and 0x010) != 0,
                             exec = (modeBits and 0x008) != 0,
@@ -315,7 +315,7 @@ fun RootPermissionsDialog(
                             onToggleExec = { toggleBit(0x008) },
                         )
                         PermissionMatrixRow(
-                            label = "Other",
+                            label = "Inni",
                             read = (modeBits and 0x004) != 0,
                             write = (modeBits and 0x002) != 0,
                             exec = (modeBits and 0x001) != 0,
@@ -325,7 +325,7 @@ fun RootPermissionsDialog(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         PermissionMatrixRow(
-                            label = "Special",
+                            label = "Specjalne",
                             read = (modeBits and 0x800) != 0,
                             write = (modeBits and 0x400) != 0,
                             exec = (modeBits and 0x200) != 0,
@@ -348,7 +348,7 @@ fun RootPermissionsDialog(
                         value = owner,
                         onValueChange = { owner = it },
                         singleLine = true,
-                        label = { Text("Owner (uid)") },
+                        label = { Text("Właściciel (uid)") },
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -358,7 +358,7 @@ fun RootPermissionsDialog(
                         value = group,
                         onValueChange = { group = it },
                         singleLine = true,
-                        label = { Text("Group (gid)") },
+                        label = { Text("Grupa (gid)") },
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .weight(1f)
@@ -374,11 +374,11 @@ fun RootPermissionsDialog(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Apply recursively",
+                                text = "Zastosuj rekurencyjnie",
                                 style = MaterialTheme.typography.titleSmall,
                             )
                             Text(
-                                text = "Apply chmod & chown to all files inside this folder",
+                                text = "Zastosuj chmod i chown do wszystkich plików w tym folderze",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
