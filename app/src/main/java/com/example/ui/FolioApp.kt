@@ -1601,6 +1601,23 @@ fun FolioApp(
                                     // Persistent cross-storage clipboard bar (Local/USB <-> Local/USB or Local/USB -> Google Drive)
                                     state.clipboard?.let { clip ->
                                         val destName = state.breadcrumbs.lastOrNull()?.name ?: state.activeRootLabel
-                                        ClipboardActionBar(
-                                            clipboard = clip,
-                                            destinationFolderName = destName
+                                                                ClipboardActionBar(
+                            clipboard = clip,
+                            destinationFolderName = destName,
+                            isInFilesBrowser = state.currentTab == AppTab.FILES,
+                            onPasteHere = viewModel::pasteClipboardHere,
+                            onClear = viewModel::clearClipboard,
+                        )
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        )
+    }
+}
+
