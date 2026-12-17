@@ -157,7 +157,7 @@ fun FolioOperationDialog(
                         IconButton(onClick = onDismissRequest) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "Close dialog",
+                                contentDescription = "Zamknij okno",
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(20.dp),
                             )
@@ -247,13 +247,13 @@ fun FolioSelectionSummaryCard(
     val headline = when {
         items.size == 1 -> items.first().name
         items.size <= 2 -> items.joinToString(", ") { it.name }
-        else -> "${items.size} selected items"
+        else -> "Zaznaczone elementy: ${items.size}"
     }
     val subline = when {
         items.size == 1 -> {
             val single = items.first()
             if (single.isDirectory) {
-                val countLabel = if (single.childCount == 1) "1 item" else "${single.childCount} items"
+                val countLabel = if (single.childCount == 1) "1 element" else "Elementy: ${single.childCount}"
                 if (single.sizeBytes > 0L) "Folder · $countLabel · ${formatFileSize(single.sizeBytes)}"
                 else "Folder · $countLabel"
             } else {
@@ -262,8 +262,8 @@ fun FolioSelectionSummaryCard(
         }
         else -> {
             val parts = buildList {
-                if (folderCount > 0) add("$folderCount ${if (folderCount == 1) "folder" else "folders"}")
-                if (fileCount > 0) add("$fileCount ${if (fileCount == 1) "file" else "files"}")
+                if (folderCount > 0) add("Foldery: $folderCount")
+                if (fileCount > 0) add("Pliki: $fileCount")
                 if (totalBytes > 0L) add(formatFileSize(totalBytes))
             }
             parts.joinToString(" · ")
@@ -426,3 +426,4 @@ fun FolioOptionActionCard(
         }
     }
 }
+
