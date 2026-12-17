@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_VIEW -> {
                 if (intent.getBooleanExtra(com.example.data.DefaultFileManagerHelper.EXTRA_DEFAULT_CHOOSER_PROBE, false)) {
                     intent.removeExtra(com.example.data.DefaultFileManagerHelper.EXTRA_DEFAULT_CHOOSER_PROBE)
-                    fileManagerViewModel.notifyFeedback("Folio selected as default file manager")
+                    fileManagerViewModel.notifyFeedback("Wybrano Folio jako domyślny menedżer plików")
                     return
                 }
                 val dataUri = intent.data
