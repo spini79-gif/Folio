@@ -68,13 +68,13 @@ fun CreateFolderDialog(
     onConfirm: (String) -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
-    val quickNames = remember { listOf("Documents", "Projects", "Photos", "Backups") }
+    val quickNames = remember { listOf("Dokumenty", "Projekty", "Zdjęcia", "Kopie zapasowe") }
 
     FolioOperationDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.action_new_folder),
-        categoryLabel = "Files",
-        subtitle = "Create a new folder in the current directory",
+        categoryLabel = "Pliki",
+        subtitle = "Utwórz nowy folder w bieżącym katalogu",
         icon = Icons.Rounded.CreateNewFolder,
         accent = FolderAmber,
         footer = {
@@ -101,15 +101,15 @@ fun CreateFolderDialog(
             onValueChange = { name = it },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
-            label = { Text("Folder name") },
-            placeholder = { Text("e.g. Client Deliverables") },
+            label = { Text("Nazwa folderu") },
+            placeholder = { Text("np. Materiały dla klienta") },
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("folder_name_input"),
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FolioSectionLabel("Quick Suggestions")
+            FolioSectionLabel("Szybkie propozycje")
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -137,17 +137,17 @@ fun CreateTextFileDialog(
     var content by remember { mutableStateOf("") }
     val extensions = remember {
         listOf(
-            "md" to "Markdown note",
-            "txt" to "Plain text",
-            "json" to "JSON data",
-            "csv" to "Spreadsheet table",
+            "md" to "Notatka Markdown",
+            "txt" to "Zwykły tekst",
+            "json" to "Dane JSON",
+            "csv" to "Tabela arkusza",
         )
     }
-    val selectedHint = extensions.firstOrNull { it.first == selectedExt }?.second ?: "Text file"
+    val selectedHint = extensions.firstOrNull { it.first == selectedExt }?.second ?: "Plik tekstowy"
     val previewName = remember(baseName, selectedExt) {
         val trimmed = baseName.trim()
         when {
-            trimmed.isEmpty() -> "Untitled.$selectedExt"
+            trimmed.isEmpty() -> "Bez_nazwy.$selectedExt"
             trimmed.contains('.') -> trimmed
             else -> "$trimmed.$selectedExt"
         }
@@ -156,8 +156,8 @@ fun CreateTextFileDialog(
     FolioOperationDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.action_new_file),
-        categoryLabel = "Files",
-        subtitle = "Output: $previewName",
+        categoryLabel = "Pliki",
+        subtitle = "Plik wynikowy: $previewName",
         icon = Icons.Rounded.NoteAdd,
         accent = MaterialTheme.colorScheme.primary,
         footer = {
@@ -171,9 +171,9 @@ fun CreateTextFileDialog(
                         val finalName = if (trimmed.contains('.')) trimmed else "$trimmed.$selectedExt"
                         val body = content.ifBlank {
                             when (selectedExt) {
-                                "md" -> "# $trimmed\n\nStart writing your notes here.\n"
+                                "md" -> "# $trimmed\n\nZacznij pisać notatki tutaj.\n"
                                 "json" -> "{\n  \"name\": \"$trimmed\",\n  \"created\": true\n}\n"
-                                "csv" -> "Item,Category,Value\nSample,General,100\n"
+                                "csv" -> "Element,Kategoria,Wartość\nPrzykład,Ogólne,100\n"
                                 else -> ""
                             }
                         }
@@ -200,8 +200,8 @@ fun CreateTextFileDialog(
                 onValueChange = { baseName = it },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
-                label = { Text("File name") },
-                placeholder = { Text("Project_Notes") },
+                label = { Text("Nazwa pliku") },
+                placeholder = { Text("Notatki_projektu") },
                 suffix = {
                     Text(
                         text = ".$selectedExt",
@@ -221,7 +221,7 @@ fun CreateTextFileDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    FolioSectionLabel("File Format")
+                    FolioSectionLabel("Format pliku")
                     Text(
                         text = selectedHint,
                         style = MaterialTheme.typography.labelSmall,
@@ -246,8 +246,8 @@ fun CreateTextFileDialog(
                 minLines = 3,
                 maxLines = 5,
                 shape = RoundedCornerShape(14.dp),
-                label = { Text("Initial content (optional)") },
-                placeholder = { Text("Leave blank to generate a starter template") },
+                label = { Text("Treść początkowa (opcjonalnie)") },
+                placeholder = { Text("Zostaw puste, aby wygenerować szablon startowy") },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -273,8 +273,8 @@ fun RenameItemDialog(
     FolioOperationDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.action_rename),
-        categoryLabel = if (item.isDirectory) "Folder" else "File",
-        subtitle = "Update the display name on storage",
+        categoryLabel = if (item.isDirectory) "Folder" else "Plik",
+        subtitle = "Zmień nazwę elementu w pamięci",
         icon = Icons.Rounded.DriveFileRenameOutline,
         accent = MaterialTheme.colorScheme.primary,
         footer = {
@@ -306,7 +306,7 @@ fun RenameItemDialog(
             onValueChange = { name = it },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
-            label = { Text("New name") },
+            label = { Text("Nowa nazwa") },
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("rename_input"),
@@ -331,7 +331,7 @@ fun RenameItemDialog(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = "Changing the .$originalExt extension may prevent apps from opening this file.",
+                        text = "Zmiana rozszerzenia .$originalExt może uniemożliwić aplikacjom otwarcie tego pliku.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -340,7 +340,6 @@ fun RenameItemDialog(
         }
     }
 }
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CompressArchiveDialog(
@@ -352,7 +351,7 @@ fun CompressArchiveDialog(
         if (itemsToPack.size == 1) {
             itemsToPack.first().name.substringBeforeLast('.').ifBlank { itemsToPack.first().name }
         } else {
-            "Archive_${itemsToPack.size}_items"
+            "Archiwum_${itemsToPack.size}_el"
         }
     }
     var archiveName by remember(defaultName) { mutableStateOf(defaultName) }
@@ -363,8 +362,8 @@ fun CompressArchiveDialog(
     FolioOperationDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.archive_compress_title),
-        categoryLabel = "Archive",
-        subtitle = "Output: ${archiveName.trim().ifBlank { defaultName }}.${selectedFormat.extension}",
+        categoryLabel = "Archiwum",
+        subtitle = "Plik wynikowy: ${archiveName.trim().ifBlank { defaultName }}.${selectedFormat.extension}",
         icon = Icons.Rounded.FolderZip,
         accent = accent,
         modifier = Modifier.testTag("compress_archive_dialog"),
@@ -385,7 +384,7 @@ fun CompressArchiveDialog(
             ) {
                 Icon(Icons.Rounded.FolderZip, contentDescription = null, modifier = Modifier.size(17.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Pack Archive")
+                Text("Spakuj archiwum")
             }
         },
     ) {
@@ -405,7 +404,7 @@ fun CompressArchiveDialog(
                 onValueChange = { archiveName = it },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
-                label = { Text("Archive name") },
+                label = { Text("Nazwa archiwum") },
                 suffix = {
                     Text(
                         text = ".${selectedFormat.extension}",
@@ -421,7 +420,7 @@ fun CompressArchiveDialog(
 
             // Format selector cards
             FolioDialogSectionCard {
-                FolioSectionLabel("Archive Format")
+                FolioSectionLabel("Format archiwum")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -456,7 +455,7 @@ fun CompressArchiveDialog(
                                     color = if (isSelected) accent else MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    text = if (format == ArchiveFormat.ZIP) "Universal & fast" else "Smaller output",
+                                    text = if (format == ArchiveFormat.ZIP) "Uniwersalny i szybki" else "Mniejszy rozmiar",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -470,7 +469,7 @@ fun CompressArchiveDialog(
 
             // Compression level chips
             FolioDialogSectionCard {
-                FolioSectionLabel("Compression Level")
+                FolioSectionLabel("Poziom kompresji")
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -505,12 +504,12 @@ fun DeleteConfirmationDialog(
 
     FolioOperationDialog(
         onDismissRequest = onDismiss,
-        title = if (deletePermanently) "Delete Permanently?" else "Move to Recycle Bin?",
-        categoryLabel = if (deletePermanently) "Permanent Delete" else "Recycle Bin",
+        title = if (deletePermanently) "Usunąć trwale?" else "Przenieść do Kosza?",
+        categoryLabel = if (deletePermanently) "Trwałe usuwanie" else "Kosz",
         subtitle = if (deletePermanently) {
-            "This action cannot be undone"
+            "Tej operacji nie można cofnąć"
         } else {
-            "Recoverable anytime within 30 days"
+            "Możesz przywrócić w dowolnym momencie przez 30 dni"
         },
         icon = if (deletePermanently) Icons.Rounded.DeleteForever else Icons.Rounded.DeleteOutline,
         accent = accent,
@@ -577,11 +576,11 @@ fun DeleteConfirmationDialog(
                 Text(
                     text = when {
                         allSaf && recycleBinEnabled ->
-                            "USB drive items are erased directly and bypass the local Recycle Bin."
+                            "Elementy na dysku USB są usuwane bezpośrednio z pominięciem lokalnego Kosza."
                         deletePermanently ->
-                            "Selected items will be erased from storage right away and cannot be restored."
+                            "Zaznaczone elementy zostaną od razu usunięte z pamięci i nie będzie można ich przywrócić."
                         else ->
-                            "Items stay in your Recycle Bin for 30 days so you can restore them anytime."
+                            "Elementy pozostaną w Koszu przez 30 dni, więc możesz je w każdej chwili przywrócić."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -634,7 +633,7 @@ fun DeleteConfirmationDialog(
                             },
                         )
                         Text(
-                            text = "Skip Recycle Bin and erase immediately",
+                            text = "Pomiń Kosz i usuń natychmiast",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -657,12 +656,12 @@ fun FormatUsbDriveDialog(
 
     FolioOperationDialog(
         onDismissRequest = onDismiss,
-        title = if (confirmQuickErase) "Erase \"${drive.label}\"?" else "Format ${drive.label}",
-        categoryLabel = "Storage Warning",
+        title = if (confirmQuickErase) "Wyczyścić „${drive.label}”?" else "Formatuj ${drive.label}",
+        categoryLabel = "Ostrzeżenie pamięci",
         subtitle = if (confirmQuickErase) {
-            "All files and folders on this drive will be lost"
+            "Wszystkie pliki i foldery na tym dysku zostaną utracone"
         } else {
-            "Choose a formatting method for this USB drive"
+            "Wybierz metodę formatowania tego dysku USB"
         },
         icon = Icons.Rounded.WarningAmber,
         accent = accent,
@@ -672,7 +671,7 @@ fun FormatUsbDriveDialog(
                     if (confirmQuickErase) confirmQuickErase = false else onDismiss()
                 },
             ) {
-                Text(if (confirmQuickErase) "Back" else stringResource(R.string.action_cancel))
+                Text(if (confirmQuickErase) "Wstecz" else stringResource(R.string.action_cancel))
             }
             if (confirmQuickErase) {
                 Button(
@@ -686,7 +685,7 @@ fun FormatUsbDriveDialog(
                 ) {
                     Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(17.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Erase All Files")
+                    Text("Usuń wszystkie pliki")
                 }
             }
         },
@@ -727,7 +726,7 @@ fun FormatUsbDriveDialog(
                     )
                     Text(
                         text = if (drive.totalBytes > 0L) {
-                            "${formatFileSize(drive.usedBytes)} used of ${formatFileSize(drive.totalBytes)}"
+                            "Zajęte ${formatFileSize(drive.usedBytes)} z ${formatFileSize(drive.totalBytes)}"
                         } else {
                             drive.stateLabel
                         },
@@ -746,7 +745,7 @@ fun FormatUsbDriveDialog(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "This will permanently erase every file and folder on \"${drive.label}\". This action cannot be undone.",
+                    text = "Spowoduje to trwałe usunięcie każdego pliku i folderu na „${drive.label}”. Tej operacji nie można cofnąć.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(12.dp),
@@ -757,7 +756,7 @@ fun FormatUsbDriveDialog(
                 FolioOptionActionCard(
                     icon = Icons.Rounded.Settings,
                     title = stringResource(R.string.action_system_format),
-                    subtitle = "Open Android Storage Settings for full FAT32 / exFAT formatting",
+                    subtitle = "Otwórz ustawienia pamięci Android dla pełnego formatowania FAT32 / exFAT",
                     accent = MaterialTheme.colorScheme.primary,
                     emphasized = true,
                     onClick = {
@@ -771,7 +770,7 @@ fun FormatUsbDriveDialog(
                     FolioOptionActionCard(
                         icon = Icons.Rounded.DeleteForever,
                         title = stringResource(R.string.action_quick_format),
-                        subtitle = "Erase all files and folders directly without unmounting",
+                        subtitle = "Usuń bezpośrednio wszystkie pliki i foldery bez odmontowywania",
                         accent = accent,
                         onClick = { confirmQuickErase = true },
                         modifier = Modifier.testTag("usb_quick_format_button"),
