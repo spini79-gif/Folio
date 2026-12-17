@@ -356,7 +356,7 @@ private fun FloatingToastCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Dismiss notification",
+                        contentDescription = "Zamknij powiadomienie",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )
@@ -380,7 +380,6 @@ private fun FloatingToastCard(
         }
     }
 }
-
 /**
  * Organized Notification Center bottom sheet with category filters,
  * By-Time / By-Category grouping, unread badges, inline Undo, and clear controls.
@@ -432,9 +431,9 @@ fun FolioNotificationCenterSheet(
                 }
             }
             buildList {
-                if (justNow.isNotEmpty()) add("Just Now" to justNow)
-                if (recent.isNotEmpty()) add("Past Hour" to recent)
-                if (earlier.isNotEmpty()) add("Earlier" to earlier)
+                if (justNow.isNotEmpty()) add("Przed chwilą" to justNow)
+                if (recent.isNotEmpty()) add("Ostatnia godzina" to recent)
+                if (earlier.isNotEmpty()) add("Wcześniej" to earlier)
             }
         }
     }
@@ -467,7 +466,7 @@ fun FolioNotificationCenterSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = "Notifications",
+                        text = "Powiadomienia",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
@@ -477,7 +476,7 @@ fun FolioNotificationCenterSheet(
                             color = MaterialTheme.colorScheme.primaryContainer,
                         ) {
                             Text(
-                                text = "$unreadCount new",
+                                text = "Nowe: $unreadCount",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -496,7 +495,7 @@ fun FolioNotificationCenterSheet(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.DoneAll,
-                                    contentDescription = "Mark all notifications read",
+                                    contentDescription = "Oznacz wszystkie powiadomienia jako przeczytane",
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
@@ -511,7 +510,7 @@ fun FolioNotificationCenterSheet(
                                 modifier = Modifier.size(16.dp),
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Clear all")
+                            Text("Wyczyść wszystko")
                         }
                     }
                 }
@@ -542,7 +541,7 @@ fun FolioNotificationCenterSheet(
                         FilterChip(
                             selected = selectedCategory == null,
                             onClick = { selectedCategory = null },
-                            label = { Text("All (${notifications.size})") },
+                            label = { Text("Wszystkie (${notifications.size})") },
                             modifier = Modifier.testTag("notifications_filter_all"),
                         )
                     }
@@ -584,12 +583,12 @@ fun FolioNotificationCenterSheet(
                         )
                     }
                     Text(
-                        text = "All caught up",
+                        text = "Wszystko na bieżąco",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "File transfers, USB mounts, speed tests, and alerts will appear neatly organized here.",
+                        text = "Transfery plików, montowania USB, testy prędkości i alerty pojawią się tutaj w uporządkowanej formie.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -755,7 +754,7 @@ private fun NotificationInboxCard(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Close,
-                    contentDescription = "Remove notification",
+                    contentDescription = "Usuń powiadomienie",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(16.dp),
                 )
