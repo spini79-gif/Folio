@@ -120,7 +120,7 @@ fun FileDetailsInspectorSheet(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = if (item.isDirectory) "Folder Properties" else "${item.type.label} Properties",
+                        text = if (item.isDirectory) "Właściwości folderu" else "Właściwości: ${item.type.label}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -141,24 +141,24 @@ fun FileDetailsInspectorSheet(
                 // Core Properties Card
                 InspectorSectionCard(
                     icon = Icons.Rounded.Info,
-                    title = "General Information",
+                    title = "Informacje ogólne",
                 ) {
-                    val numberFmt = remember { NumberFormat.getIntegerInstance(Locale.US) }
-                    InspectorPropertyRow("Type", if (item.isDirectory) "Folder" else "${item.type.label} (${info.mimeType})")
+                    val numberFmt = remember { NumberFormat.getIntegerInstance(Locale("pl", "PL")) }
+                    InspectorPropertyRow("Typ", if (item.isDirectory) "Folder" else "${item.type.label} (${info.mimeType})")
                     InspectorPropertyRow(
-                        label = "Size",
-                        value = "${info.formattedSize} (${numberFmt.format(info.exactBytes)} bytes)",
+                        label = "Rozmiar",
+                        value = "${info.formattedSize} (${numberFmt.format(info.exactBytes)} B)",
                     )
                     if (item.isDirectory) {
                         InspectorPropertyRow(
-                            label = "Contains",
-                            value = "${info.folderFileCount} file(s) · ${info.folderSubdirCount} subfolder(s)",
+                            label = "Zawartość",
+                            value = "Pliki: ${info.folderFileCount} · Podfoldery: ${info.folderSubdirCount}",
                         )
                     }
-                    InspectorPropertyRow("Last Modified", formatFullTimestamp(item.lastModified))
-                    InspectorPropertyRow("Access", "${info.permissionsText}${if (info.isHidden) " · Hidden" else ""}")
+                    InspectorPropertyRow("Ostatnia modyfikacja", formatFullTimestamp(item.lastModified))
+                    InspectorPropertyRow("Dostęp", "${info.permissionsText}${if (info.isHidden) " · Ukryty" else ""}")
                     if (info.imageResolution != null) {
-                        InspectorPropertyRow("Dimensions", info.imageResolution)
+                        InspectorPropertyRow("Wymiary", info.imageResolution)
                     }
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -170,7 +170,7 @@ fun FileDetailsInspectorSheet(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Location",
+                                text = "Lokalizacja",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -183,11 +183,11 @@ fun FileDetailsInspectorSheet(
                         IconButton(
                             onClick = {
                                 clipboard.setText(AnnotatedString(info.displayPath))
-                                onCopiedFeedback("Copied path to clipboard")
+                                onCopiedFeedback("Skopiowano ścieżkę do schowka")
                             },
                             modifier = Modifier.testTag("inspector_copy_path"),
                         ) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy full path", modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Kopiuj pełną ścieżkę", modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -196,7 +196,7 @@ fun FileDetailsInspectorSheet(
                 if (info.exifMetadata.isNotEmpty()) {
                     InspectorSectionCard(
                         icon = Icons.Rounded.CameraAlt,
-                        title = "Photo EXIF Metadata",
+                        title = "Metadane EXIF zdjęcia",
                     ) {
                         info.exifMetadata.forEach { (k, v) ->
                             InspectorPropertyRow(k, v)
@@ -208,7 +208,7 @@ fun FileDetailsInspectorSheet(
                 if (info.mediaMetadata.isNotEmpty()) {
                     InspectorSectionCard(
                         icon = Icons.Rounded.Movie,
-                        title = "Media Details",
+                        title = "Szczegóły multimediów",
                     ) {
                         info.mediaMetadata.forEach { (k, v) ->
                             InspectorPropertyRow(k, v)
@@ -220,11 +220,11 @@ fun FileDetailsInspectorSheet(
                 if (!item.isDirectory) {
                     InspectorSectionCard(
                         icon = Icons.Rounded.Fingerprint,
-                        title = "Checksums & Verification",
+                        title = "Sumy kontrolne i weryfikacja",
                     ) {
                         if (checksums == null && !isHashing) {
                             Text(
-                                text = "Compute MD5 and SHA-256 hashes to verify ISOs, APKs, archives, or backups.",
+                                text = "Oblicz sumy MD5 i SHA-256, aby zweryfikować obrazy ISO, pliki APK, archiwa lub kopie zapasowe.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -241,7 +241,7 @@ fun FileDetailsInspectorSheet(
                                         )
                                         isHashing = false
                                         result.onSuccess { checksums = it }
-                                            .onFailure { hashError = it.message ?: "Checksum calculation failed" }
+                                            .onFailure { hashError = it.message ?: "Nie udało się obliczyć sumy kontrolnej" }
                                     }
                                 },
                                 modifier = Modifier
@@ -250,7 +250,7 @@ fun FileDetailsInspectorSheet(
                             ) {
                                 Icon(Icons.Rounded.Fingerprint, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Compute MD5 & SHA-256")
+                                Text("Oblicz MD5 i SHA-256")
                             }
                         } else if (isHashing) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -258,7 +258,7 @@ fun FileDetailsInspectorSheet(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
-                                    Text("Computing hashes…", style = MaterialTheme.typography.labelMedium)
+                                    Text("Obliczanie sum kontrolnych…", style = MaterialTheme.typography.labelMedium)
                                     Text("${(hashProgress * 100).toInt()}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                 }
                                 LinearProgressIndicator(
@@ -275,7 +275,7 @@ fun FileDetailsInspectorSheet(
                                     },
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text("Cancel")
+                                    Text("Anuluj")
                                 }
                             }
                         }
@@ -294,7 +294,7 @@ fun FileDetailsInspectorSheet(
                                 value = hashes.md5,
                                 onCopy = {
                                     clipboard.setText(AnnotatedString(hashes.md5))
-                                    onCopiedFeedback("Copied MD5 checksum")
+                                    onCopiedFeedback("Skopiowano sumę MD5")
                                 },
                             )
                             HashValueRow(
@@ -302,7 +302,7 @@ fun FileDetailsInspectorSheet(
                                 value = hashes.sha256,
                                 onCopy = {
                                     clipboard.setText(AnnotatedString(hashes.sha256))
-                                    onCopiedFeedback("Copied SHA-256 checksum")
+                                    onCopiedFeedback("Skopiowano sumę SHA-256")
                                 },
                             )
 
@@ -312,7 +312,7 @@ fun FileDetailsInspectorSheet(
                                 value = expectedHash,
                                 onValueChange = { expectedHash = it },
                                 singleLine = true,
-                                label = { Text("Paste expected MD5 or SHA-256 to verify") },
+                                label = { Text("Wklej oczekiwane MD5 lub SHA-256 do sprawdzenia") },
                                 textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -352,9 +352,9 @@ fun FileDetailsInspectorSheet(
                                         )
                                         Text(
                                             text = if (matchedAlgo != null) {
-                                                "Verified: exact $matchedAlgo match"
+                                                "Zweryfikowano: dokładna zgodność $matchedAlgo"
                                             } else {
-                                                "Hash mismatch — does not match MD5 or SHA-256"
+                                                "Niezgodność — nie pasuje do MD5 ani SHA-256"
                                             },
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.SemiBold,
@@ -467,7 +467,7 @@ private fun HashValueRow(
             onClick = onCopy,
             modifier = Modifier.size(34.dp),
         ) {
-            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy $label", modifier = Modifier.size(16.dp))
+            Icon(Icons.Rounded.ContentCopy, contentDescription = "Kopiuj $label", modifier = Modifier.size(16.dp))
         }
     }
 }
