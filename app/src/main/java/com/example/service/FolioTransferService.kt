@@ -166,10 +166,10 @@ class FolioTransferService : Service() {
             if (nm.getNotificationChannel(CHANNEL_ID) != null) return
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Background File Transfers",
+                "Transfery plików w tle",
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Shows live progress, transfer speed, and cancel controls for file transfers."
+                description = "Pokazuje postęp, prędkość transferu i przycisk anulowania dla przesyłanych plików."
                 setShowBadge(false)
             }
             nm.createNotificationChannel(channel)
@@ -179,9 +179,9 @@ class FolioTransferService : Service() {
             if (remainingBytes <= 0L || speedBytesPerSec <= 0L) return null
             val secs = (remainingBytes / speedBytesPerSec).coerceAtLeast(1L)
             return when {
-                secs < 60L -> "${secs}s left"
-                secs < 3600L -> "${secs / 60L}m ${secs % 60L}s left"
-                else -> "${secs / 3600L}h ${(secs % 3600L) / 60L}m left"
+                secs < 60L -> "pozostało ${secs} s"
+                secs < 3600L -> "pozostało ${secs / 60L} min ${secs % 60L} s"
+                else -> "pozostało ${secs / 3600L} godz. ${(secs % 3600L) / 60L} min"
             }
         }
 
@@ -199,9 +199,9 @@ class FolioTransferService : Service() {
             val cancelPi = PendingIntent.getService(context, 1002, cancelIntent, pendingFlags)
 
             val title = if (progress != null) {
-                "${progress.operationLabel} to ${progress.destinationName}"
+                "${progress.operationLabel} do: ${progress.destinationName}"
             } else {
-                "Folio File Transfer"
+                "Transfer plików Folio"
             }
 
             val percent = ((progress?.progressFraction ?: 0f) * 100f).toInt().coerceIn(0, 100)
@@ -223,7 +223,7 @@ class FolioTransferService : Service() {
 
             // Always show dynamic transfer speed right in the notification header subText
             val subText = when {
-                progress == null || progress.isPreparing -> "Preparing…"
+                progress == null || progress.isPreparing -> "Przygotowywanie…"
                 speedText != null && etaText != null -> "$percent% · $speedText · $etaText"
                 speedText != null -> "$percent% · $speedText"
                 else -> "$percent%"
@@ -232,11 +232,11 @@ class FolioTransferService : Service() {
             val sizePart = when {
                 progress == null || progress.isPreparing -> ""
                 progress.totalBytes > 0L -> "${formatFileSize(progress.bytesTransferred)} / ${formatFileSize(progress.totalBytes)}"
-                else -> "${progress.completedFiles.coerceAtMost(progress.totalFiles)}/${progress.totalFiles} items"
+                else -> "${progress.completedFiles.coerceAtMost(progress.totalFiles)}/${progress.totalFiles} el."
             }
 
             val collapsedText = if (progress == null || progress.isPreparing) {
-                progress?.currentFileName ?: "Preparing file transfer…"
+                progress?.currentFileName ?: "Przygotowywanie transferu plików…"
             } else {
                 buildString {
                     append(sizePart)
@@ -261,13 +261,13 @@ class FolioTransferService : Service() {
                     }
                     append(sizePart)
                     if (progress.totalFiles > 0) {
-                        append("  •  Item ")
+                        append("  •  Element ")
                         append(progress.completedFiles.coerceAtMost(progress.totalFiles))
-                        append(" of ")
+                        append(" z ")
                         append(progress.totalFiles)
                     }
                     if (speedText != null) {
-                        append("\nSpeed: ")
+                        append("\nPrędkość: ")
                         append(speedText)
                         if (etaText != null) {
                             append("  •  ")
@@ -289,7 +289,7 @@ class FolioTransferService : Service() {
                 .setSilent(true)
                 .setContentIntent(contentPi)
                 .setProgress(100, percent, progress == null || progress.isPreparing)
-                .addAction(0, "Cancel", cancelPi)
+                .addAction(0, "Anuluj", cancelPi)
                 .build()
         }
     }
