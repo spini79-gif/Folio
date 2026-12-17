@@ -81,8 +81,8 @@ fun CreateActionSheet(
     onCreateDocument: () -> Unit,
     onImportPhotos: () -> Unit,
     onImportFiles: () -> Unit,
-    title: String = "Add to Folder",
-    subtitle: String = "Create new items or bring files into this directory",
+    title: String = "Dodaj do folderu",
+    subtitle: String = "Utwórz nowe elementy lub dodaj pliki do tego katalogu",
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -134,7 +134,7 @@ fun CreateActionSheet(
 
             // Section 1: Create New
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FolioSectionLabel("Create New")
+                FolioSectionLabel("Utwórz nowe")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -142,7 +142,7 @@ fun CreateActionSheet(
                     CreateActionGridTile(
                         icon = Icons.Rounded.CreateNewFolder,
                         label = stringResource(R.string.action_new_folder),
-                        subtitle = "Empty subfolder",
+                        subtitle = "Pusty podfolder",
                         accent = FolderAmber,
                         onClick = {
                             onDismiss()
@@ -170,7 +170,7 @@ fun CreateActionSheet(
 
             // Section 2: Import from Device
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FolioSectionLabel("Import from Device")
+                FolioSectionLabel("Importuj z urządzenia")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -178,7 +178,7 @@ fun CreateActionSheet(
                     CreateActionGridTile(
                         icon = Icons.Rounded.PhotoLibrary,
                         label = stringResource(R.string.action_import_photos),
-                        subtitle = "Photo picker",
+                        subtitle = "Galeria zdjęć",
                         accent = MaterialTheme.colorScheme.tertiary,
                         onClick = {
                             onDismiss()
@@ -191,7 +191,7 @@ fun CreateActionSheet(
                     CreateActionGridTile(
                         icon = Icons.Rounded.FileUpload,
                         label = stringResource(R.string.action_import_files),
-                        subtitle = "Any file format",
+                        subtitle = "Dowolny format pliku",
                         accent = MaterialTheme.colorScheme.secondary,
                         onClick = {
                             onDismiss()
@@ -275,7 +275,6 @@ private fun CreateActionGridTile(
         }
     }
 }
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FileOptionsSheet(
@@ -384,7 +383,7 @@ fun FileOptionsSheet(
                         )
                         Text(
                             text = if (item.isDirectory) {
-                                val countText = if (item.childCount == 1) "1 item" else "${item.childCount} items"
+                                val countText = if (item.childCount == 1) "1 element" else "Elementy: ${item.childCount}"
                                 when {
                                     item.sizeBytes > 0L -> "$countText · ${formatFileSize(item.sizeBytes)}"
                                     item.childCount == 0 -> "$countText · 0 B"
@@ -409,7 +408,7 @@ fun FileOptionsSheet(
             ) {
                 QuickTransferTile(
                     icon = Icons.Rounded.ContentCut,
-                    label = "Cut",
+                    label = "Wytnij",
                     accent = MaterialTheme.colorScheme.tertiary,
                     onClick = { onDismiss(); onCutTo() },
                     modifier = Modifier
@@ -418,7 +417,7 @@ fun FileOptionsSheet(
                 )
                 QuickTransferTile(
                     icon = Icons.Rounded.ContentCopy,
-                    label = "Copy",
+                    label = "Kopiuj",
                     accent = MaterialTheme.colorScheme.secondary,
                     onClick = { onDismiss(); onCopyTo() },
                     modifier = Modifier
@@ -427,7 +426,7 @@ fun FileOptionsSheet(
                 )
                 QuickTransferTile(
                     icon = Icons.Rounded.ContentPaste,
-                    label = "Paste",
+                    label = "Wklej",
                     accent = MaterialTheme.colorScheme.primary,
                     enabled = canPaste,
                     onClick = { onDismiss(); onPaste() },
@@ -437,7 +436,7 @@ fun FileOptionsSheet(
                 )
                 QuickTransferTile(
                     icon = Icons.Rounded.Delete,
-                    label = "Delete",
+                    label = "Usuń",
                     accent = MaterialTheme.colorScheme.error,
                     labelColor = MaterialTheme.colorScheme.error,
                     onClick = { onDismiss(); onDelete() },
@@ -448,12 +447,12 @@ fun FileOptionsSheet(
             }
 
             // Section: Open & Contextual Actions
-            SheetActionGroup(title = "Open & Actions") {
+            SheetActionGroup(title = "Otwieranie i akcje") {
                 if (item.type == FileType.APK) {
                     SheetActionRow(
                         icon = Icons.Rounded.InstallMobile,
                         label = stringResource(R.string.action_install_apk),
-                        subtitle = "Launch Android package installer",
+                        subtitle = "Uruchom instalator pakietów Android",
                         accent = MaterialTheme.colorScheme.primary,
                         showDivider = true,
                     ) {
@@ -464,7 +463,7 @@ fun FileOptionsSheet(
                     SheetActionRow(
                         icon = Icons.Rounded.FolderOpen,
                         label = stringResource(R.string.action_extract_folder),
-                        subtitle = "Unpack cleanly into a new subfolder",
+                        subtitle = "Wypakuj do nowego podfolderu",
                         accent = MaterialTheme.colorScheme.primary,
                         showDivider = true,
                     ) {
@@ -473,7 +472,7 @@ fun FileOptionsSheet(
                     SheetActionRow(
                         icon = Icons.Rounded.Unarchive,
                         label = stringResource(R.string.action_extract_here),
-                        subtitle = "Extract contents into current folder",
+                        subtitle = "Wypakuj zawartość do bieżącego folderu",
                         accent = MaterialTheme.colorScheme.secondary,
                         showDivider = true,
                     ) {
@@ -484,16 +483,16 @@ fun FileOptionsSheet(
                 SheetActionRow(
                     icon = Icons.Rounded.Visibility,
                     label = when {
-                        item.isDirectory -> "Open Folder"
-                        item.type == FileType.APK -> "Inspect APK Details"
-                        item.type == FileType.ARCHIVE -> "Browse Archive Contents"
-                        else -> "Open in Viewer"
+                        item.isDirectory -> "Otwórz folder"
+                        item.type == FileType.APK -> "Sprawdź szczegóły APK"
+                        item.type == FileType.ARCHIVE -> "Przeglądaj zawartość archiwum"
+                        else -> "Otwórz w podglądzie"
                     },
                     subtitle = when {
-                        item.isDirectory -> "Browse files inside"
-                        item.type == FileType.APK -> "View package info & permissions"
-                        item.type == FileType.ARCHIVE -> "Preview packed entries"
-                        else -> "Preview or edit in built-in viewer"
+                        item.isDirectory -> "Przeglądaj pliki w środku"
+                        item.type == FileType.APK -> "Zobacz informacje o pakiecie i uprawnienia"
+                        item.type == FileType.ARCHIVE -> "Podejrzyj spakowane pliki"
+                        else -> "Podgląd lub edycja we wbudowanym edytorze"
                     },
                     accent = MaterialTheme.colorScheme.primary,
                     showDivider = canPrint,
@@ -515,12 +514,12 @@ fun FileOptionsSheet(
             }
 
             // Section: Organize & Edit
-            SheetActionGroup(title = "Organize & Edit") {
+            SheetActionGroup(title = "Organizacja i edycja") {
                 val showPin = pinnedFoldersEnabled && item.isDirectory && !item.isSafUri
                 if (showPin) {
                     SheetActionRow(
                         icon = Icons.Rounded.PushPin,
-                        label = if (isPinned) "Unpin Folder" else "Pin Folder to Quick Access",
+                        label = if (isPinned) "Odepnij folder" else "Przypnij folder do szybkiego dostępu",
                         accent = FolderAmber,
                         showDivider = true,
                         modifier = Modifier.testTag("sheet_toggle_pin_folder"),
@@ -531,10 +530,10 @@ fun FileOptionsSheet(
                 if (showRootPermissions) {
                     SheetActionRow(
                         icon = Icons.Rounded.AdminPanelSettings,
-                        label = "Permissions (chmod / chown)",
+                        label = "Uprawnienia (chmod / chown)",
                         subtitle = listOfNotNull(item.permissions, item.ownerGroup)
                             .joinToString(" · ")
-                            .ifBlank { "Change POSIX mode & ownership via su" },
+                            .ifBlank { "Zmień tryb POSIX i właściciela przez su" },
                         accent = MaterialTheme.colorScheme.error,
                         showDivider = true,
                         modifier = Modifier.testTag("sheet_root_permissions"),
@@ -545,7 +544,7 @@ fun FileOptionsSheet(
                 if (fileInspectorEnabled) {
                     SheetActionRow(
                         icon = Icons.Rounded.Info,
-                        label = if (item.isDirectory) "Folder Properties" else "Properties & Checksums",
+                        label = if (item.isDirectory) "Właściwości folderu" else "Właściwości i sumy kontrolne",
                         accent = MaterialTheme.colorScheme.primary,
                         showDivider = true,
                         modifier = Modifier.testTag("sheet_inspect_details"),
@@ -584,7 +583,7 @@ fun FileOptionsSheet(
             val hasDrive = true
             val hasFileExports = !item.isDirectory
             if (hasDrive || hasFileExports) {
-                SheetActionGroup(title = "Share & Export") {
+                SheetActionGroup(title = "Udostępnianie i eksport") {
                     if (hasDrive) {
                         SheetActionRow(
                             icon = Icons.Rounded.AddToDrive,
